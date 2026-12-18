@@ -1,20 +1,62 @@
 """Feature-feature correlation across data types (e.g. all NCI-60 features).
 
-Features from different data types are stacked into one matrix with ids like
-``exp:SLFN11`` or ``act:609699`` (type prefix + feature id), then correlated
-pairwise. Missing values are handled pairwise: each pair uses the cell lines
-where both features are measured.
+Features from different data types are stacked into one wide matrix whose
+``feature`` column holds ids like ``exp:SLFN11`` or ``act:609699`` (type prefix
+plus feature id). Correlations are Pearson, computed pairwise-complete: each
+pair uses only the cell lines where both features are measured.
+
+The full NCI-60 matrix has ~194k features, so the 18.9 billion pair
+correlations are never stored. :func:`rank_pairs` streams them block by block,
+keeping the strongest plus a histogram of all of them. :func:`pearson` builds a
+dense matrix instead and is meant for a subset, e.g. to draw a heatmap.
 """
 
 from __future__ import annotations
 
+import dataclasses
+from collections.abc import Callable
+from typing import get_type_hints
+
 import numpy as np
-import pandas as pd
+import polars as pl
 from scipy import stats
 from scipy.cluster import hierarchy
 from scipy.spatial.distance import squareform
 
 from cell_mining import data
+
+
+@dataclasses.dataclass
+class PairRow:
+    """One correlated feature pair; also the result table's schema."""
+
+    feature_a: str
+    feature_b: str
+    type_a: str
+    type_b: str
+    name_a: str
+    name_b: str
+    r: float
+    n: int
+    p: float
+    same_gene: bool
+    cross_type: bool
+
+
+@dataclasses.dataclass
+class InfoRow:
+    """One feature of the stacked matrix; schema for ``feature_matrix`` info."""
+
+    feature: str
+    type: str
+    id: str
+    name: str
+
+
+#: Polars schemas, derived from the dataclasses above. Passing these to
+#: ``pl.DataFrame(..., schema=...)`` validates columns and dtypes at build time.
+PAIR_SCHEMA = get_type_hints(PairRow)
+INFO_SCHEMA = get_type_hints(InfoRow)
 
 
 def feature_matrix(
@@ -24,162 +66,286 @@ def feature_matrix(
     min_valid: int = 50,
     top_var: int | None = None,
     min_mutated: int = 3,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Stack data types into one features x cell lines matrix.
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Stack data types into one wide features x cell lines matrix.
 
     Args:
         package: exported data package, e.g. "rcellminerData".
         types: molecular data types and/or "act" (drug activity).
         min_valid: keep features measured in at least this many cell lines.
-        top_var: keep only the N most variable features per type (None = all).
+        top_var: keep only the N most variable features per type. None keeps
+            every feature; set a few hundred while developing.
         min_mutated: for "mut", require at least this many mutated cell lines.
 
     Returns:
-        (matrix, info): matrix indexed by "type:id"; info has columns
-        type, id, name (drug name for "act", otherwise the id).
+        (matrix, info): matrix has a ``feature`` column ("type:id") plus one
+        column per cell line; info follows :class:`InfoRow`.
     """
-    blocks, infos = [], []
+    mats, infos = [], []
     for t in types:
         if t == "act":
             df = data.drug_activity(package)
-            names = data.drug_annot(package).get("NAME", pd.Series(dtype=str))
+            annot = data.drug_annot(package)
+            names = dict(zip(annot[data.FEATURE], annot["NAME"], strict=True)) if "NAME" in annot.columns else {}
         else:
             df = data.mol(package, t)
-            names = pd.Series(dtype=str)
+            names = {}
 
-        df = df[df.notna().sum(axis=1) >= min_valid]
+        values = df.select(data.cell_lines(df)).to_numpy()
+        finite = np.isfinite(values)
+        keep = finite.sum(axis=1) >= min_valid
         if t == "mut":
-            df = df[(df > 0).sum(axis=1) >= min_mutated]
-        var = df.var(axis=1)
-        df = df[var > 0]
-        if top_var is not None and len(df) > top_var:
-            df = df.loc[var[df.index].nlargest(top_var).index]
+            keep &= (np.where(finite, values, 0.0) > 0).sum(axis=1) >= min_mutated
 
-        info = pd.DataFrame({"type": t, "id": df.index})
-        info["name"] = info["id"].map(names).fillna(info["id"]).astype(str)
-        info.index = t + ":" + df.index.astype(str)
-        df.index = info.index
-        blocks.append(df)
-        infos.append(info)
+        var = np.nanvar(np.where(finite, values, np.nan), axis=1)
+        keep &= np.isfinite(var) & (var > 0)
+        if top_var is not None and keep.sum() > top_var:
+            best = np.where(keep, var, -np.inf).argsort()[::-1][:top_var]
+            keep = np.zeros_like(keep)
+            keep[best] = True
 
-    return pd.concat(blocks), pd.concat(infos)
+        sub = df.filter(keep)
+        ids = sub.get_column(data.FEATURE).to_list()
+        mats.append(sub.with_columns((pl.lit(f"{t}:") + pl.col(data.FEATURE)).alias(data.FEATURE)))
+        infos.append(
+            pl.DataFrame(
+                {
+                    "feature": [f"{t}:{i}" for i in ids],
+                    "type": [t] * len(ids),
+                    "id": ids,
+                    "name": [str(names.get(i, i)) for i in ids],
+                },
+                schema=INFO_SCHEMA,
+            )
+        )
+
+    return pl.concat(mats), pl.concat(infos)
 
 
-def pearson(matrix: pd.DataFrame, *, min_n: int = 20, block: int = 2048) -> tuple[pd.DataFrame, np.ndarray]:
-    """Pairwise-complete Pearson correlation between rows of ``matrix``.
+def _prepare(matrix: pl.DataFrame) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray]:
+    """Split a wide matrix into labels and the arrays the block kernel needs."""
+    labels, x = data.to_numpy(matrix)
+    mask = np.isfinite(x)
+    xz = np.where(mask, x, 0.0)
+    return labels, xz, mask.astype(np.float64), xz**2
 
-    Vectorized with matrix products (fast for thousands of features). Pairs
-    with fewer than ``min_n`` shared cell lines get NaN.
+
+def _corr_block(
+    rows: slice,
+    first_col: int,
+    xz: np.ndarray,
+    mf: np.ndarray,
+    xz2: np.ndarray,
+    min_n: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Pairwise-complete Pearson r for ``rows`` against columns ``first_col:``.
+
+    Everything is expressed as matrix products over the mask, so the pairwise
+    sums are computed for all pairs at once.
+
+    Returns (r, n). Entries are NaN where the pair shares fewer than ``min_n``
+    cell lines, or where either feature is constant within the shared subset
+    (r is undefined there, even if the feature varies across all lines).
+    """
+    xi, mi = xz[rows], mf[rows]
+    mfc, xzc, xz2c = mf[first_col:], xz[first_col:], xz2[first_col:]
+    n = mi @ mfc.T
+    sx = xi @ mfc.T
+    sy = mi @ xzc.T
+    sxx = (xi**2) @ mfc.T
+    syy = mi @ xz2c.T
+    sxy = xi @ xzc.T
+    with np.errstate(invalid="ignore", divide="ignore"):
+        vx = sxx - sx**2 / n
+        vy = syy - sy**2 / n
+        r = (sxy - sx * sy / n) / np.sqrt(vx * vy)
+    r[(n < min_n) | (vx <= 0) | (vy <= 0)] = np.nan
+    return np.clip(r, -1.0, 1.0), n
+
+
+def pearson(
+    matrix: pl.DataFrame,
+    *,
+    min_n: int = 40,
+    block: int = 512,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Dense pairwise-complete Pearson matrix, in the row order of ``matrix``.
+
+    Needs O(k^2) memory, so use it on a subset; :func:`rank_pairs` handles the
+    full feature set.
 
     Returns:
-        (r, n): correlation DataFrame (float32) and the matrix of shared
-        cell line counts.
+        (r, n) square arrays.
     """
-    X = matrix.to_numpy(dtype=np.float64)
-    M = ~np.isnan(X)
-    Xz = np.where(M, X, 0.0)
-    Mf = M.astype(np.float64)
-    k = len(X)
+    labels, xz, mf, xz2 = _prepare(matrix)
+    k = len(labels)
     r = np.empty((k, k), dtype=np.float32)
-    n_all = np.empty((k, k), dtype=np.int32)
-
-    for i in range(0, k, block):
-        xi, mi = Xz[i : i + block], Mf[i : i + block]
-        n = mi @ Mf.T  # shared observations
-        sx = xi @ Mf.T  # sum of x over shared obs
-        sy = mi @ Xz.T  # sum of y over shared obs
-        sxx = (xi**2) @ Mf.T
-        syy = mi @ (Xz**2).T
-        sxy = xi @ Xz.T
-        with np.errstate(invalid="ignore", divide="ignore"):
-            cov = sxy - sx * sy / n
-            vx = sxx - sx**2 / n
-            vy = syy - sy**2 / n
-            rb = cov / np.sqrt(vx * vy)
-        # Too few shared lines, or a feature constant within the shared subset
-        # (r undefined there, even if the feature varies overall).
-        rb[(n < min_n) | (vx <= 0) | (vy <= 0)] = np.nan
-        r[i : i + block] = np.clip(rb, -1, 1)
-        n_all[i : i + block] = n
-
+    n = np.empty((k, k), dtype=np.int32)
+    for s in range(0, k, block):
+        e = min(s + block, k)
+        rb, nb = _corr_block(slice(s, e), 0, xz, mf, xz2, min_n)
+        r[s:e], n[s:e] = rb, nb
     np.fill_diagonal(r, 1.0)
-    return pd.DataFrame(r, index=matrix.index, columns=matrix.index), n_all
+    return r, n
 
 
-def cluster_order(r: pd.DataFrame, method: str = "average") -> list[str]:
-    """Order features by hierarchical clustering on 1 - r."""
-    d = 1 - r.fillna(0).to_numpy(dtype=np.float64)
+def cluster_order(r: np.ndarray, method: str = "average") -> np.ndarray:
+    """Row order from hierarchical clustering on 1 - r."""
+    d = 1.0 - np.nan_to_num(r.astype(np.float64), nan=0.0)
     d = (d + d.T) / 2
-    np.fill_diagonal(d, 0)
-    z = hierarchy.linkage(squareform(np.clip(d, 0, 2), checks=False), method=method)
-    return list(r.index[hierarchy.leaves_list(z)])
+    np.fill_diagonal(d, 0.0)
+    z = hierarchy.linkage(squareform(np.clip(d, 0.0, 2.0), checks=False), method=method)
+    return hierarchy.leaves_list(z)
 
 
-def type_summary(r: pd.DataFrame, info: pd.DataFrame, threshold: float = 0.5) -> pd.DataFrame:
-    """Fraction of feature pairs with |r| >= threshold, for each pair of data types."""
-    a = (r.abs() >= threshold).to_numpy(dtype=float)
-    a[np.isnan(r.to_numpy())] = np.nan
-    np.fill_diagonal(a, np.nan)
-    types = list(dict.fromkeys(info["type"]))
-    idx = {t: np.flatnonzero(info["type"].to_numpy() == t) for t in types}
-    out = pd.DataFrame(index=types, columns=types, dtype=float)
-    for t1 in types:
-        for t2 in types:
-            out.loc[t1, t2] = np.nanmean(a[np.ix_(idx[t1], idx[t2])])
-    return out
+def type_summary(r: np.ndarray, info: pl.DataFrame, threshold: float = 0.5) -> pl.DataFrame:
+    """Fraction of feature pairs with |r| >= threshold, per pair of data types.
+
+    Returns a square table with a ``type`` column plus one column per type.
+    """
+    strong = (np.abs(r) >= threshold).astype(float)
+    strong[~np.isfinite(r)] = np.nan
+    np.fill_diagonal(strong, np.nan)
+    kinds = info.get_column("type").to_numpy()
+    order = list(dict.fromkeys(kinds.tolist()))
+    pos = {t: np.flatnonzero(kinds == t) for t in order}
+    cols: dict[str, list] = {"type": order}
+    for t2 in order:
+        cols[t2] = [float(np.nanmean(strong[np.ix_(pos[t1], pos[t2])])) for t1 in order]
+    return pl.DataFrame(cols)
 
 
-def top_pairs(
-    r: pd.DataFrame,
-    n: np.ndarray,
-    info: pd.DataFrame,
+def _top_k(values: np.ndarray, k: int) -> np.ndarray:
+    """Indices of the k largest values, unordered."""
+    if values.size <= k:
+        return np.arange(values.size)
+    return np.argpartition(-values, k - 1)[:k]
+
+
+Candidates = tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
+
+
+def _consolidate(parts: list[Candidates], top: int) -> tuple[list[Candidates], int, float]:
+    """Reduce accumulated candidates to the best ``top``, with the new cutoff."""
+    if not parts:
+        return [], 0, -1.0
+    a, b, r, n = (np.concatenate([p[i] for p in parts]) for i in range(4))
+    sel = _top_k(np.abs(r), top)
+    a, b, r, n = a[sel], b[sel], r[sel], n[sel]
+    # Once `top` pairs are held, nothing weaker than the weakest can qualify.
+    cutoff = float(np.abs(r).min()) if r.size >= top else -1.0
+    return [(a, b, r, n)], int(r.size), cutoff
+
+
+def rank_pairs(
+    matrix: pl.DataFrame,
+    info: pl.DataFrame,
     *,
-    top: int = 1000,
-    same_gene: bool = True,
-) -> pd.DataFrame:
-    """Rank feature pairs by |r|, strongest first.
+    top: int = 1_000_000,
+    min_n: int = 40,
+    block: int = 128,
+    hist_bins: int = 200,
+    progress: Callable[[int, int], None] | None = None,
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Stream every feature pair, keeping the ``top`` strongest by |r|.
+
+    Memory is bounded: the dense matrix is never built, only ``block`` rows of
+    it at a time, plus at most ``2 * top`` candidate pairs.
 
     Args:
-        top: number of pairs to return.
-        same_gene: include pairs of the same id across types (e.g. exp:X vs
-            xsq:X); set False to drop these near-trivial pairs.
+        top: how many pairs to keep, with exact values and exact ranking.
+        min_n: minimum shared cell lines for a pair to count.
+        block: rows per step; peak memory is roughly
+            ``block * n_features * 48`` bytes.
+        hist_bins: bins for the histogram over *all* pairs, not just the kept ones.
+        progress: called as ``progress(done, total)`` after each block.
 
-    Columns: feature_a, feature_b, type_a, type_b, name_a, name_b, r, n,
-    p (two-sided t-test), same_gene, cross_type.
+    Returns:
+        (pairs, histogram): pairs follows :class:`PairRow`, strongest first;
+        histogram has columns ``r_low``, ``r_high``, ``count``.
     """
-    R = r.to_numpy()
-    iu, ju = np.triu_indices(len(R), k=1)
-    vals = R[iu, ju]
-    ok = ~np.isnan(vals)
-    ids = info["id"].astype(str).to_numpy()
-    if not same_gene:
-        ok &= ids[iu] != ids[ju]
-    iu, ju, vals = iu[ok], ju[ok], vals[ok]
+    labels, xz, mf, xz2 = _prepare(matrix)
+    k = len(labels)
+    edges = np.linspace(-1.0, 1.0, hist_bins + 1)
+    counts = np.zeros(hist_bins, dtype=np.int64)
 
-    k = min(top, len(vals))
-    sel = np.argpartition(-np.abs(vals), k - 1)[:k]
-    sel = sel[np.argsort(-np.abs(vals[sel]))]
-    a, b = iu[sel], ju[sel]
+    parts: list[Candidates] = []
+    held = 0
+    thresh = -1.0  # keep everything until the first consolidation raises it
 
-    rr = vals[sel].astype(np.float64)
-    nn = n[a, b]
-    with np.errstate(divide="ignore"):
-        t = rr * np.sqrt((nn - 2) / np.maximum(1 - rr**2, 1e-12))
-    p = 2 * stats.t.sf(np.abs(t), nn - 2)
+    for s in range(0, k, block):
+        e = min(s + block, k)
+        rb, nb = _corr_block(slice(s, e), s, xz, mf, xz2, min_n)
 
-    out = pd.DataFrame(
+        # Strict upper triangle: global column s+j must exceed global row s+i.
+        rb[np.arange(k - s)[None, :] <= np.arange(e - s)[:, None]] = np.nan
+
+        finite = np.isfinite(rb)
+        vals = rb[finite]
+        if vals.size:
+            # bincount on quantized values; much cheaper than np.histogram here.
+            idx = np.clip(((vals + 1.0) * (hist_bins / 2.0)).astype(np.int32), 0, hist_bins - 1)
+            counts += np.bincount(idx, minlength=hist_bins)
+
+        absr = np.where(finite, np.abs(rb), -1.0)
+        if int((absr > thresh).sum()) > top:
+            # Too many to materialize at once: take this block's best `top`.
+            ii, jj = np.unravel_index(_top_k(absr.ravel(), top), absr.shape)
+            keep = absr[ii, jj] > thresh
+            ii, jj = ii[keep], jj[keep]
+        else:
+            ii, jj = np.nonzero(absr > thresh)
+
+        if ii.size:
+            parts.append(
+                (
+                    (ii + s).astype(np.int64),
+                    (jj + s).astype(np.int64),
+                    rb[ii, jj].astype(np.float64),
+                    nb[ii, jj].astype(np.int64),
+                )
+            )
+            held += int(ii.size)
+            if held > 2 * top:
+                parts, held, thresh = _consolidate(parts, top)
+
+        if progress is not None:
+            progress(e, k)
+
+    parts, _, _ = _consolidate(parts, top)
+    if parts:
+        a, b, rr, nn = parts[0]
+    else:
+        a = b = nn = np.empty(0, np.int64)
+        rr = np.empty(0, np.float64)
+
+    order = np.argsort(-np.abs(rr), kind="stable")
+    a, b, rr, nn = a[order], b[order], rr[order], nn[order]
+
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = rr * np.sqrt((nn - 2) / np.maximum(1.0 - rr**2, 1e-12))
+    p = 2 * stats.t.sf(np.abs(t), np.maximum(nn - 2, 1))
+
+    kinds = info.get_column("type").to_numpy()
+    ids = info.get_column("id").to_numpy()
+    names = info.get_column("name").to_numpy()
+    lab = np.asarray(labels)
+
+    pairs = pl.DataFrame(
         {
-            "feature_a": r.index[a],
-            "feature_b": r.index[b],
-            "type_a": info["type"].to_numpy()[a],
-            "type_b": info["type"].to_numpy()[b],
-            "name_a": info["name"].to_numpy()[a],
-            "name_b": info["name"].to_numpy()[b],
-            "r": rr,
-            "n": nn,
-            "p": p,
-        }
+            "feature_a": lab[a].tolist(),
+            "feature_b": lab[b].tolist(),
+            "type_a": kinds[a].tolist(),
+            "type_b": kinds[b].tolist(),
+            "name_a": names[a].tolist(),
+            "name_b": names[b].tolist(),
+            "r": rr.tolist(),
+            "n": nn.tolist(),
+            "p": p.tolist(),
+            "same_gene": (ids[a] == ids[b]).tolist(),
+            "cross_type": (kinds[a] != kinds[b]).tolist(),
+        },
+        schema=PAIR_SCHEMA,
     )
-    out["same_gene"] = ids[a] == ids[b]
-    out["cross_type"] = out["type_a"] != out["type_b"]
-    return out
+    histogram = pl.DataFrame({"r_low": edges[:-1], "r_high": edges[1:], "count": counts})
+    return pairs, histogram

@@ -5,7 +5,10 @@ description = "Add your description here"
 readme = "README.md"
 authors = [{ name = "Bence Szabó", email = "bszabo96@gmail.com" }]
 requires-python = ">=3.13"
-dependencies = ["pandas>=3.1.2", "scipy>=1.18.1"]
+dependencies = [
+    "polars>=2.2.0",
+    "scipy>=1.18.1",
+]
 
 [project.scripts]
 cell-mining = "cell_mining:main"
