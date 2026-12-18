@@ -1,0 +1,4 @@
+# Workaround for Homebrew R 4.6.2 on macOS 27: R's FLIBS points at
+# gcc/aarch64-apple-darwin27/16, but Homebrew's GCC 16 lives under darwin25.
+# Used via R_MAKEVARS_USER when installing packages that need Fortran.
+FLIBS = -L/opt/homebrew/opt/gcc/lib/gcc/current/gcc/aarch64-apple-darwin25/16 -L/opt/homebrew/opt/gcc/lib/gcc/current/gcc -L/opt/homebrew/opt/gcc/lib/gcc/current -lemutls_w -lheapt_w -lgfortran -lquadmath

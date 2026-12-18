@@ -7,7 +7,9 @@ authors = [
     { name = "Bence Szabó", email = "bszabo96@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "pandas>=3.1.2",
+]
 
 [project.scripts]
 cell-mining = "cell_mining:main"
