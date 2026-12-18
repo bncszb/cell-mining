@@ -2,7 +2,8 @@
 # # NCI-60: correlation between features
 #
 # Pearson correlation between every molecular feature and drug activity across
-# the NCI-60 cell lines. Two views:
+# the NCI-60 cell lines, seen two ways: as a clustered heatmap of the matrix,
+# and as a ranking of feature pairs by |r|.
 #
 # 1. **The matrix**, as a clustered heatmap, plus a summary of how often each
 #    pair of data types is strongly correlated.
@@ -203,9 +204,9 @@ plt.show()
 # %%
 if FULL:
     export = pairs.head(EXPORT_PAIRS)
-    path = reports.export_table(export, "nci60_feature_pairs")
+    path = reports.export_table(export, "nci60_feature_correlation_pairs")
     print(f"{export.height:,} rows -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
-    print(reports.datasette_url("nci60_feature_pairs"))
+    print(reports.datasette_url("nci60_feature_correlation_pairs"))
 else:
     print("development run: skipping export (set CELL_MINING_FULL=1 to publish)")
 

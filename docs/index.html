@@ -41,20 +41,8 @@
   h1 { margin: 0 0 .4rem; font-size: 1.9rem; letter-spacing: -.02em; }
   header p { margin: 0; color: var(--muted); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
-  li a {
-    display: block;
-    padding: 1.25rem 1.4rem;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    text-decoration: none;
-    color: inherit;
-    transition: border-color .15s ease, transform .15s ease;
-  }
-  li a:hover { border-color: var(--accent); transform: translateY(-2px); }
-  li a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  li h2 { margin: 0 0 .4rem; font-size: 1.1rem; color: var(--accent); }
-  li p { margin: 0 0 .7rem; color: var(--muted); font-size: .94rem; }
+  li.card p { margin: 0 0 .7rem; color: var(--muted); font-size: .94rem; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .meta { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .meta a { color: var(--muted); }
   .data {
@@ -69,7 +57,9 @@
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 10px;
+    transition: border-color .15s ease;
   }
+  li.card:hover { border-color: var(--accent); }
   li.card h2 { margin: 0 0 .4rem; font-size: 1.1rem; }
   li.card h2 a { color: var(--accent); text-decoration: none; }
   li.card h2 a:hover { text-decoration: underline; }
@@ -83,8 +73,7 @@
   }
   footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
   @media (prefers-reduced-motion: reduce) {
-    li a { transition: none; }
-    li a:hover { transform: none; }
+    li.card { transition: none; }
   }
 </style>
 </head>
@@ -99,6 +88,13 @@
         <h2><a href="nci60_feature_correlation.html">NCI-60: correlation between features</a></h2>
         <p>Pearson correlation between every molecular feature and drug activity across the NCI-60 cell lines. Two views:</p>
         <span class="meta">nci60_feature_correlation &middot; updated 18 Dec 2026</span>
+        <p class="data">
+          <a href="https://lite.datasette.io/?csv=https%3A%2F%2Fraw.githubusercontent.com%2Fbncszb%2Fcell-mining%2Fmain%2Fdocs%2Fdata%2Fnci60_feature_correlation_pairs.csv">Filter 60,000 rows
+            &times; 11 columns in Datasette Lite</a>
+          <span class="meta">&middot; or <a
+            href="https://raw.githubusercontent.com/bncszb/cell-mining/main/docs/data/nci60_feature_correlation_pairs.csv">download the CSV</a>,
+            4.5 MB</span>
+        </p>
       </li>
       <li class="card">
         <h2><a href="nci60_feature_gaps.html">NCI-60: which features split the cell lines in two?</a></h2>
@@ -110,16 +106,6 @@
           <span class="meta">&middot; or <a
             href="https://raw.githubusercontent.com/bncszb/cell-mining/main/docs/data/nci60_feature_gaps.csv">download the CSV</a>,
             3.7 MB</span>
-        </p>
-      </li>
-      <li class="card">
-        <h2>nci60_feature_pairs</h2>
-        <p class="data">
-          <a href="https://lite.datasette.io/?csv=https%3A%2F%2Fraw.githubusercontent.com%2Fbncszb%2Fcell-mining%2Fmain%2Fdocs%2Fdata%2Fnci60_feature_pairs.csv">Filter 60,000 rows
-            &times; 11 columns in Datasette Lite</a>
-          <span class="meta">&middot; or <a
-            href="https://raw.githubusercontent.com/bncszb/cell-mining/main/docs/data/nci60_feature_pairs.csv">download the CSV</a>,
-            4.5 MB</span>
         </p>
       </li>
     </ul>

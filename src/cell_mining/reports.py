@@ -75,10 +75,8 @@ def _summarize(path: Path, limit: int = 200) -> tuple[str, str]:
     return title or path.stem, summary
 
 
-def _data_line(table: Path | None) -> str:
-    """The data row of a card: Datasette Lite link plus a CSV download."""
-    if table is None:
-        return ""
+def _data_line(table: Path) -> str:
+    """One data row of a card: Datasette Lite link plus a CSV download."""
     with table.open() as fh:
         columns = len(fh.readline().split(","))
         rows = sum(1 for _ in fh)
@@ -90,6 +88,12 @@ def _data_line(table: Path | None) -> str:
             {table.stat().st_size / 1e6:.1f} MB</span>
         </p>
 """
+
+
+def _tables_for(stem: str, tables: dict[str, Path]) -> list[Path]:
+    """Pop the tables a report owns: its own stem, or that stem plus a suffix."""
+    owned = [n for n in tables if n == stem or n.startswith(f"{stem}_")]
+    return [tables.pop(n) for n in sorted(owned)]
 
 
 def build_index(docs_dir: Path | None = None) -> Path:
@@ -107,7 +111,7 @@ def build_index(docs_dir: Path | None = None) -> Path:
         <h2><a href="{html.escape(report.name)}">{html.escape(title)}</a></h2>
         <p>{html.escape(summary)}</p>
         <span class="meta">{html.escape(report.stem)} &middot; updated {updated}</span>
-{_data_line(tables.pop(report.stem, None))}      </li>""")
+{"".join(_data_line(t) for t in _tables_for(report.stem, tables))}      </li>""")
 
     # Tables with no matching report still get a card of their own.
     for name in sorted(tables):
@@ -166,20 +170,8 @@ def build_index(docs_dir: Path | None = None) -> Path:
   h1 {{ margin: 0 0 .4rem; font-size: 1.9rem; letter-spacing: -.02em; }}
   header p {{ margin: 0; color: var(--muted); }}
   ul {{ list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }}
-  li a {{
-    display: block;
-    padding: 1.25rem 1.4rem;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    text-decoration: none;
-    color: inherit;
-    transition: border-color .15s ease, transform .15s ease;
-  }}
-  li a:hover {{ border-color: var(--accent); transform: translateY(-2px); }}
-  li a:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px; }}
-  li h2 {{ margin: 0 0 .4rem; font-size: 1.1rem; color: var(--accent); }}
-  li p {{ margin: 0 0 .7rem; color: var(--muted); font-size: .94rem; }}
+  li.card p {{ margin: 0 0 .7rem; color: var(--muted); font-size: .94rem; }}
+  a:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px; }}
   .meta {{ font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }}
   .meta a {{ color: var(--muted); }}
   .data {{
@@ -194,7 +186,9 @@ def build_index(docs_dir: Path | None = None) -> Path:
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 10px;
+    transition: border-color .15s ease;
   }}
+  li.card:hover {{ border-color: var(--accent); }}
   li.card h2 {{ margin: 0 0 .4rem; font-size: 1.1rem; }}
   li.card h2 a {{ color: var(--accent); text-decoration: none; }}
   li.card h2 a:hover {{ text-decoration: underline; }}
@@ -208,8 +202,7 @@ def build_index(docs_dir: Path | None = None) -> Path:
   }}
   footer {{ margin-top: 3rem; color: var(--muted); font-size: .85rem; }}
   @media (prefers-reduced-motion: reduce) {{
-    li a {{ transition: none; }}
-    li a:hover {{ transform: none; }}
+    li.card {{ transition: none; }}
   }}
 </style>
 </head>
