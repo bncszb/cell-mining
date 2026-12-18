@@ -22,10 +22,7 @@ def _title(path: Path) -> str:
 def build_index(docs_dir: Path = DOCS_DIR) -> Path:
     """Write docs/index.html linking every other HTML report in docs/."""
     reports = sorted(p for p in docs_dir.glob("*.html") if p.name != "index.html")
-    items = "\n".join(
-        f'    <li><a href="{html.escape(p.name)}">{html.escape(_title(p))}</a></li>'
-        for p in reports
-    )
+    items = "\n".join(f'    <li><a href="{html.escape(p.name)}">{html.escape(_title(p))}</a></li>' for p in reports)
     out = docs_dir / "index.html"
     out.write_text(f"""<!DOCTYPE html>
 <html lang="en">

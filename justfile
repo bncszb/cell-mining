@@ -9,26 +9,20 @@ default:
 
 # --- Checks -------------------------------------------------------------------
 
-# Lint and type-check src/ and notebooks/
 check:
-    uv run ruff check src notebooks
-    uv run ruff format --check src notebooks
-    uv run ty check
-
-# Apply ruff's autofixes and formatting
-fix:
     uv run ruff check --fix src notebooks
     uv run ruff format src notebooks
+    uv run ty check
 
 # --- Data ---------------------------------------------------------------------
 
 # Install the R data packages (rcellminerData is always included), e.g. `just r-deps ctrpData`
 r-deps *packages:
-    Rscript scripts/install_r_deps.R {{packages}}
+    Rscript scripts/install_r_deps.R {{ packages }}
 
 # Export R data packages to data/ as CSV, e.g. `just export rcellminerData nciSarcomaData`
 export *packages="rcellminerData nciSarcomaData":
-    Rscript scripts/export_cellminer.R data {{packages}}
+    Rscript scripts/export_cellminer.R data {{ packages }}
 
 # --- Reports ------------------------------------------------------------------
 
@@ -38,8 +32,8 @@ report name:
     set -euo pipefail
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    uv run jupytext --to ipynb "notebooks/{{name}}.py" -o "$tmp/{{name}}.ipynb"
-    uv run jupyter nbconvert --execute --to html --output-dir docs "$tmp/{{name}}.ipynb"
+    uv run jupytext --to ipynb "notebooks/{{ name }}.py" -o "$tmp/{{ name }}.ipynb"
+    uv run jupyter nbconvert --execute --to html --output-dir docs "$tmp/{{ name }}.ipynb"
     uv run python -m cell_mining.reports
 
 # Render every notebook in notebooks/ to docs/
@@ -57,11 +51,11 @@ app-deps:
 # Run the Shiny app from a copy in .app/ so the cellminercdb/ clone stays untouched
 app port="3838":
     rsync -a --delete --exclude .git --exclude srcContent.rds cellminercdb/ .app/
-    cd .app && R --no-save -e "shiny::runApp(port = {{port}}, launch.browser = TRUE)"
+    cd .app && R --no-save -e "shiny::runApp(port = {{ port }}, launch.browser = TRUE)"
 
 # Build the app's Docker image
 docker-build *args:
-    docker build -t cellminercdb {{args}} .
+    docker build -t cellminercdb {{ args }} .
 
 # Run the app's Docker image on http://localhost:3838
 docker-run:

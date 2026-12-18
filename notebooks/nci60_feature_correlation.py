@@ -60,16 +60,9 @@ TYPE_LABELS = {
 # ## Build the feature matrix
 
 # %%
-matrix, info = correlation.feature_matrix(
-    PACKAGE, TYPES, min_valid=MIN_VALID, top_var=TOP_VAR
-)
-print(
-    f"{len(matrix):,} features x {matrix.shape[1]} cell lines "
-    f"-> {len(matrix) * (len(matrix) - 1) // 2:,} pairs"
-)
-info["type"].value_counts().rename("features").to_frame().assign(
-    description=lambda d: d.index.map(TYPE_LABELS)
-)
+matrix, info = correlation.feature_matrix(PACKAGE, TYPES, min_valid=MIN_VALID, top_var=TOP_VAR)
+print(f"{len(matrix):,} features x {matrix.shape[1]} cell lines -> {len(matrix) * (len(matrix) - 1) // 2:,} pairs")
+info["type"].value_counts().rename("features").to_frame().assign(description=lambda d: d.index.map(TYPE_LABELS))
 
 # %% [markdown]
 # ## Correlation matrix
@@ -95,14 +88,10 @@ ax_bar.imshow(
     interpolation="nearest",
 )
 ax_bar.set_axis_off()
-im = ax.imshow(
-    r_ord.to_numpy(), cmap="RdBu_r", vmin=-1, vmax=1, interpolation="nearest"
-)
+im = ax.imshow(r_ord.to_numpy(), cmap="RdBu_r", vmin=-1, vmax=1, interpolation="nearest")
 ax.set_xticks([])
 ax.set_yticks([])
-ax.set_title(
-    f"NCI-60 Pearson correlation, {len(order):,} features (hierarchically clustered)"
-)
+ax.set_title(f"NCI-60 Pearson correlation, {len(order):,} features (hierarchically clustered)")
 fig.colorbar(im, cax=cax, label="Pearson r")
 handles = [plt.Rectangle((0, 0), 1, 1, color=palette[i]) for i in range(len(types))]
 fig.legend(
@@ -137,9 +126,7 @@ for i in range(len(summary)):
             ha="center",
             va="center",
             fontsize=7,
-            color="white"
-            if summary.iat[i, j] < summary.to_numpy().max() / 2
-            else "black",
+            color="white" if summary.iat[i, j] < summary.to_numpy().max() / 2 else "black",
         )
 fig.colorbar(im, ax=ax, label="fraction of pairs with |r| >= 0.5")
 ax.set_title("Strong correlations between data types")
@@ -153,9 +140,7 @@ plt.show()
 iu = np.triu_indices(len(r), k=1)
 vals = r.to_numpy()[iu]
 vals = vals[~np.isnan(vals)]
-cross = (info["type"].to_numpy()[iu[0]] != info["type"].to_numpy()[iu[1]])[
-    ~np.isnan(r.to_numpy()[iu])
-]
+cross = (info["type"].to_numpy()[iu[0]] != info["type"].to_numpy()[iu[1]])[~np.isnan(r.to_numpy()[iu])]
 
 fig, ax = plt.subplots(figsize=(8, 4))
 bins = np.linspace(-1, 1, 81).tolist()
@@ -211,10 +196,8 @@ drug[cols[:-1]].head(TOP_PAIRS).style.format(fmt).hide(axis="index")
 # ### Most correlated pairs per combination of data types
 
 # %%
-pairs.assign(
-    types=lambda d: d[["type_a", "type_b"]].apply(
-        lambda x: " / ".join(sorted(x)), axis=1
-    )
-)[lambda d: ~d["same_gene"]].groupby("types").head(1).set_index("types")[
-    ["feature_a", "name_a", "feature_b", "name_b", "r", "n"]
-].sort_values("r", key=abs, ascending=False).style.format(fmt)
+pairs.assign(types=lambda d: d[["type_a", "type_b"]].apply(lambda x: " / ".join(sorted(x)), axis=1))[
+    lambda d: ~d["same_gene"]
+].groupby("types").head(1).set_index("types")[["feature_a", "name_a", "feature_b", "name_b", "r", "n"]].sort_values(
+    "r", key=abs, ascending=False
+).style.format(fmt)

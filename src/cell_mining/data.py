@@ -17,17 +17,14 @@ from pathlib import Path
 
 import pandas as pd
 
-DATA_DIR = Path(
-    os.environ.get("CELLMINER_DATA", Path(__file__).resolve().parents[2] / "data")
-)
+DATA_DIR = Path(os.environ.get("CELLMINER_DATA", Path(__file__).resolve().parents[2] / "data"))
 
 
 def _pkg_dir(package: str) -> Path:
     d = DATA_DIR / package
     if not d.is_dir():
         raise FileNotFoundError(
-            f"No export for {package!r} in {DATA_DIR}. Run: "
-            f"Rscript scripts/export_cellminer.R data {package}"
+            f"No export for {package!r} in {DATA_DIR}. Run: Rscript scripts/export_cellminer.R data {package}"
         )
     return d
 

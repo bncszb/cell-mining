@@ -65,9 +65,7 @@ def feature_matrix(
     return pd.concat(blocks), pd.concat(infos)
 
 
-def pearson(
-    matrix: pd.DataFrame, *, min_n: int = 20, block: int = 2048
-) -> tuple[pd.DataFrame, np.ndarray]:
+def pearson(matrix: pd.DataFrame, *, min_n: int = 20, block: int = 2048) -> tuple[pd.DataFrame, np.ndarray]:
     """Pairwise-complete Pearson correlation between rows of ``matrix``.
 
     Vectorized with matrix products (fast for thousands of features). Pairs
@@ -117,9 +115,7 @@ def cluster_order(r: pd.DataFrame, method: str = "average") -> list[str]:
     return list(r.index[hierarchy.leaves_list(z)])
 
 
-def type_summary(
-    r: pd.DataFrame, info: pd.DataFrame, threshold: float = 0.5
-) -> pd.DataFrame:
+def type_summary(r: pd.DataFrame, info: pd.DataFrame, threshold: float = 0.5) -> pd.DataFrame:
     """Fraction of feature pairs with |r| >= threshold, for each pair of data types."""
     a = (r.abs() >= threshold).to_numpy(dtype=float)
     a[np.isnan(r.to_numpy())] = np.nan

@@ -27,12 +27,8 @@ print("Exported packages:", data.packages())
 print("NCI-60 molecular data types:", data.mol_types("rcellminerData"))
 
 # %%
-exp = data.mol(
-    "rcellminerData", "exp"
-)  # gene expression (z-scores), genes × cell lines
-act = data.drug_activity(
-    "rcellminerData"
-)  # drug activity -log10(GI50), drugs (NSC) × cell lines
+exp = data.mol("rcellminerData", "exp")  # gene expression (z-scores), genes × cell lines
+act = data.drug_activity("rcellminerData")  # drug activity -log10(GI50), drugs (NSC) × cell lines
 samples = data.samples("rcellminerData")  # one row per cell line
 
 exp.shape, act.shape, samples.shape

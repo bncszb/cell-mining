@@ -3,14 +3,9 @@ name = "cell-mining"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-authors = [
-    { name = "Bence Szabó", email = "bszabo96@gmail.com" }
-]
+authors = [{ name = "Bence Szabó", email = "bszabo96@gmail.com" }]
 requires-python = ">=3.13"
-dependencies = [
-    "pandas>=3.1.2",
-    "scipy>=1.18.1",
-]
+dependencies = ["pandas>=3.1.2", "scipy>=1.18.1"]
 
 [project.scripts]
 cell-mining = "cell_mining:main"
@@ -24,6 +19,7 @@ target-version = "py313"
 # Notebooks are .py in jupytext "percent" format (see CLAUDE.md), so any .ipynb
 # is a stray export rather than a source file.
 extend-exclude = ["*.ipynb"]
+line-length = 120
 
 [tool.ruff.lint]
 extend-select = ["I", "UP", "B", "SIM"]
