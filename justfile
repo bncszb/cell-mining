@@ -7,6 +7,19 @@ export R_MAKEVARS_USER := if os() == "macos" { justfile_directory() / "scripts/M
 default:
     @just --list
 
+# --- Checks -------------------------------------------------------------------
+
+# Lint and type-check src/ and notebooks/
+check:
+    uv run ruff check src notebooks
+    uv run ruff format --check src notebooks
+    uv run ty check
+
+# Apply ruff's autofixes and formatting
+fix:
+    uv run ruff check --fix src notebooks
+    uv run ruff format src notebooks
+
 # --- Data ---------------------------------------------------------------------
 
 # Install the R data packages (rcellminerData is always included), e.g. `just r-deps ctrpData`

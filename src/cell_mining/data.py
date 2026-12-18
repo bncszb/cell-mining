@@ -17,7 +17,9 @@ from pathlib import Path
 
 import pandas as pd
 
-DATA_DIR = Path(os.environ.get("CELLMINER_DATA", Path(__file__).resolve().parents[2] / "data"))
+DATA_DIR = Path(
+    os.environ.get("CELLMINER_DATA", Path(__file__).resolve().parents[2] / "data")
+)
 
 
 def _pkg_dir(package: str) -> Path:

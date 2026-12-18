@@ -11,7 +11,11 @@ DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
 
 def _title(path: Path) -> str:
     """Use the report's <title>, falling back to the file name."""
-    m = re.search(r"<title>(.*?)</title>", path.read_text(errors="ignore"), re.S | re.I)
+    m = re.search(
+        r"<title>(.*?)</title>",
+        path.read_text(errors="ignore"),
+        re.DOTALL | re.IGNORECASE,
+    )
     return m.group(1).strip() if m and m.group(1).strip() else path.stem
 
 
