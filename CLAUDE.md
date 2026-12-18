@@ -4,7 +4,7 @@ Analysis of CellMiner / CellMinerCDB cancer cell line data in Python.
 
 ## Repo layout
 
-- `src/cell_mining/`: reusable code, i.e. functions used more than once, data loaders and configs. Notebooks import from here (`from cell_mining import data`). If code gets copy-pasted between notebooks, move it here.
+- `src/cell_mining/`: reusable code, i.e. functions used more than once, data loaders and configs. Settings live in `config.py` (pydantic-settings): import `settings` from it rather than reading `os.environ`, and add new knobs there. Override via `CELL_MINING_*` env vars or a git-ignored `.env`. Notebooks import from here (`from cell_mining import data`). If code gets copy-pasted between notebooks, move it here.
 - `notebooks/`: experiments and exploratory analysis (Jupyter). Keep them thin and put shared logic in `src/`.
 - `docs/`: finished reports as static HTML, published on GitHub Pages (served from `/docs` on `main`). Everything here must be self-contained: no references to `data/` or local paths, and assets live inside `docs/`.
 - `scripts/`: R tooling to install the CellMiner R packages and export their data (`export_cellminer.R` writes to `data/`).
@@ -14,4 +14,6 @@ Analysis of CellMiner / CellMinerCDB cancer cell line data in Python.
 ## Tooling
 
 - Python via `uv` (`uv run ...`, `uv add ...`); Jupyter is in the `dev` dependency group.
+- Dataframes are **polars**, not pandas. Matrices are wide (a `feature` column plus one column per cell line) and declare their schema on read rather than relying on dtype inference. Result tables are built from a dataclass via `get_type_hints`, which validates columns and dtypes.
+- `just check` runs ruff and ty over `src/` and `notebooks/`; run it before finishing a change.
 - macOS R package builds need `DEVELOPER_DIR=/Library/Developer/CommandLineTools R_MAKEVARS_USER=$PWD/scripts/Makevars.macos` (Xcode/SDK linker mismatch and Homebrew GCC path issue).

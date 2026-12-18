@@ -15,3 +15,5 @@ wheels/
 
 # Working copy of the Shiny app (see `just app`)
 /.app
+# Local overrides for cell_mining.config.Settings
+.env

@@ -19,14 +19,13 @@
 # dropped.
 
 # %%
-import os
-
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 from matplotlib.colors import ListedColormap
 
 from cell_mining import correlation, data
+from cell_mining.config import settings
 
 pl.Config(set_tbl_rows=25, set_tbl_width_chars=160, set_fmt_str_lengths=40)
 
@@ -34,11 +33,12 @@ pl.Config(set_tbl_rows=25, set_tbl_width_chars=160, set_fmt_str_lengths=40)
 # ## Parameters
 #
 # `SUBSET` caps the features per data type for the ranking. Keep it small while
-# developing; set `CELL_MINING_FULL=1` for the real run over every feature.
+# developing; set `CELL_MINING_FULL=1` (or `full=true` in `.env`) for the real
+# run over every feature.
 
 # %%
 PACKAGE = "rcellminerData"
-FULL = os.environ.get("CELL_MINING_FULL") == "1"
+FULL = settings.full
 
 SUBSET = None if FULL else 300  # features per data type for the ranking
 HEATMAP_PER_TYPE = 120  # features per data type for the heatmap

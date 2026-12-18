@@ -6,7 +6,7 @@ import html
 import re
 from pathlib import Path
 
-DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
+from cell_mining.config import settings
 
 
 def _title(path: Path) -> str:
@@ -19,8 +19,9 @@ def _title(path: Path) -> str:
     return m.group(1).strip() if m and m.group(1).strip() else path.stem
 
 
-def build_index(docs_dir: Path = DOCS_DIR) -> Path:
+def build_index(docs_dir: Path | None = None) -> Path:
     """Write docs/index.html linking every other HTML report in docs/."""
+    docs_dir = docs_dir or settings.docs_dir
     reports = sorted(p for p in docs_dir.glob("*.html") if p.name != "index.html")
     items = "\n".join(f'    <li><a href="{html.escape(p.name)}">{html.escape(_title(p))}</a></li>' for p in reports)
     out = docs_dir / "index.html"

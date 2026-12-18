@@ -36,6 +36,10 @@ report name:
     uv run jupyter nbconvert --execute --to html --output-dir docs "$tmp/{{ name }}.ipynb"
     uv run python -m cell_mining.reports
 
+# Render a report over every feature instead of the development subset
+report-full name:
+    CELL_MINING_FULL=1 just report {{ name }}
+
 # Render every notebook in notebooks/ to docs/
 reports:
     #!/usr/bin/env bash

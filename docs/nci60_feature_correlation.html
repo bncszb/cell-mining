@@ -7796,7 +7796,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=62612e02">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d12a44f4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7820,7 +7820,7 @@ dropped.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1b1a12fb">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4ebb677b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7828,14 +7828,13 @@ dropped.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ListedColormap</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cell_mining</span><span class="w"> </span><span class="kn">import</span> <span class="n">correlation</span><span class="p">,</span> <span class="n">data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cell_mining.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">settings</span>
 
 <span class="n">pl</span><span class="o">.</span><span class="n">Config</span><span class="p">(</span><span class="n">set_tbl_rows</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">set_tbl_width_chars</span><span class="o">=</span><span class="mi">160</span><span class="p">,</span> <span class="n">set_fmt_str_lengths</span><span class="o">=</span><span class="mi">40</span><span class="p">)</span>
 </pre></div>
@@ -7850,24 +7849,25 @@ dropped.</p>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[1]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>&lt;polars.config.Config at 0x112ffa270&gt;</pre>
+<pre>&lt;polars.config.Config at 0x114d02120&gt;</pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1d84014f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=682b6031">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="Parameters">Parameters<a class="anchor-link" href="#Parameters">¶</a></h2><p><code>SUBSET</code> caps the features per data type for the ranking. Keep it small while
-developing; set <code>CELL_MINING_FULL=1</code> for the real run over every feature.</p>
+developing; set <code>CELL_MINING_FULL=1</code> (or <code>full=true</code> in <code>.env</code>) for the real
+run over every feature.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3d100943">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=140aa123">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7876,7 +7876,7 @@ developing; set <code>CELL_MINING_FULL=1</code> for the real run over every feat
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">PACKAGE</span> <span class="o">=</span> <span class="s2">"rcellminerData"</span>
-<span class="n">FULL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"CELL_MINING_FULL"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"1"</span>
+<span class="n">FULL</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">full</span>
 
 <span class="n">SUBSET</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">FULL</span> <span class="k">else</span> <span class="mi">300</span>  <span class="c1"># features per data type for the ranking</span>
 <span class="n">HEATMAP_PER_TYPE</span> <span class="o">=</span> <span class="mi">120</span>  <span class="c1"># features per data type for the heatmap</span>
@@ -7925,7 +7925,7 @@ developing; set <code>CELL_MINING_FULL=1</code> for the real run over every feat
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5673c36b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c8f8fbbe">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7935,7 +7935,7 @@ developing; set <code>CELL_MINING_FULL=1</code> for the real run over every feat
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4cc86c8a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e5b5e03e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7984,7 +7984,7 @@ developing; set <code>CELL_MINING_FULL=1</code> for the real run over every feat
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9bbd4cc1">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6d211958">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7995,7 +7995,7 @@ developing; set <code>CELL_MINING_FULL=1</code> for the real run over every feat
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=43e6606a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3105f109">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8051,7 +8051,7 @@ developing; set <code>CELL_MINING_FULL=1</code> for the real run over every feat
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7f67126c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=157ed2ad">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8062,7 +8062,7 @@ types. The diagonal compares a type with itself.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02adc783">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=90d827f5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8112,7 +8112,7 @@ types. The diagonal compares a type with itself.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=179278a1">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4518c8d3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8123,7 +8123,7 @@ out. It also returns a histogram over <em>all</em> pairs, not only the kept ones
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=44f29df7">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=581755ee">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8169,7 +8169,7 @@ out. It also returns a histogram over <em>all</em> pairs, not only the kept ones
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=db44c258">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6f244ef4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8179,7 +8179,7 @@ out. It also returns a histogram over <em>all</em> pairs, not only the kept ones
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e221b76b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cbf95f1d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8216,7 +8216,7 @@ out. It also returns a histogram over <em>all</em> pairs, not only the kept ones
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=adedeb72">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=03834249">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8231,7 +8231,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ca0d3f2f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f43101b9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8274,7 +8274,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c352aaab">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a71327a2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8284,7 +8284,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2080baa6">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d370b106">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8318,7 +8318,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b59f87bf">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=484838ad">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8328,7 +8328,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=31174e8e">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=75cc0e89">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8362,7 +8362,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dcafac2a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=45abb782">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8372,7 +8372,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3f4de66e">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=091e716d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8412,7 +8412,7 @@ check that the pipeline is sound.</p>
   white-space: pre-wrap;
 }
 </style>
-<small>shape: (102, 7)</small><table border="1" class="dataframe"><thead><tr><th>types</th><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td></tr></thead><tbody><tr><td>"cop / cop"</td><td>"cop:IFNA7"</td><td>"IFNA7"</td><td>"cop:IFNA10"</td><td>"IFNA10"</td><td>1.0</td><td>58</td></tr><tr><td>"xsq / xsq"</td><td>"xsq:MIR1296"</td><td>"MIR1296"</td><td>"xsq:MIR6126"</td><td>"MIR6126"</td><td>1.0</td><td>60</td></tr><tr><td>"hs4 / hs4"</td><td>"hs4:GATA4"</td><td>"GATA4"</td><td>"hs4:SNORA99"</td><td>"SNORA99"</td><td>1.0</td><td>59</td></tr><tr><td>"mut / mut"</td><td>"mut:MAEA"</td><td>"MAEA"</td><td>"mut:SYTL5"</td><td>"SYTL5"</td><td>1.0</td><td>60</td></tr><tr><td>"mir / mir"</td><td>"mir:hsa-miR-514(2)"</td><td>"hsa-miR-514(2)"</td><td>"mir:hsa-miR-514(3)"</td><td>"hsa-miR-514(3)"</td><td>1.0</td><td>60</td></tr><tr><td>"his / his"</td><td>"his:KIRREL3"</td><td>"KIRREL3"</td><td>"his:KIRREL3-AS3"</td><td>"KIRREL3-AS3"</td><td>1.0</td><td>59</td></tr><tr><td>"mda / mda"</td><td>"mda:H_K_NRAS_activation_pattern"</td><td>"H_K_NRAS_activation_pattern"</td><td>"mda:H_K_NRAS_activation_status"</td><td>"H_K_NRAS_activation_status"</td><td>1.0</td><td>60</td></tr><tr><td>"mda / pro"</td><td>"pro:CDH1_21"</td><td>"CDH1_21"</td><td>"mda:CDH1_protein_expression"</td><td>"CDH1_protein_expression"</td><td>1.0</td><td>60</td></tr><tr><td>"mda / mut"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>"mda:BRAF_mutation"</td><td>"BRAF_mutation"</td><td>0.999994</td><td>60</td></tr><tr><td>"mda / xai"</td><td>"xai:MSN"</td><td>"MSN"</td><td>"mda:MSN_transcript_expression"</td><td>"MSN_transcript_expression"</td><td>0.999251</td><td>59</td></tr><tr><td>"met / met"</td><td>"met:WT1"</td><td>"WT1"</td><td>"met:WT1-AS"</td><td>"WT1-AS"</td><td>0.998138</td><td>60</td></tr><tr><td>"exp / exp"</td><td>"exp:RPS10P13"</td><td>"RPS10P13"</td><td>"exp:RPS10P30"</td><td>"RPS10P30"</td><td>0.996265</td><td>60</td></tr><tr><td>"xai / xai"</td><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"xai:ROPN1B"</td><td>"ROPN1B"</td><td>0.995016</td><td>59</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr><tr><td>"pro / sur"</td><td>"pro:CDH1_9"</td><td>"CDH1_9"</td><td>"sur:CD324 (E-Cadherin)"</td><td>"CD324 (E-Cadherin)"</td><td>0.719366</td><td>59</td></tr><tr><td>"his / mut"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>"his:TRIM51"</td><td>"TRIM51"</td><td>0.718229</td><td>59</td></tr><tr><td>"exp / swa"</td><td>"exp:LOC100288748"</td><td>"LOC100288748"</td><td>"swa:EPCAM"</td><td>"EPCAM"</td><td>0.717877</td><td>59</td></tr><tr><td>"mir / mut"</td><td>"mir:hsa-miR-146a"</td><td>"hsa-miR-146a"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>0.709075</td><td>60</td></tr><tr><td>"act / pro"</td><td>"pro:ANXA2"</td><td>"ANXA2"</td><td>"act:35446"</td><td>"Propiophenone, 3-phenyl-3-piperidino-"</td><td>-0.687375</td><td>60</td></tr><tr><td>"mut / sur"</td><td>"mut:UBR5"</td><td>"UBR5"</td><td>"sur:beta2-micro-globulin"</td><td>"beta2-micro-globulin"</td><td>-0.68701</td><td>59</td></tr><tr><td>"mut / pro"</td><td>"mut:ITGAX"</td><td>"ITGAX"</td><td>"pro:ESR1"</td><td>"ESR1"</td><td>0.675034</td><td>60</td></tr><tr><td>"met / mut"</td><td>"met:HCCAT5"</td><td>"HCCAT5"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>-0.667525</td><td>60</td></tr><tr><td>"hs4 / mut"</td><td>"mut:VCAN"</td><td>"VCAN"</td><td>"hs4:AP1M2"</td><td>"AP1M2"</td><td>0.664</td><td>59</td></tr><tr><td>"cop / pro"</td><td>"cop:ANO1"</td><td>"ANO1"</td><td>"pro:FADD_26"</td><td>"FADD_26"</td><td>0.654522</td><td>60</td></tr><tr><td>"cop / mir"</td><td>"cop:MIR876"</td><td>"MIR876"</td><td>"mir:hsa-miR-146b-5p"</td><td>"hsa-miR-146b-5p"</td><td>-0.645651</td><td>60</td></tr><tr><td>"act / hs4"</td><td>"hs4:FIGN"</td><td>"FIGN"</td><td>"act:35446"</td><td>"Propiophenone, 3-phenyl-3-piperidino-"</td><td>-0.632693</td><td>59</td></tr></tbody></table></div>
+<small>shape: (102, 7)</small><table border="1" class="dataframe"><thead><tr><th>types</th><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td></tr></thead><tbody><tr><td>"xsq / xsq"</td><td>"xsq:MIR1296"</td><td>"MIR1296"</td><td>"xsq:MIR6126"</td><td>"MIR6126"</td><td>1.0</td><td>60</td></tr><tr><td>"mut / mut"</td><td>"mut:MAEA"</td><td>"MAEA"</td><td>"mut:SYTL5"</td><td>"SYTL5"</td><td>1.0</td><td>60</td></tr><tr><td>"cop / cop"</td><td>"cop:IFNA7"</td><td>"IFNA7"</td><td>"cop:IFNA10"</td><td>"IFNA10"</td><td>1.0</td><td>58</td></tr><tr><td>"mda / mda"</td><td>"mda:H_K_NRAS_activation_pattern"</td><td>"H_K_NRAS_activation_pattern"</td><td>"mda:H_K_NRAS_activation_status"</td><td>"H_K_NRAS_activation_status"</td><td>1.0</td><td>60</td></tr><tr><td>"mir / mir"</td><td>"mir:hsa-miR-514(2)"</td><td>"hsa-miR-514(2)"</td><td>"mir:hsa-miR-514(3)"</td><td>"hsa-miR-514(3)"</td><td>1.0</td><td>60</td></tr><tr><td>"hs4 / hs4"</td><td>"hs4:GATA4"</td><td>"GATA4"</td><td>"hs4:SNORA99"</td><td>"SNORA99"</td><td>1.0</td><td>59</td></tr><tr><td>"his / his"</td><td>"his:KIRREL3"</td><td>"KIRREL3"</td><td>"his:KIRREL3-AS3"</td><td>"KIRREL3-AS3"</td><td>1.0</td><td>59</td></tr><tr><td>"mda / pro"</td><td>"pro:CDH1_21"</td><td>"CDH1_21"</td><td>"mda:CDH1_protein_expression"</td><td>"CDH1_protein_expression"</td><td>1.0</td><td>60</td></tr><tr><td>"mda / mut"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>"mda:BRAF_mutation"</td><td>"BRAF_mutation"</td><td>0.999994</td><td>60</td></tr><tr><td>"mda / xai"</td><td>"xai:MSN"</td><td>"MSN"</td><td>"mda:MSN_transcript_expression"</td><td>"MSN_transcript_expression"</td><td>0.999251</td><td>59</td></tr><tr><td>"met / met"</td><td>"met:WT1"</td><td>"WT1"</td><td>"met:WT1-AS"</td><td>"WT1-AS"</td><td>0.998138</td><td>60</td></tr><tr><td>"exp / exp"</td><td>"exp:RPS10P13"</td><td>"RPS10P13"</td><td>"exp:RPS10P30"</td><td>"RPS10P30"</td><td>0.996265</td><td>60</td></tr><tr><td>"xai / xai"</td><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"xai:ROPN1B"</td><td>"ROPN1B"</td><td>0.995016</td><td>59</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr><tr><td>"pro / sur"</td><td>"pro:CDH1_9"</td><td>"CDH1_9"</td><td>"sur:CD324 (E-Cadherin)"</td><td>"CD324 (E-Cadherin)"</td><td>0.719366</td><td>59</td></tr><tr><td>"his / mut"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>"his:TRIM51"</td><td>"TRIM51"</td><td>0.718229</td><td>59</td></tr><tr><td>"exp / swa"</td><td>"exp:LOC100288748"</td><td>"LOC100288748"</td><td>"swa:EPCAM"</td><td>"EPCAM"</td><td>0.717877</td><td>59</td></tr><tr><td>"mir / mut"</td><td>"mir:hsa-miR-146a"</td><td>"hsa-miR-146a"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>0.709075</td><td>60</td></tr><tr><td>"act / pro"</td><td>"pro:ANXA2"</td><td>"ANXA2"</td><td>"act:35446"</td><td>"Propiophenone, 3-phenyl-3-piperidino-"</td><td>-0.687375</td><td>60</td></tr><tr><td>"mut / sur"</td><td>"mut:UBR5"</td><td>"UBR5"</td><td>"sur:beta2-micro-globulin"</td><td>"beta2-micro-globulin"</td><td>-0.68701</td><td>59</td></tr><tr><td>"mut / pro"</td><td>"mut:ITGAX"</td><td>"ITGAX"</td><td>"pro:ESR1"</td><td>"ESR1"</td><td>0.675034</td><td>60</td></tr><tr><td>"met / mut"</td><td>"met:HCCAT5"</td><td>"HCCAT5"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>-0.667525</td><td>60</td></tr><tr><td>"hs4 / mut"</td><td>"mut:VCAN"</td><td>"VCAN"</td><td>"hs4:AP1M2"</td><td>"AP1M2"</td><td>0.664</td><td>59</td></tr><tr><td>"cop / pro"</td><td>"cop:ANO1"</td><td>"ANO1"</td><td>"pro:FADD_26"</td><td>"FADD_26"</td><td>0.654522</td><td>60</td></tr><tr><td>"cop / mir"</td><td>"cop:MIR876"</td><td>"MIR876"</td><td>"mir:hsa-miR-146b-5p"</td><td>"hsa-miR-146b-5p"</td><td>-0.645651</td><td>60</td></tr><tr><td>"act / hs4"</td><td>"hs4:FIGN"</td><td>"FIGN"</td><td>"act:35446"</td><td>"Propiophenone, 3-phenyl-3-piperidino-"</td><td>-0.632693</td><td>59</td></tr></tbody></table></div>
 </div>
 </div>
 </div>

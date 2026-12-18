@@ -16,23 +16,22 @@ Example:
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 
 import numpy as np
 import polars as pl
 
-DATA_DIR = Path(os.environ.get("CELLMINER_DATA", Path(__file__).resolve().parents[2] / "data"))
+from cell_mining.config import settings
 
 #: Name of the column holding feature ids in every matrix and annotation table.
 FEATURE = "feature"
 
 
 def _pkg_dir(package: str) -> Path:
-    d = DATA_DIR / package
+    d = settings.data_dir / package
     if not d.is_dir():
         raise FileNotFoundError(
-            f"No export for {package!r} in {DATA_DIR}. Run: Rscript scripts/export_cellminer.R data {package}"
+            f"No export for {package!r} in {settings.data_dir}. Run: Rscript scripts/export_cellminer.R data {package}"
         )
     return d
 
@@ -59,7 +58,7 @@ def _read_matrix(path: Path) -> pl.DataFrame:
 
 def packages() -> list[str]:
     """Exported data packages."""
-    return sorted(p.parent.name for p in DATA_DIR.glob("*/manifest.json"))
+    return sorted(p.parent.name for p in settings.data_dir.glob("*/manifest.json"))
 
 
 def manifest(package: str) -> dict:
