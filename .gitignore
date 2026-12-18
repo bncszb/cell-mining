@@ -17,3 +17,6 @@ wheels/
 /.app
 # Local overrides for cell_mining.config.Settings
 .env
+
+# Progress logs for long runs
+/.progress

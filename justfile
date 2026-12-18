@@ -36,6 +36,10 @@ report name:
     uv run jupyter nbconvert --execute --to html --output-dir docs "$tmp/{{ name }}.ipynb"
     uv run python -m cell_mining.reports
 
+# Follow a running report's progress, e.g. `just progress nci60_feature_correlation`
+progress name:
+    tail -f .progress/{{ name }}.log
+
 # Render a report over every feature instead of the development subset
 report-full name:
     CELL_MINING_FULL=1 just report {{ name }}

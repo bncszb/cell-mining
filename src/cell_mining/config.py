@@ -30,6 +30,10 @@ class Settings(BaseSettings):
         default=REPO_ROOT / "docs",
         description="Rendered HTML reports, published on GitHub Pages.",
     )
+    progress_dir: Path = Field(
+        default=REPO_ROOT / ".progress",
+        description="Progress logs for long runs; follow with `just progress <name>`.",
+    )
     repo: str = Field(
         default="bncszb/cell-mining",
         description="GitHub owner/name, used to build raw.githubusercontent.com URLs.",

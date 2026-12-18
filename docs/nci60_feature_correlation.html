@@ -7796,7 +7796,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=203fc8fd">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8f328589">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7820,7 +7820,7 @@ dropped.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=eee0df58">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=10841d0f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7833,7 +7833,7 @@ dropped.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ListedColormap</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">cell_mining</span><span class="w"> </span><span class="kn">import</span> <span class="n">correlation</span><span class="p">,</span> <span class="n">data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cell_mining</span><span class="w"> </span><span class="kn">import</span> <span class="n">correlation</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">progress</span><span class="p">,</span> <span class="n">reports</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cell_mining.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">settings</span>
 
 <span class="n">pl</span><span class="o">.</span><span class="n">Config</span><span class="p">(</span><span class="n">set_tbl_rows</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">set_tbl_width_chars</span><span class="o">=</span><span class="mi">160</span><span class="p">,</span> <span class="n">set_fmt_str_lengths</span><span class="o">=</span><span class="mi">40</span><span class="p">)</span>
@@ -7849,13 +7849,13 @@ dropped.</p>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[1]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>&lt;polars.config.Config at 0x1109b7cb0&gt;</pre>
+<pre>&lt;polars.config.Config at 0x1147c6510&gt;</pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=61f23feb">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f8549945">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7867,7 +7867,7 @@ run over every feature.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3764ef71">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=17c5daf8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7884,6 +7884,7 @@ run over every feature.</p>
 <span class="n">MIN_VALID</span> <span class="o">=</span> <span class="mi">50</span>  <span class="c1"># feature must be measured in &gt;= this many of the 60 lines</span>
 <span class="n">MIN_N</span> <span class="o">=</span> <span class="mi">40</span>  <span class="c1"># a pair must share &gt;= this many lines</span>
 <span class="n">SHOW</span> <span class="o">=</span> <span class="mi">25</span>  <span class="c1"># rows shown per table</span>
+<span class="n">EXPORT_PAIRS</span> <span class="o">=</span> <span class="mi">60_000</span>  <span class="c1"># strongest pairs written to docs/data/ for Datasette Lite</span>
 
 <span class="c1"># 'exo' (exome variants) is skipped: ~96% of its features are measured in fewer</span>
 <span class="c1"># than 50 cell lines, so almost nothing would survive MIN_VALID anyway.</span>
@@ -7925,7 +7926,7 @@ run over every feature.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=038c10dd">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0e733310">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7935,7 +7936,7 @@ run over every feature.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cedc6eae">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4ab5dc8b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7984,7 +7985,7 @@ run over every feature.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2b04bfcb">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2558adaf">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7995,7 +7996,7 @@ run over every feature.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b272d8f2">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=84a48c67">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8051,7 +8052,7 @@ run over every feature.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=786d52b9">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0044f2de">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8062,7 +8063,7 @@ types. The diagonal compares a type with itself.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=449f2cf2">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=63d29ee5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8112,7 +8113,7 @@ types. The diagonal compares a type with itself.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d6d045a0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8ecb8547">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8120,10 +8121,13 @@ types. The diagonal compares a type with itself.</p>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="The-ranking">The ranking<a class="anchor-link" href="#The-ranking">¶</a></h2><p><code>rank_pairs</code> streams every pair and keeps the strongest, so no feature is left
 out. It also returns a histogram over <em>all</em> pairs, not only the kept ones.</p>
+<p>nbconvert buffers cell output until the render finishes, so progress is also
+written to a file. Follow a running job with
+<code>just progress nci60_feature_correlation</code>.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=eb4f8f99">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f181a0bf">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8131,13 +8135,13 @@ out. It also returns a histogram over <em>all</em> pairs, not only the kept ones
 <div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">progress</span><span class="p">(</span><span class="n">done</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">total</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="n">step</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">total</span> <span class="o">//</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">done</span> <span class="o">%</span> <span class="n">step</span> <span class="o">&lt;</span> <span class="mi">128</span> <span class="ow">or</span> <span class="n">done</span> <span class="o">==</span> <span class="n">total</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">done</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> features (</span><span class="si">{</span><span class="n">done</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
-
-
-<span class="n">pairs</span><span class="p">,</span> <span class="n">histogram</span> <span class="o">=</span> <span class="n">correlation</span><span class="o">.</span><span class="n">rank_pairs</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">info</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="n">TOP_PAIRS</span><span class="p">,</span> <span class="n">min_n</span><span class="o">=</span><span class="n">MIN_N</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">pairs</span><span class="p">,</span> <span class="n">histogram</span> <span class="o">=</span> <span class="n">correlation</span><span class="o">.</span><span class="n">rank_pairs</span><span class="p">(</span>
+    <span class="n">matrix</span><span class="p">,</span>
+    <span class="n">info</span><span class="p">,</span>
+    <span class="n">top</span><span class="o">=</span><span class="n">TOP_PAIRS</span><span class="p">,</span>
+    <span class="n">min_n</span><span class="o">=</span><span class="n">MIN_N</span><span class="p">,</span>
+    <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="o">.</span><span class="n">logger</span><span class="p">(</span><span class="s2">"nci60_feature_correlation"</span><span class="p">),</span>
+<span class="p">)</span>
 <span class="n">total_pairs</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">histogram</span><span class="o">.</span><span class="n">get_column</span><span class="p">(</span><span class="s2">"count"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">total_pairs</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> pairs evaluated, strongest </span><span class="si">{</span><span class="n">pairs</span><span class="o">.</span><span class="n">height</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> kept"</span><span class="p">)</span>
 </pre></div>
@@ -8152,24 +8156,28 @@ out. It also returns a histogram over <em>all</em> pairs, not only the kept ones
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  384/3,831 features (10%)
-  768/3,831 features (20%)
-  1,152/3,831 features (30%)
-  1,536/3,831 features (40%)
-  1,920/3,831 features (50%)
-  2,304/3,831 features (60%)
-  2,688/3,831 features (70%)
-  3,072/3,831 features (80%)
-  3,456/3,831 features (90%)
-  3,831/3,831 features (100%)
-7,336,317 pairs evaluated, strongest 50,000 kept
+<pre>11:44:48   3.3%  128/3,831  elapsed 0s eta 0s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:44:48  100.0%  3,831/3,831  elapsed 0s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>7,336,317 pairs evaluated, strongest 50,000 kept
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c10869c8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ed851213">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8179,7 +8187,7 @@ out. It also returns a histogram over <em>all</em> pairs, not only the kept ones
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6c41b360">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c51fbf57">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8216,7 +8224,55 @@ out. It also returns a histogram over <em>all</em> pairs, not only the kept ones
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6b21024f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7407e5f0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Export-for-interactive-filtering">Export for interactive filtering<a class="anchor-link" href="#Export-for-interactive-filtering">¶</a></h2><p>The strongest pairs, written to <code>docs/data/</code> and linked from the index page.
+Datasette Lite loads it straight from GitHub, giving faceted filtering and SQL
+in the browser.</p>
+<p>Only a full run is worth publishing: in development mode the pairs come from a
+few hundred features per type, which would mislead anyone reading the table.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2025e49a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">if</span> <span class="n">FULL</span><span class="p">:</span>
+    <span class="n">export</span> <span class="o">=</span> <span class="n">pairs</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">EXPORT_PAIRS</span><span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">reports</span><span class="o">.</span><span class="n">export_table</span><span class="p">(</span><span class="n">export</span><span class="p">,</span> <span class="s2">"nci60_feature_pairs"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">export</span><span class="o">.</span><span class="n">height</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> rows -&gt; </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> MB)"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">reports</span><span class="o">.</span><span class="n">datasette_url</span><span class="p">(</span><span class="s2">"nci60_feature_pairs"</span><span class="p">))</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"development run: skipping export (set CELL_MINING_FULL=1 to publish)"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>development run: skipping export (set CELL_MINING_FULL=1 to publish)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=66910acc">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8231,12 +8287,12 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6dc2ab4e">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=41cccb93">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">COLS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"feature_a"</span><span class="p">,</span> <span class="s2">"name_a"</span><span class="p">,</span> <span class="s2">"feature_b"</span><span class="p">,</span> <span class="s2">"name_b"</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">,</span> <span class="s2">"same_gene"</span><span class="p">]</span>
@@ -8259,7 +8315,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div><style>
 .dataframe > thead > tr,
@@ -8274,7 +8330,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c15b267a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c7f03044">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8284,51 +8340,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=10660ba1">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">pairs</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"cross_type"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"same_gene"</span><span class="p">))</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">COLS</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">SHOW</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
-<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
-<div><style>
-.dataframe > thead > tr,
-.dataframe > tbody > tr {
-  text-align: right;
-  white-space: pre-wrap;
-}
-</style>
-<small>shape: (25, 7)</small><table border="1" class="dataframe"><thead><tr><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th><th>p</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td><td>f64</td></tr></thead><tbody><tr><td>"pro:CDH1_21"</td><td>"CDH1_21"</td><td>"mda:CDH1_protein_expression"</td><td>"CDH1_protein_expression"</td><td>1.0</td><td>60</td><td>9.9533e-200</td></tr><tr><td>"mut:BRAF"</td><td>"BRAF"</td><td>"mda:BRAF_mutation"</td><td>"BRAF_mutation"</td><td>0.999994</td><td>60</td><td>2.5810e-145</td></tr><tr><td>"xai:MSN"</td><td>"MSN"</td><td>"mda:MSN_transcript_expression"</td><td>"MSN_transcript_expression"</td><td>0.999251</td><td>59</td><td>3.3342e-82</td></tr><tr><td>"xai:CDH1"</td><td>"CDH1"</td><td>"mda:CDH1_transcript_expression"</td><td>"CDH1_transcript_expression"</td><td>0.999103</td><td>59</td><td>5.5890e-80</td></tr><tr><td>"xai:CAV1"</td><td>"CAV1"</td><td>"mda:CAV1_transcript_expression"</td><td>"CAV1_transcript_expression"</td><td>0.998841</td><td>59</td><td>8.3066e-77</td></tr><tr><td>"xai:CLDN4"</td><td>"CLDN4"</td><td>"mda:CLDN4_transcript_expression"</td><td>"CLDN4_transcript_expression"</td><td>0.998219</td><td>59</td><td>1.7246e-71</td></tr><tr><td>"xai:VIM"</td><td>"VIM"</td><td>"mda:Vimentin_transcript_expression"</td><td>"Vimentin_transcript_expression"</td><td>0.998159</td><td>59</td><td>4.4344e-71</td></tr><tr><td>"xai:FN1"</td><td>"FN1"</td><td>"mda:FN1_transcript_expression"</td><td>"FN1_transcript_expression"</td><td>0.997856</td><td>59</td><td>3.3794e-69</td></tr><tr><td>"xai:AXL"</td><td>"AXL"</td><td>"mda:AXL_transcript_expression"</td><td>"AXL_transcript_expression"</td><td>0.997783</td><td>59</td><td>8.7639e-69</td></tr><tr><td>"xai:CDH2"</td><td>"CDH2"</td><td>"mda:CDH2_transcript_expression"</td><td>"CDH2_transcript_expression"</td><td>0.99727</td><td>59</td><td>3.2720e-66</td></tr><tr><td>"xai:CLDN3"</td><td>"CLDN3"</td><td>"mda:CLDN3_transcript_expression"</td><td>"CLDN3_transcript_expression"</td><td>0.996514</td><td>59</td><td>3.4472e-63</td></tr><tr><td>"xai:SLFN11"</td><td>"SLFN11"</td><td>"mda:SLFN11_transcript_expression"</td><td>"SLFN11_transcript_expression"</td><td>0.996239</td><td>59</td><td>2.9808e-62</td></tr><tr><td>"xai:PLP1"</td><td>"PLP1"</td><td>"xsq:SOX10"</td><td>"SOX10"</td><td>0.981994</td><td>59</td><td>5.9754e-43</td></tr><tr><td>"xai:MLANA"</td><td>"MLANA"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.981505</td><td>59</td><td>1.2751e-42</td></tr><tr><td>"xai:ROPN1B"</td><td>"ROPN1B"</td><td>"xsq:SOX10"</td><td>"SOX10"</td><td>0.976338</td><td>59</td><td>1.3319e-39</td></tr><tr><td>"xai:DCT"</td><td>"DCT"</td><td>"his:LHFPL3-AS1"</td><td>"LHFPL3-AS1"</td><td>0.976086</td><td>58</td><td>8.3307e-39</td></tr><tr><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"xsq:SOX10"</td><td>"SOX10"</td><td>0.975115</td><td>59</td><td>5.5144e-39</td></tr><tr><td>"xai:TYR"</td><td>"TYR"</td><td>"xsq:MLANA"</td><td>"MLANA"</td><td>0.974284</td><td>59</td><td>1.3906e-38</td></tr><tr><td>"xai:CAPN3"</td><td>"CAPN3"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.972987</td><td>59</td><td>5.5507e-38</td></tr><tr><td>"xai:MAGEA6"</td><td>"MAGEA6"</td><td>"xsq:MAGEA3"</td><td>"MAGEA3"</td><td>0.972038</td><td>59</td><td>1.4668e-37</td></tr><tr><td>"xai:SLC24A5"</td><td>"SLC24A5"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.971881</td><td>59</td><td>1.7159e-37</td></tr><tr><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.971448</td><td>59</td><td>2.6385e-37</td></tr><tr><td>"exp:PRAMEF19"</td><td>"PRAMEF19"</td><td>"xai:PRAME"</td><td>"PRAME"</td><td>0.970829</td><td>59</td><td>4.8207e-37</td></tr><tr><td>"xai:ST14"</td><td>"ST14"</td><td>"mda:EMT"</td><td>"EMT"</td><td>0.969964</td><td>53</td><td>5.5896e-33</td></tr><tr><td>"xai:UCHL1"</td><td>"UCHL1"</td><td>"hs4:UCHL1-AS1"</td><td>"UCHL1-AS1"</td><td>0.969933</td><td>58</td><td>4.6774e-36</td></tr></tbody></table></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2a153319">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Drug-activity-against-molecular-features">Drug activity against molecular features<a class="anchor-link" href="#Drug-activity-against-molecular-features">¶</a></h3><p>Molecular features that track response to a drug.</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=31bc311f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=053b3284">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8336,7 +8348,7 @@ check that the pipeline is sound.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">pairs</span><span class="o">.</span><span class="n">filter</span><span class="p">((</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"type_a"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"act"</span><span class="p">)</span> <span class="o">^</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"type_b"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"act"</span><span class="p">))</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">COLS</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">SHOW</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">pairs</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"cross_type"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"same_gene"</span><span class="p">))</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">COLS</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">SHOW</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8356,13 +8368,57 @@ check that the pipeline is sound.</p>
   white-space: pre-wrap;
 }
 </style>
+<small>shape: (25, 7)</small><table border="1" class="dataframe"><thead><tr><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th><th>p</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td><td>f64</td></tr></thead><tbody><tr><td>"pro:CDH1_21"</td><td>"CDH1_21"</td><td>"mda:CDH1_protein_expression"</td><td>"CDH1_protein_expression"</td><td>1.0</td><td>60</td><td>9.9533e-200</td></tr><tr><td>"mut:BRAF"</td><td>"BRAF"</td><td>"mda:BRAF_mutation"</td><td>"BRAF_mutation"</td><td>0.999994</td><td>60</td><td>2.5810e-145</td></tr><tr><td>"xai:MSN"</td><td>"MSN"</td><td>"mda:MSN_transcript_expression"</td><td>"MSN_transcript_expression"</td><td>0.999251</td><td>59</td><td>3.3342e-82</td></tr><tr><td>"xai:CDH1"</td><td>"CDH1"</td><td>"mda:CDH1_transcript_expression"</td><td>"CDH1_transcript_expression"</td><td>0.999103</td><td>59</td><td>5.5890e-80</td></tr><tr><td>"xai:CAV1"</td><td>"CAV1"</td><td>"mda:CAV1_transcript_expression"</td><td>"CAV1_transcript_expression"</td><td>0.998841</td><td>59</td><td>8.3066e-77</td></tr><tr><td>"xai:CLDN4"</td><td>"CLDN4"</td><td>"mda:CLDN4_transcript_expression"</td><td>"CLDN4_transcript_expression"</td><td>0.998219</td><td>59</td><td>1.7246e-71</td></tr><tr><td>"xai:VIM"</td><td>"VIM"</td><td>"mda:Vimentin_transcript_expression"</td><td>"Vimentin_transcript_expression"</td><td>0.998159</td><td>59</td><td>4.4344e-71</td></tr><tr><td>"xai:FN1"</td><td>"FN1"</td><td>"mda:FN1_transcript_expression"</td><td>"FN1_transcript_expression"</td><td>0.997856</td><td>59</td><td>3.3794e-69</td></tr><tr><td>"xai:AXL"</td><td>"AXL"</td><td>"mda:AXL_transcript_expression"</td><td>"AXL_transcript_expression"</td><td>0.997783</td><td>59</td><td>8.7639e-69</td></tr><tr><td>"xai:CDH2"</td><td>"CDH2"</td><td>"mda:CDH2_transcript_expression"</td><td>"CDH2_transcript_expression"</td><td>0.99727</td><td>59</td><td>3.2720e-66</td></tr><tr><td>"xai:CLDN3"</td><td>"CLDN3"</td><td>"mda:CLDN3_transcript_expression"</td><td>"CLDN3_transcript_expression"</td><td>0.996514</td><td>59</td><td>3.4472e-63</td></tr><tr><td>"xai:SLFN11"</td><td>"SLFN11"</td><td>"mda:SLFN11_transcript_expression"</td><td>"SLFN11_transcript_expression"</td><td>0.996239</td><td>59</td><td>2.9808e-62</td></tr><tr><td>"xai:PLP1"</td><td>"PLP1"</td><td>"xsq:SOX10"</td><td>"SOX10"</td><td>0.981994</td><td>59</td><td>5.9754e-43</td></tr><tr><td>"xai:MLANA"</td><td>"MLANA"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.981505</td><td>59</td><td>1.2751e-42</td></tr><tr><td>"xai:ROPN1B"</td><td>"ROPN1B"</td><td>"xsq:SOX10"</td><td>"SOX10"</td><td>0.976338</td><td>59</td><td>1.3319e-39</td></tr><tr><td>"xai:DCT"</td><td>"DCT"</td><td>"his:LHFPL3-AS1"</td><td>"LHFPL3-AS1"</td><td>0.976086</td><td>58</td><td>8.3307e-39</td></tr><tr><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"xsq:SOX10"</td><td>"SOX10"</td><td>0.975115</td><td>59</td><td>5.5144e-39</td></tr><tr><td>"xai:TYR"</td><td>"TYR"</td><td>"xsq:MLANA"</td><td>"MLANA"</td><td>0.974284</td><td>59</td><td>1.3906e-38</td></tr><tr><td>"xai:CAPN3"</td><td>"CAPN3"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.972987</td><td>59</td><td>5.5507e-38</td></tr><tr><td>"xai:MAGEA6"</td><td>"MAGEA6"</td><td>"xsq:MAGEA3"</td><td>"MAGEA3"</td><td>0.972038</td><td>59</td><td>1.4668e-37</td></tr><tr><td>"xai:SLC24A5"</td><td>"SLC24A5"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.971881</td><td>59</td><td>1.7159e-37</td></tr><tr><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.971448</td><td>59</td><td>2.6385e-37</td></tr><tr><td>"exp:PRAMEF19"</td><td>"PRAMEF19"</td><td>"xai:PRAME"</td><td>"PRAME"</td><td>0.970829</td><td>59</td><td>4.8207e-37</td></tr><tr><td>"xai:ST14"</td><td>"ST14"</td><td>"mda:EMT"</td><td>"EMT"</td><td>0.969964</td><td>53</td><td>5.5896e-33</td></tr><tr><td>"xai:UCHL1"</td><td>"UCHL1"</td><td>"hs4:UCHL1-AS1"</td><td>"UCHL1-AS1"</td><td>0.969933</td><td>58</td><td>4.6774e-36</td></tr></tbody></table></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=25b5c1e9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Drug-activity-against-molecular-features">Drug activity against molecular features<a class="anchor-link" href="#Drug-activity-against-molecular-features">¶</a></h3><p>Molecular features that track response to a drug.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=55b8f9eb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">pairs</span><span class="o">.</span><span class="n">filter</span><span class="p">((</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"type_a"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"act"</span><span class="p">)</span> <span class="o">^</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"type_b"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"act"</span><span class="p">))</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">COLS</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">SHOW</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
 <small>shape: (25, 7)</small><table border="1" class="dataframe"><thead><tr><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th><th>p</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td><td>f64</td></tr></thead><tbody><tr><td>"mda:MutSig1_age"</td><td>"MutSig1_age"</td><td>"act:12181"</td><td>"3-(6-hydroxy-3-oxo-3H-xanthen-9-yl)-1-ph…</td><td>0.884575</td><td>59</td><td>1.5575e-20</td></tr><tr><td>"sur:CD45"</td><td>"CD45"</td><td>"act:740606"</td><td>"5-epi-phomopsolide D"</td><td>0.862266</td><td>59</td><td>1.7489e-18</td></tr><tr><td>"mda:BRAF_mutation"</td><td>"BRAF_mutation"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.85746</td><td>57</td><td>1.6688e-17</td></tr><tr><td>"mut:BRAF"</td><td>"BRAF"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.856704</td><td>57</td><td>1.9103e-17</td></tr><tr><td>"mda:MutSig1_age"</td><td>"MutSig1_age"</td><td>"act:698581"</td><td>"6-Chloro-1-methyl-3,4-diphenyl-1H-pyrazo…</td><td>0.855379</td><td>59</td><td>6.3715e-18</td></tr><tr><td>"xai:ACP5"</td><td>"ACP5"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.849029</td><td>56</td><td>1.3786e-16</td></tr><tr><td>"mda:MDR"</td><td>"MDR"</td><td>"act:685703"</td><td>"leucine, n-[1-[n-[4-[[3-hydroxy-4-[[n-[n…</td><td>-0.842356</td><td>59</td><td>6.1741e-17</td></tr><tr><td>"xsq:GJB1"</td><td>"GJB1"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.841836</td><td>57</td><td>2.3516e-16</td></tr><tr><td>"xai:SLC24A5"</td><td>"SLC24A5"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.840484</td><td>56</td><td>5.4315e-16</td></tr><tr><td>"sur:CD28"</td><td>"CD28"</td><td>"act:92339"</td><td>"Fluphenazine"</td><td>0.840095</td><td>59</td><td>8.9701e-17</td></tr><tr><td>"xai:ROPN1B"</td><td>"ROPN1B"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.835118</td><td>56</td><td>1.2338e-15</td></tr><tr><td>"xsq:DCT"</td><td>"DCT"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.82997</td><td>57</td><td>1.4588e-15</td></tr><tr><td>"xai:GMFG"</td><td>"GMFG"</td><td>"act:626629"</td><td>"butanedioic acid, 2-(1,3-benzodioxol-5-y…</td><td>0.824687</td><td>59</td><td>9.8856e-16</td></tr><tr><td>"xsq:MIR142"</td><td>"MIR142"</td><td>"act:12181"</td><td>"3-(6-hydroxy-3-oxo-3H-xanthen-9-yl)-1-ph…</td><td>0.820195</td><td>59</td><td>1.9050e-15</td></tr><tr><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.818342</td><td>56</td><td>1.3433e-14</td></tr><tr><td>"mda:MDR"</td><td>"MDR"</td><td>"act:76411"</td><td>"olivomycin"</td><td>-0.815896</td><td>52</td><td>1.7315e-13</td></tr><tr><td>"xai:S100B"</td><td>"S100B"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.814397</td><td>56</td><td>2.2730e-14</td></tr><tr><td>"xsq:TYR"</td><td>"TYR"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.812973</td><td>57</td><td>1.5814e-14</td></tr><tr><td>"xsq:MIA"</td><td>"MIA"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.810456</td><td>57</td><td>2.2048e-14</td></tr><tr><td>"xai:TYR"</td><td>"TYR"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.808165</td><td>56</td><td>5.0893e-14</td></tr><tr><td>"mir:hsa-miR-151-5p"</td><td>"hsa-miR-151-5p"</td><td>"act:735180"</td><td>"(1,1-dioxido-3-oxo-1,2-benzisothiazol-2(…</td><td>-0.805962</td><td>57</td><td>3.9430e-14</td></tr><tr><td>"xsq:MZB1"</td><td>"MZB1"</td><td>"act:684038"</td><td>"1h-imidazole-4-carboxamide, 5-thiocyanat…</td><td>0.804472</td><td>59</td><td>1.6522e-14</td></tr><tr><td>"mir:hsa-miR-199b-5p"</td><td>"hsa-miR-199b-5p"</td><td>"act:94820"</td><td>"2,2'-(4,4'-methylenebis(4,1-phenylene))d…</td><td>0.800992</td><td>58</td><td>4.3739e-14</td></tr><tr><td>"xsq:MZB1"</td><td>"MZB1"</td><td>"act:740606"</td><td>"5-epi-phomopsolide D"</td><td>0.800427</td><td>59</td><td>2.7916e-14</td></tr><tr><td>"mir:hsa-miR-151-5p"</td><td>"hsa-miR-151-5p"</td><td>"act:623872"</td><td>"Methyl 4-(4-chloro-2-methylanilino)-4-ox…</td><td>-0.796127</td><td>50</td><td>4.8076e-12</td></tr></tbody></table></div>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4028a0a5">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8159c9ba">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8372,12 +8428,12 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7f158a19">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=36b9dc1b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="p">(</span>
@@ -8403,7 +8459,7 @@ check that the pipeline is sound.</p>
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[12]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div><style>
 .dataframe > thead > tr,
@@ -8412,7 +8468,7 @@ check that the pipeline is sound.</p>
   white-space: pre-wrap;
 }
 </style>
-<small>shape: (102, 7)</small><table border="1" class="dataframe"><thead><tr><th>types</th><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td></tr></thead><tbody><tr><td>"xsq / xsq"</td><td>"xsq:MIR1296"</td><td>"MIR1296"</td><td>"xsq:MIR6126"</td><td>"MIR6126"</td><td>1.0</td><td>60</td></tr><tr><td>"his / his"</td><td>"his:KIRREL3"</td><td>"KIRREL3"</td><td>"his:KIRREL3-AS3"</td><td>"KIRREL3-AS3"</td><td>1.0</td><td>59</td></tr><tr><td>"mda / mda"</td><td>"mda:H_K_NRAS_activation_pattern"</td><td>"H_K_NRAS_activation_pattern"</td><td>"mda:H_K_NRAS_activation_status"</td><td>"H_K_NRAS_activation_status"</td><td>1.0</td><td>60</td></tr><tr><td>"cop / cop"</td><td>"cop:IFNA7"</td><td>"IFNA7"</td><td>"cop:IFNA10"</td><td>"IFNA10"</td><td>1.0</td><td>58</td></tr><tr><td>"mut / mut"</td><td>"mut:MAEA"</td><td>"MAEA"</td><td>"mut:SYTL5"</td><td>"SYTL5"</td><td>1.0</td><td>60</td></tr><tr><td>"mir / mir"</td><td>"mir:hsa-miR-514(2)"</td><td>"hsa-miR-514(2)"</td><td>"mir:hsa-miR-514(3)"</td><td>"hsa-miR-514(3)"</td><td>1.0</td><td>60</td></tr><tr><td>"hs4 / hs4"</td><td>"hs4:GATA4"</td><td>"GATA4"</td><td>"hs4:SNORA99"</td><td>"SNORA99"</td><td>1.0</td><td>59</td></tr><tr><td>"mda / pro"</td><td>"pro:CDH1_21"</td><td>"CDH1_21"</td><td>"mda:CDH1_protein_expression"</td><td>"CDH1_protein_expression"</td><td>1.0</td><td>60</td></tr><tr><td>"mda / mut"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>"mda:BRAF_mutation"</td><td>"BRAF_mutation"</td><td>0.999994</td><td>60</td></tr><tr><td>"mda / xai"</td><td>"xai:MSN"</td><td>"MSN"</td><td>"mda:MSN_transcript_expression"</td><td>"MSN_transcript_expression"</td><td>0.999251</td><td>59</td></tr><tr><td>"met / met"</td><td>"met:WT1"</td><td>"WT1"</td><td>"met:WT1-AS"</td><td>"WT1-AS"</td><td>0.998138</td><td>60</td></tr><tr><td>"exp / exp"</td><td>"exp:RPS10P13"</td><td>"RPS10P13"</td><td>"exp:RPS10P30"</td><td>"RPS10P30"</td><td>0.996265</td><td>60</td></tr><tr><td>"xai / xai"</td><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"xai:ROPN1B"</td><td>"ROPN1B"</td><td>0.995016</td><td>59</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr><tr><td>"pro / sur"</td><td>"pro:CDH1_9"</td><td>"CDH1_9"</td><td>"sur:CD324 (E-Cadherin)"</td><td>"CD324 (E-Cadherin)"</td><td>0.719366</td><td>59</td></tr><tr><td>"his / mut"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>"his:TRIM51"</td><td>"TRIM51"</td><td>0.718229</td><td>59</td></tr><tr><td>"exp / swa"</td><td>"exp:LOC100288748"</td><td>"LOC100288748"</td><td>"swa:EPCAM"</td><td>"EPCAM"</td><td>0.717877</td><td>59</td></tr><tr><td>"mir / mut"</td><td>"mir:hsa-miR-146a"</td><td>"hsa-miR-146a"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>0.709075</td><td>60</td></tr><tr><td>"act / pro"</td><td>"pro:ANXA2"</td><td>"ANXA2"</td><td>"act:35446"</td><td>"Propiophenone, 3-phenyl-3-piperidino-"</td><td>-0.687375</td><td>60</td></tr><tr><td>"mut / sur"</td><td>"mut:UBR5"</td><td>"UBR5"</td><td>"sur:beta2-micro-globulin"</td><td>"beta2-micro-globulin"</td><td>-0.68701</td><td>59</td></tr><tr><td>"mut / pro"</td><td>"mut:ITGAX"</td><td>"ITGAX"</td><td>"pro:ESR1"</td><td>"ESR1"</td><td>0.675034</td><td>60</td></tr><tr><td>"met / mut"</td><td>"met:HCCAT5"</td><td>"HCCAT5"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>-0.667525</td><td>60</td></tr><tr><td>"hs4 / mut"</td><td>"mut:VCAN"</td><td>"VCAN"</td><td>"hs4:AP1M2"</td><td>"AP1M2"</td><td>0.664</td><td>59</td></tr><tr><td>"cop / pro"</td><td>"cop:ANO1"</td><td>"ANO1"</td><td>"pro:FADD_26"</td><td>"FADD_26"</td><td>0.654522</td><td>60</td></tr><tr><td>"cop / mir"</td><td>"cop:MIR876"</td><td>"MIR876"</td><td>"mir:hsa-miR-146b-5p"</td><td>"hsa-miR-146b-5p"</td><td>-0.645651</td><td>60</td></tr><tr><td>"act / hs4"</td><td>"hs4:FIGN"</td><td>"FIGN"</td><td>"act:35446"</td><td>"Propiophenone, 3-phenyl-3-piperidino-"</td><td>-0.632693</td><td>59</td></tr></tbody></table></div>
+<small>shape: (102, 7)</small><table border="1" class="dataframe"><thead><tr><th>types</th><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td></tr></thead><tbody><tr><td>"mir / mir"</td><td>"mir:hsa-miR-514(2)"</td><td>"hsa-miR-514(2)"</td><td>"mir:hsa-miR-514(3)"</td><td>"hsa-miR-514(3)"</td><td>1.0</td><td>60</td></tr><tr><td>"xsq / xsq"</td><td>"xsq:MIR1296"</td><td>"MIR1296"</td><td>"xsq:MIR6126"</td><td>"MIR6126"</td><td>1.0</td><td>60</td></tr><tr><td>"hs4 / hs4"</td><td>"hs4:GATA4"</td><td>"GATA4"</td><td>"hs4:SNORA99"</td><td>"SNORA99"</td><td>1.0</td><td>59</td></tr><tr><td>"mda / mda"</td><td>"mda:H_K_NRAS_activation_pattern"</td><td>"H_K_NRAS_activation_pattern"</td><td>"mda:H_K_NRAS_activation_status"</td><td>"H_K_NRAS_activation_status"</td><td>1.0</td><td>60</td></tr><tr><td>"mut / mut"</td><td>"mut:MAEA"</td><td>"MAEA"</td><td>"mut:SYTL5"</td><td>"SYTL5"</td><td>1.0</td><td>60</td></tr><tr><td>"cop / cop"</td><td>"cop:IFNA7"</td><td>"IFNA7"</td><td>"cop:IFNA10"</td><td>"IFNA10"</td><td>1.0</td><td>58</td></tr><tr><td>"his / his"</td><td>"his:KIRREL3"</td><td>"KIRREL3"</td><td>"his:KIRREL3-AS3"</td><td>"KIRREL3-AS3"</td><td>1.0</td><td>59</td></tr><tr><td>"mda / pro"</td><td>"pro:CDH1_21"</td><td>"CDH1_21"</td><td>"mda:CDH1_protein_expression"</td><td>"CDH1_protein_expression"</td><td>1.0</td><td>60</td></tr><tr><td>"mda / mut"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>"mda:BRAF_mutation"</td><td>"BRAF_mutation"</td><td>0.999994</td><td>60</td></tr><tr><td>"mda / xai"</td><td>"xai:MSN"</td><td>"MSN"</td><td>"mda:MSN_transcript_expression"</td><td>"MSN_transcript_expression"</td><td>0.999251</td><td>59</td></tr><tr><td>"met / met"</td><td>"met:WT1"</td><td>"WT1"</td><td>"met:WT1-AS"</td><td>"WT1-AS"</td><td>0.998138</td><td>60</td></tr><tr><td>"exp / exp"</td><td>"exp:RPS10P13"</td><td>"RPS10P13"</td><td>"exp:RPS10P30"</td><td>"RPS10P30"</td><td>0.996265</td><td>60</td></tr><tr><td>"xai / xai"</td><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"xai:ROPN1B"</td><td>"ROPN1B"</td><td>0.995016</td><td>59</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr><tr><td>"pro / sur"</td><td>"pro:CDH1_9"</td><td>"CDH1_9"</td><td>"sur:CD324 (E-Cadherin)"</td><td>"CD324 (E-Cadherin)"</td><td>0.719366</td><td>59</td></tr><tr><td>"his / mut"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>"his:TRIM51"</td><td>"TRIM51"</td><td>0.718229</td><td>59</td></tr><tr><td>"exp / swa"</td><td>"exp:LOC100288748"</td><td>"LOC100288748"</td><td>"swa:EPCAM"</td><td>"EPCAM"</td><td>0.717877</td><td>59</td></tr><tr><td>"mir / mut"</td><td>"mir:hsa-miR-146a"</td><td>"hsa-miR-146a"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>0.709075</td><td>60</td></tr><tr><td>"act / pro"</td><td>"pro:ANXA2"</td><td>"ANXA2"</td><td>"act:35446"</td><td>"Propiophenone, 3-phenyl-3-piperidino-"</td><td>-0.687375</td><td>60</td></tr><tr><td>"mut / sur"</td><td>"mut:UBR5"</td><td>"UBR5"</td><td>"sur:beta2-micro-globulin"</td><td>"beta2-micro-globulin"</td><td>-0.68701</td><td>59</td></tr><tr><td>"mut / pro"</td><td>"mut:ITGAX"</td><td>"ITGAX"</td><td>"pro:ESR1"</td><td>"ESR1"</td><td>0.675034</td><td>60</td></tr><tr><td>"met / mut"</td><td>"met:HCCAT5"</td><td>"HCCAT5"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>-0.667525</td><td>60</td></tr><tr><td>"hs4 / mut"</td><td>"mut:VCAN"</td><td>"VCAN"</td><td>"hs4:AP1M2"</td><td>"AP1M2"</td><td>0.664</td><td>59</td></tr><tr><td>"cop / pro"</td><td>"cop:ANO1"</td><td>"ANO1"</td><td>"pro:FADD_26"</td><td>"FADD_26"</td><td>0.654522</td><td>60</td></tr><tr><td>"cop / mir"</td><td>"cop:MIR876"</td><td>"MIR876"</td><td>"mir:hsa-miR-146b-5p"</td><td>"hsa-miR-146b-5p"</td><td>-0.645651</td><td>60</td></tr><tr><td>"act / hs4"</td><td>"hs4:FIGN"</td><td>"FIGN"</td><td>"act:35446"</td><td>"Propiophenone, 3-phenyl-3-piperidino-"</td><td>-0.632693</td><td>59</td></tr></tbody></table></div>
 </div>
 </div>
 </div>

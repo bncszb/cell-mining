@@ -24,7 +24,7 @@ import numpy as np
 import polars as pl
 from matplotlib.colors import ListedColormap
 
-from cell_mining import correlation, data, reports
+from cell_mining import correlation, data, progress, reports
 from cell_mining.config import settings
 
 pl.Config(set_tbl_rows=25, set_tbl_width_chars=160, set_fmt_str_lengths=40)
@@ -158,16 +158,19 @@ plt.show()
 #
 # `rank_pairs` streams every pair and keeps the strongest, so no feature is left
 # out. It also returns a histogram over *all* pairs, not only the kept ones.
-
+#
+# nbconvert buffers cell output until the render finishes, so progress is also
+# written to a file. Follow a running job with
+# `just progress nci60_feature_correlation`.
 
 # %%
-def progress(done: int, total: int) -> None:
-    step = max(total // 10, 1)
-    if done % step < 128 or done == total:
-        print(f"  {done:,}/{total:,} features ({done / total:.0%})")
-
-
-pairs, histogram = correlation.rank_pairs(matrix, info, top=TOP_PAIRS, min_n=MIN_N, progress=progress)
+pairs, histogram = correlation.rank_pairs(
+    matrix,
+    info,
+    top=TOP_PAIRS,
+    min_n=MIN_N,
+    progress=progress.logger("nci60_feature_correlation"),
+)
 total_pairs = int(histogram.get_column("count").sum())
 print(f"{total_pairs:,} pairs evaluated, strongest {pairs.height:,} kept")
 
