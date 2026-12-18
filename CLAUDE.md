@@ -1,0 +1,17 @@
+# cell-mining
+
+Analysis of CellMiner / CellMinerCDB cancer cell line data in Python.
+
+## Repo layout
+
+- `src/cell_mining/`: reusable code, i.e. functions used more than once, data loaders and configs. Notebooks import from here (`from cell_mining import data`). If code gets copy-pasted between notebooks, move it here.
+- `notebooks/`: experiments and exploratory analysis (Jupyter). Keep them thin and put shared logic in `src/`.
+- `docs/`: finished reports as static HTML, published on GitHub Pages (served from `/docs` on `main`). Everything here must be self-contained: no references to `data/` or local paths, and assets live inside `docs/`.
+- `scripts/`: R tooling to install the CellMiner R packages and export their data (`export_cellminer.R` writes to `data/`).
+- `data/`: exported data, git-ignored. Rebuild with `Rscript scripts/export_cellminer.R data <package ...>`.
+- `cellminercdb/`: a clone of CBIIT/cellminercdb (the Shiny app), git-ignored. **Never modify it.** Keep all changes, overrides and app config in this repo.
+
+## Tooling
+
+- Python via `uv` (`uv run ...`, `uv add ...`); Jupyter is in the `dev` dependency group.
+- macOS R package builds need `DEVELOPER_DIR=/Library/Developer/CommandLineTools R_MAKEVARS_USER=$PWD/scripts/Makevars.macos` (Xcode/SDK linker mismatch and Homebrew GCC path issue).

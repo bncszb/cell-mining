@@ -12,3 +12,6 @@ wheels/
 
 # Exported CellMiner data
 /data
+
+# Working copy of the Shiny app (see `just app`)
+/.app
