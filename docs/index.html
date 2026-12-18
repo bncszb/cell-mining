@@ -57,13 +57,13 @@
   li p { margin: 0 0 .7rem; color: var(--muted); font-size: .94rem; }
   .meta { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .meta a { color: var(--muted); }
-  .section {
-    margin: 2.5rem 0 1rem;
-    font-size: .8rem;
-    text-transform: uppercase;
-    letter-spacing: .08em;
-    color: var(--muted);
+  .data {
+    margin: .9rem 0 0;
+    padding-top: .8rem;
+    border-top: 1px solid var(--line);
+    font-size: .88rem;
   }
+  .data a { color: var(--accent); }
   li.card {
     padding: 1.25rem 1.4rem;
     background: var(--panel);
@@ -94,31 +94,23 @@
       <h1>cell-mining</h1>
       <p>Analyses of CellMiner / CellMinerCDB cancer cell line pharmacogenomics.</p>
     </header>
-    <h2 class="section">Reports</h2>
-    <ul>
-      <li>
-        <a href="nci60_feature_correlation.html">
-          <h2>NCI-60: correlation between features</h2>
-          <p>Pearson correlation between every molecular feature and drug activity across the NCI-60 cell lines. Two views:</p>
-          <span class="meta">nci60_feature_correlation &middot; updated 18 Dec 2026</span>
-        </a>
-      </li>
-      <li>
-        <a href="nci60_feature_gaps.html">
-          <h2>NCI-60: which features split the cell lines in two?</h2>
-          <p>Take one feature at a time, lay its values across the 60 cell lines out on a line, and look for the widest empty stretch. A gene silenced in some lines and not others leaves one wide gap; a smooth…</p>
-          <span class="meta">nci60_feature_gaps &middot; updated 18 Dec 2026</span>
-        </a>
-      </li>
-    </ul>
-    <h2 class="section">Data</h2>
     <ul>
       <li class="card">
-        <h2><a href="https://lite.datasette.io/?csv=https%3A%2F%2Fraw.githubusercontent.com%2Fbncszb%2Fcell-mining%2Fmain%2Fdocs%2Fdata%2Fnci60_feature_gaps.csv">nci60_feature_gaps</a></h2>
-        <p>Filter and query 61,507 rows &times; 10 columns in the browser,
-           no download needed, via Datasette Lite.</p>
-        <span class="meta">3.7 MB &middot;
-          <a href="https://raw.githubusercontent.com/bncszb/cell-mining/main/docs/data/nci60_feature_gaps.csv">download CSV</a></span>
+        <h2><a href="nci60_feature_correlation.html">NCI-60: correlation between features</a></h2>
+        <p>Pearson correlation between every molecular feature and drug activity across the NCI-60 cell lines. Two views:</p>
+        <span class="meta">nci60_feature_correlation &middot; updated 18 Dec 2026</span>
+      </li>
+      <li class="card">
+        <h2><a href="nci60_feature_gaps.html">NCI-60: which features split the cell lines in two?</a></h2>
+        <p>Take one feature at a time, lay its values across the 60 cell lines out on a line, and look for the widest empty stretch. A gene silenced in some lines and not others leaves one wide gap; a smooth…</p>
+        <span class="meta">nci60_feature_gaps &middot; updated 18 Dec 2026</span>
+        <p class="data">
+          <a href="https://lite.datasette.io/?csv=https%3A%2F%2Fraw.githubusercontent.com%2Fbncszb%2Fcell-mining%2Fmain%2Fdocs%2Fdata%2Fnci60_feature_gaps.csv">Filter 61,507 rows
+            &times; 10 columns in Datasette Lite</a>
+          <span class="meta">&middot; or <a
+            href="https://raw.githubusercontent.com/bncszb/cell-mining/main/docs/data/nci60_feature_gaps.csv">download the CSV</a>,
+            3.7 MB</span>
+        </p>
       </li>
     </ul>
     <footer>2 reports &middot; generated from notebooks/</footer>

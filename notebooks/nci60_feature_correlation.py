@@ -24,7 +24,7 @@ import numpy as np
 import polars as pl
 from matplotlib.colors import ListedColormap
 
-from cell_mining import correlation, data
+from cell_mining import correlation, data, reports
 from cell_mining.config import settings
 
 pl.Config(set_tbl_rows=25, set_tbl_width_chars=160, set_fmt_str_lengths=40)
@@ -46,6 +46,7 @@ TOP_PAIRS = 1_000_000 if FULL else 50_000  # pairs kept by the ranking
 MIN_VALID = 50  # feature must be measured in >= this many of the 60 lines
 MIN_N = 40  # a pair must share >= this many lines
 SHOW = 25  # rows shown per table
+EXPORT_PAIRS = 60_000  # strongest pairs written to docs/data/ for Datasette Lite
 
 # 'exo' (exome variants) is skipped: ~96% of its features are measured in fewer
 # than 50 cell lines, so almost nothing would survive MIN_VALID anyway.
@@ -185,6 +186,25 @@ ax.set_ylabel("pairs (log scale)")
 ax.set_title(f"All {total_pairs:,} feature pairs")
 plt.tight_layout()
 plt.show()
+
+# %% [markdown]
+# ## Export for interactive filtering
+#
+# The strongest pairs, written to `docs/data/` and linked from the index page.
+# Datasette Lite loads it straight from GitHub, giving faceted filtering and SQL
+# in the browser.
+#
+# Only a full run is worth publishing: in development mode the pairs come from a
+# few hundred features per type, which would mislead anyone reading the table.
+
+# %%
+if FULL:
+    export = pairs.head(EXPORT_PAIRS)
+    path = reports.export_table(export, "nci60_feature_pairs")
+    print(f"{export.height:,} rows -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
+    print(reports.datasette_url("nci60_feature_pairs"))
+else:
+    print("development run: skipping export (set CELL_MINING_FULL=1 to publish)")
 
 # %% [markdown]
 # ### Strongest pairs overall

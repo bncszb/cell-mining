@@ -38,13 +38,15 @@ def datasette_url(name: str) -> str:
 def export_table(df: pl.DataFrame, name: str, *, round_to: int = 4) -> Path:
     """Write a table to docs/data/<name>.csv for Datasette Lite to load.
 
-    Floats are rounded, which roughly halves the file: these are committed to
-    the repo, since raw URLs serve git content.
+    Floats are kept to ``round_to`` significant figures, which roughly halves
+    the file; these are committed to the repo, since raw URLs serve git content.
+    Significant figures rather than decimal places, so tiny p-values survive:
+    rounding 1.6e-37 to 4 decimals gives 0.0.
     """
     out_dir = settings.docs_dir / DATA_SUBDIR
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{name}.csv"
-    df.with_columns(pl.col(pl.Float64).round(round_to)).write_csv(out)
+    df.with_columns(pl.col(pl.Float64).round_sig_figs(round_to)).write_csv(out)
     return out
 
 
@@ -73,22 +75,45 @@ def _summarize(path: Path, limit: int = 200) -> tuple[str, str]:
     return title or path.stem, summary
 
 
+def _data_line(table: Path | None) -> str:
+    """The data row of a card: Datasette Lite link plus a CSV download."""
+    if table is None:
+        return ""
+    with table.open() as fh:
+        columns = len(fh.readline().split(","))
+        rows = sum(1 for _ in fh)
+    return f"""        <p class="data">
+          <a href="{html.escape(datasette_url(table.stem))}">Filter {rows:,} rows
+            &times; {columns} columns in Datasette Lite</a>
+          <span class="meta">&middot; or <a
+            href="{html.escape(raw_url(table.stem))}">download the CSV</a>,
+            {table.stat().st_size / 1e6:.1f} MB</span>
+        </p>
+"""
+
+
 def build_index(docs_dir: Path | None = None) -> Path:
     """Write docs/index.html linking every other HTML report in docs/."""
     docs_dir = docs_dir or settings.docs_dir
     reports = sorted(p for p in docs_dir.glob("*.html") if p.name != "index.html")
 
+    tables = {p.stem: p for p in (docs_dir / DATA_SUBDIR).glob("*.csv")}
+
     cards = []
     for report in reports:
         title, summary = _summarize(report)
         updated = date.fromtimestamp(report.stat().st_mtime).strftime("%d %b %Y")
-        cards.append(f"""      <li>
-        <a href="{html.escape(report.name)}">
-          <h2>{html.escape(title)}</h2>
-          <p>{html.escape(summary)}</p>
-          <span class="meta">{html.escape(report.stem)} &middot; updated {updated}</span>
-        </a>
-      </li>""")
+        cards.append(f"""      <li class="card">
+        <h2><a href="{html.escape(report.name)}">{html.escape(title)}</a></h2>
+        <p>{html.escape(summary)}</p>
+        <span class="meta">{html.escape(report.stem)} &middot; updated {updated}</span>
+{_data_line(tables.pop(report.stem, None))}      </li>""")
+
+    # Tables with no matching report still get a card of their own.
+    for name in sorted(tables):
+        cards.append(f"""      <li class="card">
+        <h2>{html.escape(name)}</h2>
+{_data_line(tables[name])}      </li>""")
 
     body = (
         "\n".join(cards)
@@ -96,30 +121,6 @@ def build_index(docs_dir: Path | None = None) -> Path:
         else '      <li class="empty"><p>No reports yet. Run <code>just reports</code>.</p></li>'
     )
     plural = "" if len(reports) == 1 else "s"
-
-    tables = sorted((docs_dir / DATA_SUBDIR).glob("*.csv"))
-    rows = []
-    for table in tables:
-        with table.open() as fh:
-            columns = len(fh.readline().split(","))
-            n_rows = sum(1 for _ in fh)
-        rows.append(f"""      <li class="card">
-        <h2><a href="{html.escape(datasette_url(table.stem))}">{html.escape(table.stem)}</a></h2>
-        <p>Filter and query {n_rows:,} rows &times; {columns} columns in the browser,
-           no download needed, via Datasette Lite.</p>
-        <span class="meta">{table.stat().st_size / 1e6:.1f} MB &middot;
-          <a href="{html.escape(raw_url(table.stem))}">download CSV</a></span>
-      </li>""")
-
-    data_section = (
-        f"""
-    <h2 class="section">Data</h2>
-    <ul>
-{"\n".join(rows)}
-    </ul>"""
-        if rows
-        else ""
-    )
 
     out = docs_dir / "index.html"
     out.write_text(f"""<!DOCTYPE html>
@@ -181,13 +182,13 @@ def build_index(docs_dir: Path | None = None) -> Path:
   li p {{ margin: 0 0 .7rem; color: var(--muted); font-size: .94rem; }}
   .meta {{ font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }}
   .meta a {{ color: var(--muted); }}
-  .section {{
-    margin: 2.5rem 0 1rem;
-    font-size: .8rem;
-    text-transform: uppercase;
-    letter-spacing: .08em;
-    color: var(--muted);
+  .data {{
+    margin: .9rem 0 0;
+    padding-top: .8rem;
+    border-top: 1px solid var(--line);
+    font-size: .88rem;
   }}
+  .data a {{ color: var(--accent); }}
   li.card {{
     padding: 1.25rem 1.4rem;
     background: var(--panel);
@@ -218,10 +219,9 @@ def build_index(docs_dir: Path | None = None) -> Path:
       <h1>{html.escape(TITLE)}</h1>
       <p>{html.escape(TAGLINE)}</p>
     </header>
-    <h2 class="section">Reports</h2>
     <ul>
 {body}
-    </ul>{data_section}
+    </ul>
     <footer>{len(reports)} report{plural} &middot; generated from notebooks/</footer>
   </main>
 </body>
