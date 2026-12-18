@@ -7796,7 +7796,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8f328589">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=49818048">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7820,7 +7820,7 @@ dropped.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=10841d0f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5428841b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7849,13 +7849,13 @@ dropped.</p>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[1]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>&lt;polars.config.Config at 0x1147c6510&gt;</pre>
+<pre>&lt;polars.config.Config at 0x10a5c6510&gt;</pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f8549945">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a2ef4c69">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7867,7 +7867,7 @@ run over every feature.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=17c5daf8">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6d6b55b7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7919,14 +7919,14 @@ run over every feature.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>development run, 300 features per type
+<pre>full run
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0e733310">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a403f715">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7936,7 +7936,7 @@ run over every feature.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4ab5dc8b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c18ecd66">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7964,8 +7964,8 @@ run over every feature.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>3,831 features x 60 cell lines
-7,336,365 pairs to evaluate
+<pre>182,150 features x 60 cell lines
+16,589,220,175 pairs to evaluate
 </pre>
 </div>
 </div>
@@ -7979,13 +7979,13 @@ run over every feature.</p>
   white-space: pre-wrap;
 }
 </style>
-<small>shape: (14, 3)</small><table border="1" class="dataframe"><thead><tr><th>type</th><th>features</th><th>description</th></tr><tr><td>str</td><td>u32</td><td>str</td></tr></thead><tbody><tr><td>"exp"</td><td>300</td><td>"mRNA expression (z-score)"</td></tr><tr><td>"xai"</td><td>300</td><td>"mRNA expression (Affymetrix)"</td></tr><tr><td>"cop"</td><td>300</td><td>"copy number"</td></tr><tr><td>"met"</td><td>300</td><td>"DNA methylation"</td></tr><tr><td>"mir"</td><td>300</td><td>"microRNA"</td></tr><tr><td>"mut"</td><td>300</td><td>"mutations"</td></tr><tr><td>"pro"</td><td>162</td><td>"protein (RPPA)"</td></tr><tr><td>"swa"</td><td>300</td><td>"protein (SWATH-MS)"</td></tr><tr><td>"mda"</td><td>69</td><td>"phenotypes / signatures"</td></tr><tr><td>"xsq"</td><td>300</td><td>"mRNA expression (RNA-seq)"</td></tr><tr><td>"his"</td><td>300</td><td>"histone marks"</td></tr><tr><td>"hs4"</td><td>300</td><td>"histone marks (H3K4)"</td></tr><tr><td>"sur"</td><td>300</td><td>"cell surface proteins"</td></tr><tr><td>"act"</td><td>300</td><td>"drug activity"</td></tr></tbody></table></div>
+<small>shape: (14, 3)</small><table border="1" class="dataframe"><thead><tr><th>type</th><th>features</th><th>description</th></tr><tr><td>str</td><td>u32</td><td>str</td></tr></thead><tbody><tr><td>"exp"</td><td>25040</td><td>"mRNA expression (z-score)"</td></tr><tr><td>"xai"</td><td>23059</td><td>"mRNA expression (Affymetrix)"</td></tr><tr><td>"cop"</td><td>23231</td><td>"copy number"</td></tr><tr><td>"met"</td><td>17530</td><td>"DNA methylation"</td></tr><tr><td>"mir"</td><td>417</td><td>"microRNA"</td></tr><tr><td>"mut"</td><td>2423</td><td>"mutations"</td></tr><tr><td>"pro"</td><td>162</td><td>"protein (RPPA)"</td></tr><tr><td>"swa"</td><td>3167</td><td>"protein (SWATH-MS)"</td></tr><tr><td>"mda"</td><td>69</td><td>"phenotypes / signatures"</td></tr><tr><td>"xsq"</td><td>23826</td><td>"mRNA expression (RNA-seq)"</td></tr><tr><td>"his"</td><td>22073</td><td>"histone marks"</td></tr><tr><td>"hs4"</td><td>19615</td><td>"histone marks (H3K4)"</td></tr><tr><td>"sur"</td><td>329</td><td>"cell surface proteins"</td></tr><tr><td>"act"</td><td>21209</td><td>"drug activity"</td></tr></tbody></table></div>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2558adaf">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=24d03ba9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7996,7 +7996,7 @@ run over every feature.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=84a48c67">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a23dca50">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8052,7 +8052,7 @@ run over every feature.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0044f2de">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0d03fe7b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8063,7 +8063,7 @@ types. The diagonal compares a type with itself.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=63d29ee5">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4426cdfd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8113,7 +8113,7 @@ types. The diagonal compares a type with itself.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8ecb8547">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=49e60564">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8127,7 +8127,7 @@ written to a file. Follow a running job with
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f181a0bf">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f54ee296">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8156,28 +8156,364 @@ written to a file. Follow a running job with
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>11:44:48   3.3%  128/3,831  elapsed 0s eta 0s
+<pre>11:45:15   0.1%  128/182,150  elapsed 1s eta 17m16s
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>11:44:48  100.0%  3,831/3,831  elapsed 0s
+<pre>11:45:20   1.0%  1,792/182,150  elapsed 6s eta 10m41s
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>7,336,317 pairs evaluated, strongest 50,000 kept
+<pre>11:45:25   2.0%  3,712/182,150  elapsed 11s eta 9m49s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:45:30   3.1%  5,632/182,150  elapsed 16s eta 8m25s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:45:35   4.1%  7,552/182,150  elapsed 21s eta 8m08s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:45:41   5.3%  9,600/182,150  elapsed 26s eta 8m55s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:45:46   6.4%  11,648/182,150  elapsed 32s eta 8m44s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:45:51   7.5%  13,696/182,150  elapsed 37s eta 8m33s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:45:56   8.6%  15,744/182,150  elapsed 42s eta 7m23s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:01   9.8%  17,792/182,150  elapsed 47s eta 7m15s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:07  10.9%  19,840/182,150  elapsed 52s eta 7m08s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:12  12.0%  21,888/182,150  elapsed 57s eta 7m01s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:17  13.1%  23,936/182,150  elapsed 1m02s eta 7m53s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:22  14.3%  26,112/182,150  elapsed 1m08s eta 7m44s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:27  15.5%  28,288/182,150  elapsed 1m13s eta 7m35s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:32  16.8%  30,592/182,150  elapsed 1m18s eta 6m25s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:37  18.1%  32,896/182,150  elapsed 1m23s eta 6m16s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:42  19.3%  35,200/182,150  elapsed 1m28s eta 6m08s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:48  20.7%  37,632/182,150  elapsed 2m33s eta 6m58s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:53  22.0%  40,064/182,150  elapsed 2m39s eta 6m50s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:46:58  23.3%  42,496/182,150  elapsed 2m44s eta 6m41s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:03  24.7%  44,928/182,150  elapsed 2m49s eta 6m32s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:08  26.1%  47,488/182,150  elapsed 2m54s eta 5m23s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:13  27.5%  50,048/182,150  elapsed 2m59s eta 5m14s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:18  28.9%  52,608/182,150  elapsed 2m04s eta 5m05s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:23  30.4%  55,296/182,150  elapsed 2m09s eta 5m56s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:28  31.8%  57,984/182,150  elapsed 2m14s eta 5m47s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:34  33.4%  60,800/182,150  elapsed 2m19s eta 5m38s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:39  35.0%  63,744/182,150  elapsed 2m25s eta 4m29s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:44  36.6%  66,688/182,150  elapsed 2m30s eta 4m19s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:49  38.3%  69,760/182,150  elapsed 3m35s eta 4m09s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:54  40.0%  72,832/182,150  elapsed 3m40s eta 4m60s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:47:59  41.7%  76,032/182,150  elapsed 3m45s eta 4m50s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:48:04  43.6%  79,360/182,150  elapsed 3m50s eta 4m40s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:48:10  45.5%  82,816/182,150  elapsed 3m55s eta 4m30s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:48:15  47.4%  86,272/182,150  elapsed 3m00s eta 3m20s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:48:20  49.4%  89,984/182,150  elapsed 3m05s eta 3m10s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:48:25  51.4%  93,696/182,150  elapsed 3m10s eta 3m60s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:48:30  53.5%  97,536/182,150  elapsed 3m16s eta 3m50s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:48:35  55.8%  101,632/182,150  elapsed 3m21s eta 3m39s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:48:40  58.2%  105,984/182,150  elapsed 3m26s eta 2m28s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:48:45  60.7%  110,592/182,150  elapsed 4m31s eta 2m16s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:48:50  63.4%  115,456/182,150  elapsed 4m36s eta 2m05s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:48:55  66.3%  120,832/182,150  elapsed 4m41s eta 2m52s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:49:00  69.5%  126,592/182,150  elapsed 4m46s eta 2m39s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:49:05  73.1%  133,120/182,150  elapsed 4m51s eta 1m25s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:49:10  77.2%  140,544/182,150  elapsed 4m56s eta 1m10s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:49:15  82.1%  149,504/182,150  elapsed 4m01s eta 53s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:49:20  89.2%  162,432/182,150  elapsed 4m06s eta 30s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>11:49:23  100.0%  182,150/182,150  elapsed 4m09s
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>16,587,805,614 pairs evaluated, strongest 1,000,000 kept
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ed851213">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=39eb25c4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8187,7 +8523,7 @@ written to a file. Follow a running job with
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c51fbf57">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=595ac061">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8218,13 +8554,13 @@ written to a file. Follow a running job with
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
-<img alt="No description has been provided for this image" class="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA3oAAAGGCAYAAAAtnPMzAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90bGliIHZlcnNpb24zLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvgI3uAAAAAAlwSFlzAAAPYQAAD2EBqD+naQAARLRJREFUeJzt3QmcTfX/+PH3DLLOjF2WQZZkKFHTRlHZSra0S3sKESUlSVKksqSmRSIiW5u1kMpSQouisS8hEYoZO+P8H+/P73/u985+586dufee83o+HsfcOfecc889zj1z3vfz/rw/EZZlWQIAAAAAcIzIYO8AAAAAACCwCPQAAAAAwGEI9AAAAADAYQj0AAAAAMBhCPQAAAAAwGEI9AAAAADAYQj0AAAAAMBhCPQAAAAAwGEI9AAAAADAYQj0AMAh3n33XYmIiJDdu3dnOQ+h4bfffpNmzZpJdHS0+T+aO3dusHfJEZo0aWKOKwC4HYEeAISBKVOmmGCgXLlycurUqYBv/7777jPbz2z69NNPs1xf9+njjz+WFi1aSPny5SUmJkYuvvhiGTFihJw4ccLvZW1r1qyRTp06mfevgZGuu3z58mzfV05fa+XKlfLkk09K1apVzft+4YUX8uR4qTvuuEOKFi1qgnDLsuSmm26SQBs9erTZn7179wZ82wCA0EagBwBhYNy4cVKlShU5cOCAfPHFFwHf/ocffmiCDe/p7NmzUrNmTSlWrJg0b948y/Xnz58vS5culYEDB8qmTZtk27Zt0q1bN3nmmWfk9ttv93tZe/krr7xS6tatK7/++qvs379fnn/+eRk1alS27ysnr7V161bp1auXVKpUSd577708PV779u2TDRs2SLt27UzgisDRLwC+++47DikA1yvo+iMAACFu8+bNsmTJEhk/fry888478v7778ttt92W56+rr6nBj7ZeaUtYVjp06GAmb4888oj88MMPMmnSJNOidO655+Z42X///Ve6dOligrOXXnrJs/zVV19tpuzk5LU0SNMWPbVu3TrJy+OlAbvSFj0AAPICLXoAEAateaVKlTKpft27d5fFixfL9u3b8/x1P/jgA/Oza9eufm+jUKFCEhkZKUWKFPFr2YkTJ5pgT1vaAikn+xXo46WBYP369c3j+++/36RWamutbefOnWa+tiyec845ct5558mgQYPk9OnTnmW0Vdc7VbR48eJy2WWXyeTJkz3L9O7dW/r06WMeV6xY0bOs3dr12GOPSYkSJdLtn73tH3/80TPvlVdeMfO0JfKJJ56QChUqpApSteXU7m+o87UF9quvvsr2mOlx0JTVtWvXStOmTU1raGxsrEmZTUlJSbXsLbfc4nkPBQoUMGm8N998s2kZza6Pnv06iYmJJo1X3/dDDz3kCdCvv/56KVu2rAnQr7jiCpMqra20ABDOCPQAIISdOXPGBDt6469BiaYbli5d2hNU5JXDhw+bfmZ6g6w37Tl16NAhc7Osk6ZJlixZ0q9l9SZcb8C///5707eucOHC5ga/c+fOsmvXrjzdr7w6Xpr2qYGNmjBhggko7GI5GsBfeumlphV3zpw5JsjVFlwN9rVl06atlN4po9qS2LFjR7nnnnvMenb/PDu99e+///Ysn5tCJX379pWGDRua4GrMmDGegj8aRDVu3Fj++OMP8140JbVNmzYye/bsbLep77Ffv35mf/fs2SMvvviiCSzTBveffPKJ5z0cP37cfOFx9OhRadWqlTn+2fnvv/9M/8vhw4ebFN6WLVvKjh075IYbbjBpwfp/oscpISFBFixYYP4PACCsWQCAkPXpp59aERER1ubNmz3z+vbta1WqVMk6c+ZMqmXfeecdbYKwdu3aleU8X9jrjRkzJkfr9ejRw6ynk+637mtKSorfy15yySVWgQIFrJIlS1qfffaZlZSUZH3//fdWjRo1rCpVqlgHDhwI+H6ptWvXmmUHDRqUJ8fL3v6ECRNSzb/11lut0qVLp3tfn3zyiVl+9erVWW63WbNm1k033eT5fdSoUWa9v//+O8NjUrx48XTzP//8c7POihUrPPOGDRtm5g0ePDjVsgcPHjTb6Ny5c7rtdOjQwapTp06W+1uvXj3z/7tly5ZU85955hnz/7R169Ys19+9e7fZr2nTpnnmNW7c2GratGm614mMjLQ2bdqUar6up+tv3Lgxy9cBgHBEix4AhDBtzdGWh1q1annmaX81bXnQdLm8ov0BtQXx7rvvztF6b731lmlx0RS/sWPHmj6F2tLk77LaWqUpfM8995x5LioqSq666irTiqQtR7pOoPcrP49X2vc6b948ue6666RMmTKpnrOLu2gLp93S++qrr5pWTk3b9E7L3LJli+QVbanz9u2335pWtVtvvTXdsrrPGzduNMc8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50vp0qXFLfQYvf/++/Lvv//KpZdeao5Jdu/fl3X82a4bnDp1SkaPHm2u2+ecc4506tRJHnjggSw/58uXL5ePPvpItmzZYsbH1eWbNm2a7XX96aeflo4dO4rbbd++XV555RXZsGGDuQbotUDPycwsWLDAFKlI6+uvv5YSJUr4vV03mTNnjowfP14OHTokl19+uTzzzDNSsmTJDJc9cuSING/ePMPnHnnkEbn//vvN4759+5rPgrcrr7xSRo0aJW6XnJwsU6ZMkenTp0v16tVlwoQJ2a5z4sQJGTlypCxevFiKFCli7kfuueeeHC8TNBby3XfffWdVr17dGjx4sPn59NNPZ7vOv//+a1WpUsVq27atNW/ePOupp56yChUqZH3//fc5WsatZs2aZRUsWNB6+eWXrTlz5ljXXHONVa9ePevEiROZrrNixYpU0+jRoy39yCxatMizzO233261a9cu1XJ//PFHPr2r0HbPPfdYsbGx1rRp06wPP/zQKlWqVLbneoECBaxRo0alOp5///13rrfrBvv377cqVapkdejQwXz+n3zySeucc86xfvzxx0zXufnmm60HHnjAHMsFCxZYHTt2tMqUKWPt2LHDs8zMmTOtEiVKpPs8nDp1ynKLTz/91Fw/hg0bZs2ePdtq3LixdeGFF1onT57M1Tr+bNctbrvtNqtGjRrWjBkzrA8++MCKjo62Bg0alOny48aNs66++mpr7Nix1tdff20NGTLEXE8++ugjzzKnT5821/CEhIRU5/K+ffsst9PrbIUKFaxbb73Vmj9/vtWzZ0+rSJEi1i+//JLpOnpsS5cune7acObMmVxt1y0+/vhjc4/22muvmXuUyy+/3LrkkkvMeZoRPa5pj7VeO/Sc1se2Nm3amHsT7+XWr19vud3JkyetihUrWg8//LC5T9Zj7Yv27dtb559/vvlbqNcX/Xuoxz2nywQLgV4QJCcney6EGmz4cpP64osvWuXKlUt1A6Af5ubNm+doGbfS4/zII494fj948KC5CdabA1/dd9991nnnnWedPXvWM08vpg8++GDA9zfcJSYmpguKJ0yYYP6oaUCSGb0x+/LLLwO+XTd4/vnnrXPPPTdVANaqVSurdevWWV6LvOkNhv4h1C+hbPqHKyYmxnKzOnXqWD169PD8/s8//5hzTr9oyM06/mzXDTQI0M/5smXLPPPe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f2zSpIncddddcvz4cfnkk09SLd+iRQspWbKkeax961q3bi2bNm2SSy65RKKjo00apaZaplWxYsVUv2ur2x9//CHnnXeeXHTRRaal8LHHHjMpnxpY1qhRI9Xyupz2E9TnvAO90qVLex7b1UJPnDiR5XtOuy8AAHci0AMAuKIYizcN2rSlLaPnbGPHjjVBnbb6FSlSxMx75ZVX5N133023bNoWtFKlSsmnn34qycnJsnz5chk1apR89NFHJmgsW7asCejStjxq8Rd9LrdozQMAKAZMBwC4jrbUacVLu/qmd8B17Ngx81jTLjVQtIM8Te/UoRl88ddff5mfUVFRcsMNN8iIESNMcKfb1BZFrca5Z88ez/IzZ840wae2/gEAEAi06AEAXEeLmmiFSk3V7NWrlwnoEhMTTYGUpUuXmr562qdOq3D269dPateubfrWaTEXrbyZnddff90UfNEx/DTY076Bl19+uanAqZMGe9ddd51J59RWw1dffdVMvmwbAABfEOgBABxJ+7rZrXEZpTdqQZa5c+eaypjauqYFUrTQiqZdKg3GtCrn9OnTZcWKFXLrrbea4RF0HZv257v99ttN8RVvmqq5cOFCM66dFnHRPoH33nuv5/n58+fLhAkTzJAOGlRqgKlBZ1bb1T58Oq98+fIZvqfM9gUA4E4Rll1qDAAAAADgCPTRAwAAAACHIdADAAAAAIch0AMAAAAAhyHQAwAAAACHIdADAAAAAIch0AMAAAAAhyHQAwAAAACHIdADAAAAAIch0AMAAAAAhyHQAwAAAACHIdADAAAAAIch0AMAAAAAcZb/BygKSV4zor2yAAAAAElFTkSuQmCC"/>
+<img alt="No description has been provided for this image" class="" src="data:image/png;base64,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XUlp4cKFcsUVV4hb6D5677335OjRo9KkSROzTzJ7//48J5D1usGFCxdk/Pjx5rx92WWXyR133CG9e/fO8Hv+3XffyZQpU+SPP/4w4+Pq8q1atcr0vD506FDp2rWruN2OHTtkzJgxsmXLFnMO0HOBHpPpWbx4sSlSkdKyZcukUKFCAa/XTebNmycffvihHD9+XJo1ayZPP/20FCtWLM1lT506JW3btk3zsYceekj+8Y9/mNtDhgwx3wVvLVq0kNdff13cLjExUaZNmyYzZ86UKlWqyEcffZTpc86dOyfjxo2T//73v5I/f35zPXLfffdleZmQsZDrvv76a6tKlSrWqFGjzP9Dhw7N9DlHjx61KlasaHXq1MlasGCB9eSTT1r58uWzvv/++ywt41ZffPGFlTdvXuull16y5s2bZ11//fXW1VdfbZ07dy7d5/zwww8+0/jx4y39yixdutSzTI8ePazbbrvNZ7nffvstl95VeLvvvvus2NhYa8aMGdbHH39sFS9ePNNjPU+ePNbrr7/usz/379+f7fW6weHDh63y5ctbXbp0Md//J554wrrsssusVatWpfuc22+/3erdu7fZl4sXL7a6du1qlShRwtq5c6dnmdmzZ1uFChVK9X24cOGC5RaffvqpOX+MHj3amjt3rtWyZUurbt261vnz57P1nEDW6xbdu3e3qlWrZs2aNcv64IMPrCJFiljPPfdcusu///771nXXXWe9++671rJly6wXXnjBnE+mTJniWebixYvmHD5hwgSfY/ngwYOW2+l5tkyZMtadd95pLVy40Hr00Uet/PnzWz///HO6z9F9e8UVV6Q6NyQlJWVrvW7xySefmGu0V1991VyjNGvWzGrcuLE5TtOi+zXlvtZzhx7TetvWsWNHc23ivdzmzZsttzt//rxVrlw568EHHzTXybqv/dG5c2frqquuMn8L9fyifw91v2d1mVAh0AuBxMREz4lQgw1/LlKff/55q1SpUj4XAPplbtu2bZaWcSvdzw899JDn/t9//20ugvXiwF8PPPCAVbVqVevSpUueeXoy7dOnT9C3N9Jt2rQpVVD80UcfmT9qGpCkRy/MFi1aFPT1usGzzz5rlS1b1icA69Chg3XTTTdleC7yphcY+odQf4Sy6R+uokWLWm5Ws2ZNKyEhwXP/0KFD5pjTHxqy85xA1usGGgTo9/zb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"/>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7407e5f0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=eaafa753">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8238,7 +8574,7 @@ few hundred features per type, which would mislead anyone reading the table.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2025e49a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7467ddd4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8265,14 +8601,15 @@ few hundred features per type, which would mislead anyone reading the table.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>development run: skipping export (set CELL_MINING_FULL=1 to publish)
+<pre>60,000 rows -&gt; /Users/benceszabo/projects/cell-mining/docs/data/nci60_feature_pairs.csv (4.5 MB)
+https://lite.datasette.io/?csv=https%3A%2F%2Fraw.githubusercontent.com%2Fbncszb%2Fcell-mining%2Fmain%2Fdocs%2Fdata%2Fnci60_feature_pairs.csv
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=66910acc">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=55ecf2dc">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8287,7 +8624,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=41cccb93">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e32dc1d7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8310,7 +8647,7 @@ check that the pipeline is sound.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Bonferroni threshold: 6.82e-09
+<pre>Bonferroni threshold: 3.01e-12
 </pre>
 </div>
 </div>
@@ -8324,13 +8661,13 @@ check that the pipeline is sound.</p>
   white-space: pre-wrap;
 }
 </style>
-<small>shape: (25, 8)</small><table border="1" class="dataframe"><thead><tr><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th><th>p</th><th>same_gene</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td><td>f64</td><td>bool</td></tr></thead><tbody><tr><td>"cop:IFNA7"</td><td>"IFNA7"</td><td>"cop:IFNA10"</td><td>"IFNA10"</td><td>1.0</td><td>58</td><td>0.0</td><td>false</td></tr><tr><td>"cop:PRSS2"</td><td>"PRSS2"</td><td>"cop:PRSS3P2"</td><td>"PRSS3P2"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"cop:PRSS2"</td><td>"PRSS2"</td><td>"cop:PRSS1"</td><td>"PRSS1"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mut:MAEA"</td><td>"MAEA"</td><td>"mut:SYTL5"</td><td>"SYTL5"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mut:MAEA"</td><td>"MAEA"</td><td>"mut:ATXN7L3"</td><td>"ATXN7L3"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mut:MAEA"</td><td>"MAEA"</td><td>"mut:IFT43"</td><td>"IFT43"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-514(2)"</td><td>"hsa-miR-514(2)"</td><td>"mir:hsa-miR-514(3)"</td><td>"hsa-miR-514(3)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-514"</td><td>"hsa-miR-514"</td><td>"mir:hsa-miR-514(3)"</td><td>"hsa-miR-514(3)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-514"</td><td>"hsa-miR-514"</td><td>"mir:hsa-miR-514(2)"</td><td>"hsa-miR-514(2)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-509-3p(2)"</td><td>"hsa-miR-509-3p(2)"</td><td>"mir:hsa-miR-509-3p(3)"</td><td>"hsa-miR-509-3p(3)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-509-5p"</td><td>"hsa-miR-509-5p"</td><td>"mir:hsa-miR-509-5p(2)"</td><td>"hsa-miR-509-5p(2)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-509-3p"</td><td>"hsa-miR-509-3p"</td><td>"mir:hsa-miR-509-3p(3)"</td><td>"hsa-miR-509-3p(3)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-509-3p"</td><td>"hsa-miR-509-3p"</td><td>"mir:hsa-miR-509-3p(2)"</td><td>"hsa-miR-509-3p(2)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-513a-5p"</td><td>"hsa-miR-513a-5p"</td><td>"mir:hsa-miR-513a-5p(2)"</td><td>"hsa-miR-513a-5p(2)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-450a"</td><td>"hsa-miR-450a"</td><td>"mir:hsa-miR-450a(2)"</td><td>"hsa-miR-450a(2)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-519a"</td><td>"hsa-miR-519a"</td><td>"mir:hsa-miR-519a(2)"</td><td>"hsa-miR-519a(2)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-365"</td><td>"hsa-miR-365"</td><td>"mir:hsa-miR-365(2)"</td><td>"hsa-miR-365(2)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-7(2)"</td><td>"hsa-miR-7(2)"</td><td>"mir:hsa-miR-7(3)"</td><td>"hsa-miR-7(3)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"cop:LOC100287879"</td><td>"LOC100287879"</td><td>"cop:PRICKLE2-AS2"</td><td>"PRICKLE2-AS2"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"cop:PRICKLE2-AS1"</td><td>"PRICKLE2-AS1"</td><td>"cop:PRICKLE2-AS2"</td><td>"PRICKLE2-AS2"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"cop:PRICKLE2-AS1"</td><td>"PRICKLE2-AS1"</td><td>"cop:LOC100287879"</td><td>"LOC100287879"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-376a"</td><td>"hsa-miR-376a"</td><td>"mir:hsa-miR-376a(2)"</td><td>"hsa-miR-376a(2)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"cop:PSMD6-AS2"</td><td>"PSMD6-AS2"</td><td>"cop:PSMD6"</td><td>"PSMD6"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-329"</td><td>"hsa-miR-329"</td><td>"mir:hsa-miR-329(2)"</td><td>"hsa-miR-329(2)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr><tr><td>"mir:hsa-miR-92a"</td><td>"hsa-miR-92a"</td><td>"mir:hsa-miR-92a(2)"</td><td>"hsa-miR-92a(2)"</td><td>1.0</td><td>60</td><td>0.0</td><td>false</td></tr></tbody></table></div>
+<small>shape: (25, 8)</small><table border="1" class="dataframe"><thead><tr><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th><th>p</th><th>same_gene</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td><td>f64</td><td>bool</td></tr></thead><tbody><tr><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:PRRG2"</td><td>"PRRG2"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:NOSIP"</td><td>"NOSIP"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:RCN3"</td><td>"RCN3"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:FCGRT"</td><td>"FCGRT"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:MIR150"</td><td>"MIR150"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:SNORD35B"</td><td>"SNORD35B"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:RPS11"</td><td>"RPS11"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:SNORD35A"</td><td>"SNORD35A"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:SNORD34"</td><td>"SNORD34"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:SNORD33"</td><td>"SNORD33"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:SNORD32A"</td><td>"SNORD32A"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:PRRG2"</td><td>"PRRG2"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:NOSIP"</td><td>"NOSIP"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:RCN3"</td><td>"RCN3"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:FCGRT"</td><td>"FCGRT"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:MIR150"</td><td>"MIR150"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:SNORD35B"</td><td>"SNORD35B"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:RPS11"</td><td>"RPS11"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:SNORD35A"</td><td>"SNORD35A"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:SNORD34"</td><td>"SNORD34"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:SNORD33"</td><td>"SNORD33"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:SNORD32A"</td><td>"SNORD32A"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:FLT3LG"</td><td>"FLT3LG"</td><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:ALDH16A1"</td><td>"ALDH16A1"</td><td>"cop:PRRG2"</td><td>"PRRG2"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr><tr><td>"cop:ALDH16A1"</td><td>"ALDH16A1"</td><td>"cop:NOSIP"</td><td>"NOSIP"</td><td>1.0</td><td>59</td><td>0.0</td><td>false</td></tr></tbody></table></div>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c7f03044">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f83c2ba3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8340,7 +8677,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=053b3284">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a0989bc1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8368,13 +8705,13 @@ check that the pipeline is sound.</p>
   white-space: pre-wrap;
 }
 </style>
-<small>shape: (25, 7)</small><table border="1" class="dataframe"><thead><tr><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th><th>p</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td><td>f64</td></tr></thead><tbody><tr><td>"pro:CDH1_21"</td><td>"CDH1_21"</td><td>"mda:CDH1_protein_expression"</td><td>"CDH1_protein_expression"</td><td>1.0</td><td>60</td><td>9.9533e-200</td></tr><tr><td>"mut:BRAF"</td><td>"BRAF"</td><td>"mda:BRAF_mutation"</td><td>"BRAF_mutation"</td><td>0.999994</td><td>60</td><td>2.5810e-145</td></tr><tr><td>"xai:MSN"</td><td>"MSN"</td><td>"mda:MSN_transcript_expression"</td><td>"MSN_transcript_expression"</td><td>0.999251</td><td>59</td><td>3.3342e-82</td></tr><tr><td>"xai:CDH1"</td><td>"CDH1"</td><td>"mda:CDH1_transcript_expression"</td><td>"CDH1_transcript_expression"</td><td>0.999103</td><td>59</td><td>5.5890e-80</td></tr><tr><td>"xai:CAV1"</td><td>"CAV1"</td><td>"mda:CAV1_transcript_expression"</td><td>"CAV1_transcript_expression"</td><td>0.998841</td><td>59</td><td>8.3066e-77</td></tr><tr><td>"xai:CLDN4"</td><td>"CLDN4"</td><td>"mda:CLDN4_transcript_expression"</td><td>"CLDN4_transcript_expression"</td><td>0.998219</td><td>59</td><td>1.7246e-71</td></tr><tr><td>"xai:VIM"</td><td>"VIM"</td><td>"mda:Vimentin_transcript_expression"</td><td>"Vimentin_transcript_expression"</td><td>0.998159</td><td>59</td><td>4.4344e-71</td></tr><tr><td>"xai:FN1"</td><td>"FN1"</td><td>"mda:FN1_transcript_expression"</td><td>"FN1_transcript_expression"</td><td>0.997856</td><td>59</td><td>3.3794e-69</td></tr><tr><td>"xai:AXL"</td><td>"AXL"</td><td>"mda:AXL_transcript_expression"</td><td>"AXL_transcript_expression"</td><td>0.997783</td><td>59</td><td>8.7639e-69</td></tr><tr><td>"xai:CDH2"</td><td>"CDH2"</td><td>"mda:CDH2_transcript_expression"</td><td>"CDH2_transcript_expression"</td><td>0.99727</td><td>59</td><td>3.2720e-66</td></tr><tr><td>"xai:CLDN3"</td><td>"CLDN3"</td><td>"mda:CLDN3_transcript_expression"</td><td>"CLDN3_transcript_expression"</td><td>0.996514</td><td>59</td><td>3.4472e-63</td></tr><tr><td>"xai:SLFN11"</td><td>"SLFN11"</td><td>"mda:SLFN11_transcript_expression"</td><td>"SLFN11_transcript_expression"</td><td>0.996239</td><td>59</td><td>2.9808e-62</td></tr><tr><td>"xai:PLP1"</td><td>"PLP1"</td><td>"xsq:SOX10"</td><td>"SOX10"</td><td>0.981994</td><td>59</td><td>5.9754e-43</td></tr><tr><td>"xai:MLANA"</td><td>"MLANA"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.981505</td><td>59</td><td>1.2751e-42</td></tr><tr><td>"xai:ROPN1B"</td><td>"ROPN1B"</td><td>"xsq:SOX10"</td><td>"SOX10"</td><td>0.976338</td><td>59</td><td>1.3319e-39</td></tr><tr><td>"xai:DCT"</td><td>"DCT"</td><td>"his:LHFPL3-AS1"</td><td>"LHFPL3-AS1"</td><td>0.976086</td><td>58</td><td>8.3307e-39</td></tr><tr><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"xsq:SOX10"</td><td>"SOX10"</td><td>0.975115</td><td>59</td><td>5.5144e-39</td></tr><tr><td>"xai:TYR"</td><td>"TYR"</td><td>"xsq:MLANA"</td><td>"MLANA"</td><td>0.974284</td><td>59</td><td>1.3906e-38</td></tr><tr><td>"xai:CAPN3"</td><td>"CAPN3"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.972987</td><td>59</td><td>5.5507e-38</td></tr><tr><td>"xai:MAGEA6"</td><td>"MAGEA6"</td><td>"xsq:MAGEA3"</td><td>"MAGEA3"</td><td>0.972038</td><td>59</td><td>1.4668e-37</td></tr><tr><td>"xai:SLC24A5"</td><td>"SLC24A5"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.971881</td><td>59</td><td>1.7159e-37</td></tr><tr><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"xsq:TYR"</td><td>"TYR"</td><td>0.971448</td><td>59</td><td>2.6385e-37</td></tr><tr><td>"exp:PRAMEF19"</td><td>"PRAMEF19"</td><td>"xai:PRAME"</td><td>"PRAME"</td><td>0.970829</td><td>59</td><td>4.8207e-37</td></tr><tr><td>"xai:ST14"</td><td>"ST14"</td><td>"mda:EMT"</td><td>"EMT"</td><td>0.969964</td><td>53</td><td>5.5896e-33</td></tr><tr><td>"xai:UCHL1"</td><td>"UCHL1"</td><td>"hs4:UCHL1-AS1"</td><td>"UCHL1-AS1"</td><td>0.969933</td><td>58</td><td>4.6774e-36</td></tr></tbody></table></div>
+<small>shape: (25, 7)</small><table border="1" class="dataframe"><thead><tr><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th><th>p</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td><td>f64</td></tr></thead><tbody><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:736048"</td><td>"n-[2-(4-chlorophenyl)-4-oxo-1,3-thiazoli…</td><td>1.0</td><td>55</td><td>0.0</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:723328"</td><td>"4-bromo-1h-pyrrole-2-carboxylic acid (6a…</td><td>1.0</td><td>54</td><td>0.0</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:698045"</td><td>"3-[4-(Carboxymethyl)anilino]-6-(trifluor…</td><td>1.0</td><td>53</td><td>1.1118e-307</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:693806"</td><td>"3-[(2-Amino-4,5-dimethyl-3-furyl)sulfony…</td><td>1.0</td><td>53</td><td>1.1118e-307</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:693050"</td><td>"(4Z)-2-Phenyl-4-pyrrolidin-2-ylidene-5-(…</td><td>1.0</td><td>52</td><td>1.1228e-301</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:691826"</td><td>"4-[5-[[3-[[3-(4-Acetyloxybutyl)triazol-4…</td><td>1.0</td><td>51</td><td>1.1340e-295</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:684868"</td><td>"1-[[Acetyl(2,5-dimethoxyphenyl)amino]met…</td><td>1.0</td><td>54</td><td>0.0</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:676748"</td><td>"2-diethoxyphosphoryl-N-methyl-butan-2-am…</td><td>1.0</td><td>55</td><td>0.0</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:664958"</td><td>"LS-70405"</td><td>1.0</td><td>54</td><td>0.0</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:42824"</td><td>"2-(1-Phenyl-3-(1-pyrrolidinyl)propyl)pyr…</td><td>1.0</td><td>54</td><td>0.0</td></tr><tr><td>"xai:ZSCAN4"</td><td>"ZSCAN4"</td><td>"act:678970"</td><td>"Ethyl 2-[3-(2-hydroxyethoxymethyl)-5-met…</td><td>1.0</td><td>49</td><td>1.1577e-283</td></tr><tr><td>"xai:KIR2DS3"</td><td>"KIR2DS3"</td><td>"act:11590"</td><td>"9AD2B660I3"</td><td>1.0</td><td>56</td><td>0.0</td></tr><tr><td>"exp:CAV1"</td><td>"CAV1"</td><td>"mda:CAV1_transcript_expression"</td><td>"CAV1_transcript_expression"</td><td>1.0</td><td>60</td><td>0.0</td></tr><tr><td>"exp:CLDN4"</td><td>"CLDN4"</td><td>"mda:CLDN4_transcript_expression"</td><td>"CLDN4_transcript_expression"</td><td>1.0</td><td>60</td><td>0.0</td></tr><tr><td>"exp:CLDN3"</td><td>"CLDN3"</td><td>"mda:CLDN3_transcript_expression"</td><td>"CLDN3_transcript_expression"</td><td>1.0</td><td>60</td><td>0.0</td></tr><tr><td>"exp:ADAM9"</td><td>"ADAM9"</td><td>"mda:ADAM9_transcript_expression"</td><td>"ADAM9_transcript_expression"</td><td>1.0</td><td>60</td><td>0.0</td></tr><tr><td>"exp:MB21D1"</td><td>"MB21D1"</td><td>"mda:MB21D1_transcript_expression"</td><td>"MB21D1_transcript_expression"</td><td>1.0</td><td>60</td><td>0.0</td></tr><tr><td>"exp:CDH1"</td><td>"CDH1"</td><td>"mda:CDH1_transcript_expression"</td><td>"CDH1_transcript_expression"</td><td>1.0</td><td>60</td><td>0.0</td></tr><tr><td>"exp:TMEM173"</td><td>"TMEM173"</td><td>"mda:TMEM173_transcript_expression"</td><td>"TMEM173_transcript_expression"</td><td>1.0</td><td>60</td><td>0.0</td></tr><tr><td>"exp:CDH2"</td><td>"CDH2"</td><td>"mda:CDH2_transcript_expression"</td><td>"CDH2_transcript_expression"</td><td>1.0</td><td>60</td><td>0.0</td></tr><tr><td>"exp:SMAD4"</td><td>"SMAD4"</td><td>"mda:SMAD4_transcript_expression"</td><td>"SMAD4_transcript_expression"</td><td>1.0</td><td>60</td><td>0.0</td></tr><tr><td>"exp:VIM"</td><td>"VIM"</td><td>"mda:Vimentin_transcript_expression"</td><td>"Vimentin_transcript_expression"</td><td>1.0</td><td>60</td><td>0.0</td></tr><tr><td>"exp:SNAI1"</td><td>"SNAI1"</td><td>"mda:SNAI1_transcript_expression"</td><td>"SNAI1_transcript_expression"</td><td>1.0</td><td>60</td><td>0.0</td></tr><tr><td>"exp:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:676748"</td><td>"2-diethoxyphosphoryl-N-methyl-butan-2-am…</td><td>1.0</td><td>56</td><td>0.0</td></tr><tr><td>"exp:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:691826"</td><td>"4-[5-[[3-[[3-(4-Acetyloxybutyl)triazol-4…</td><td>1.0</td><td>52</td><td>1.1228e-301</td></tr></tbody></table></div>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=25b5c1e9">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=94787ebf">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8384,7 +8721,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=55b8f9eb">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0daed8aa">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8412,13 +8749,13 @@ check that the pipeline is sound.</p>
   white-space: pre-wrap;
 }
 </style>
-<small>shape: (25, 7)</small><table border="1" class="dataframe"><thead><tr><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th><th>p</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td><td>f64</td></tr></thead><tbody><tr><td>"mda:MutSig1_age"</td><td>"MutSig1_age"</td><td>"act:12181"</td><td>"3-(6-hydroxy-3-oxo-3H-xanthen-9-yl)-1-ph…</td><td>0.884575</td><td>59</td><td>1.5575e-20</td></tr><tr><td>"sur:CD45"</td><td>"CD45"</td><td>"act:740606"</td><td>"5-epi-phomopsolide D"</td><td>0.862266</td><td>59</td><td>1.7489e-18</td></tr><tr><td>"mda:BRAF_mutation"</td><td>"BRAF_mutation"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.85746</td><td>57</td><td>1.6688e-17</td></tr><tr><td>"mut:BRAF"</td><td>"BRAF"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.856704</td><td>57</td><td>1.9103e-17</td></tr><tr><td>"mda:MutSig1_age"</td><td>"MutSig1_age"</td><td>"act:698581"</td><td>"6-Chloro-1-methyl-3,4-diphenyl-1H-pyrazo…</td><td>0.855379</td><td>59</td><td>6.3715e-18</td></tr><tr><td>"xai:ACP5"</td><td>"ACP5"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.849029</td><td>56</td><td>1.3786e-16</td></tr><tr><td>"mda:MDR"</td><td>"MDR"</td><td>"act:685703"</td><td>"leucine, n-[1-[n-[4-[[3-hydroxy-4-[[n-[n…</td><td>-0.842356</td><td>59</td><td>6.1741e-17</td></tr><tr><td>"xsq:GJB1"</td><td>"GJB1"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.841836</td><td>57</td><td>2.3516e-16</td></tr><tr><td>"xai:SLC24A5"</td><td>"SLC24A5"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.840484</td><td>56</td><td>5.4315e-16</td></tr><tr><td>"sur:CD28"</td><td>"CD28"</td><td>"act:92339"</td><td>"Fluphenazine"</td><td>0.840095</td><td>59</td><td>8.9701e-17</td></tr><tr><td>"xai:ROPN1B"</td><td>"ROPN1B"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.835118</td><td>56</td><td>1.2338e-15</td></tr><tr><td>"xsq:DCT"</td><td>"DCT"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.82997</td><td>57</td><td>1.4588e-15</td></tr><tr><td>"xai:GMFG"</td><td>"GMFG"</td><td>"act:626629"</td><td>"butanedioic acid, 2-(1,3-benzodioxol-5-y…</td><td>0.824687</td><td>59</td><td>9.8856e-16</td></tr><tr><td>"xsq:MIR142"</td><td>"MIR142"</td><td>"act:12181"</td><td>"3-(6-hydroxy-3-oxo-3H-xanthen-9-yl)-1-ph…</td><td>0.820195</td><td>59</td><td>1.9050e-15</td></tr><tr><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.818342</td><td>56</td><td>1.3433e-14</td></tr><tr><td>"mda:MDR"</td><td>"MDR"</td><td>"act:76411"</td><td>"olivomycin"</td><td>-0.815896</td><td>52</td><td>1.7315e-13</td></tr><tr><td>"xai:S100B"</td><td>"S100B"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.814397</td><td>56</td><td>2.2730e-14</td></tr><tr><td>"xsq:TYR"</td><td>"TYR"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.812973</td><td>57</td><td>1.5814e-14</td></tr><tr><td>"xsq:MIA"</td><td>"MIA"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.810456</td><td>57</td><td>2.2048e-14</td></tr><tr><td>"xai:TYR"</td><td>"TYR"</td><td>"act:756464"</td><td>"sb-682330-a"</td><td>0.808165</td><td>56</td><td>5.0893e-14</td></tr><tr><td>"mir:hsa-miR-151-5p"</td><td>"hsa-miR-151-5p"</td><td>"act:735180"</td><td>"(1,1-dioxido-3-oxo-1,2-benzisothiazol-2(…</td><td>-0.805962</td><td>57</td><td>3.9430e-14</td></tr><tr><td>"xsq:MZB1"</td><td>"MZB1"</td><td>"act:684038"</td><td>"1h-imidazole-4-carboxamide, 5-thiocyanat…</td><td>0.804472</td><td>59</td><td>1.6522e-14</td></tr><tr><td>"mir:hsa-miR-199b-5p"</td><td>"hsa-miR-199b-5p"</td><td>"act:94820"</td><td>"2,2'-(4,4'-methylenebis(4,1-phenylene))d…</td><td>0.800992</td><td>58</td><td>4.3739e-14</td></tr><tr><td>"xsq:MZB1"</td><td>"MZB1"</td><td>"act:740606"</td><td>"5-epi-phomopsolide D"</td><td>0.800427</td><td>59</td><td>2.7916e-14</td></tr><tr><td>"mir:hsa-miR-151-5p"</td><td>"hsa-miR-151-5p"</td><td>"act:623872"</td><td>"Methyl 4-(4-chloro-2-methylanilino)-4-ox…</td><td>-0.796127</td><td>50</td><td>4.8076e-12</td></tr></tbody></table></div>
+<small>shape: (25, 7)</small><table border="1" class="dataframe"><thead><tr><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th><th>p</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td><td>f64</td></tr></thead><tbody><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:736048"</td><td>"n-[2-(4-chlorophenyl)-4-oxo-1,3-thiazoli…</td><td>1.0</td><td>55</td><td>0.0</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:723328"</td><td>"4-bromo-1h-pyrrole-2-carboxylic acid (6a…</td><td>1.0</td><td>54</td><td>0.0</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:698045"</td><td>"3-[4-(Carboxymethyl)anilino]-6-(trifluor…</td><td>1.0</td><td>53</td><td>1.1118e-307</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:693806"</td><td>"3-[(2-Amino-4,5-dimethyl-3-furyl)sulfony…</td><td>1.0</td><td>53</td><td>1.1118e-307</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:693050"</td><td>"(4Z)-2-Phenyl-4-pyrrolidin-2-ylidene-5-(…</td><td>1.0</td><td>52</td><td>1.1228e-301</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:691826"</td><td>"4-[5-[[3-[[3-(4-Acetyloxybutyl)triazol-4…</td><td>1.0</td><td>51</td><td>1.1340e-295</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:684868"</td><td>"1-[[Acetyl(2,5-dimethoxyphenyl)amino]met…</td><td>1.0</td><td>54</td><td>0.0</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:676748"</td><td>"2-diethoxyphosphoryl-N-methyl-butan-2-am…</td><td>1.0</td><td>55</td><td>0.0</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:664958"</td><td>"LS-70405"</td><td>1.0</td><td>54</td><td>0.0</td></tr><tr><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:42824"</td><td>"2-(1-Phenyl-3-(1-pyrrolidinyl)propyl)pyr…</td><td>1.0</td><td>54</td><td>0.0</td></tr><tr><td>"xai:ZSCAN4"</td><td>"ZSCAN4"</td><td>"act:678970"</td><td>"Ethyl 2-[3-(2-hydroxyethoxymethyl)-5-met…</td><td>1.0</td><td>49</td><td>1.1577e-283</td></tr><tr><td>"xai:KIR2DS3"</td><td>"KIR2DS3"</td><td>"act:11590"</td><td>"9AD2B660I3"</td><td>1.0</td><td>56</td><td>0.0</td></tr><tr><td>"exp:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:676748"</td><td>"2-diethoxyphosphoryl-N-methyl-butan-2-am…</td><td>1.0</td><td>56</td><td>0.0</td></tr><tr><td>"exp:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:691826"</td><td>"4-[5-[[3-[[3-(4-Acetyloxybutyl)triazol-4…</td><td>1.0</td><td>52</td><td>1.1228e-301</td></tr><tr><td>"xsq:DUX4"</td><td>"DUX4"</td><td>"act:677608"</td><td>"7-[2-[[2-Hydroxy-1-(hydroxymethyl)-2-(4-…</td><td>1.0</td><td>52</td><td>1.1228e-301</td></tr><tr><td>"xsq:DUX4"</td><td>"DUX4"</td><td>"act:667745"</td><td>"5-Bromo-5-chloro-6-hydroxy-1,3-dimethyld…</td><td>1.0</td><td>55</td><td>0.0</td></tr><tr><td>"xsq:KIR2DS5"</td><td>"KIR2DS5"</td><td>"act:742350"</td><td>"Peptide PTD"</td><td>1.0</td><td>58</td><td>0.0</td></tr><tr><td>"xsq:KIR2DS5"</td><td>"KIR2DS5"</td><td>"act:740119"</td><td>"N-(4,5-dimethyl-1,3-oxazol-2-yl)-4-[(1,3…</td><td>1.0</td><td>57</td><td>0.0</td></tr><tr><td>"xsq:KIR2DS5"</td><td>"KIR2DS5"</td><td>"act:708807"</td><td>"1,4,8,11-Tetraazabicyclo[6.6.2]hexadecan…</td><td>1.0</td><td>57</td><td>0.0</td></tr><tr><td>"xsq:KIR2DS5"</td><td>"KIR2DS5"</td><td>"act:700718"</td><td>"LS-158852"</td><td>1.0</td><td>52</td><td>1.1228e-301</td></tr><tr><td>"xsq:KIR2DS5"</td><td>"KIR2DS5"</td><td>"act:699800"</td><td>""</td><td>1.0</td><td>53</td><td>1.1118e-307</td></tr><tr><td>"xsq:KIR2DS5"</td><td>"KIR2DS5"</td><td>"act:697865"</td><td>""</td><td>1.0</td><td>53</td><td>1.1118e-307</td></tr><tr><td>"xsq:KIR2DS5"</td><td>"KIR2DS5"</td><td>"act:697766"</td><td>""</td><td>1.0</td><td>58</td><td>0.0</td></tr><tr><td>"xsq:KIR2DS5"</td><td>"KIR2DS5"</td><td>"act:691826"</td><td>"4-[5-[[3-[[3-(4-Acetyloxybutyl)triazol-4…</td><td>1.0</td><td>53</td><td>1.1118e-307</td></tr><tr><td>"xsq:KIR2DS5"</td><td>"KIR2DS5"</td><td>"act:684872"</td><td>"Acetamide, N-[(2-methoxy-5-oxo-1-pyrroli…</td><td>1.0</td><td>52</td><td>1.1228e-301</td></tr></tbody></table></div>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8159c9ba">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=076fdeba">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8428,7 +8765,7 @@ check that the pipeline is sound.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=36b9dc1b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b3ef1960">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8468,7 +8805,7 @@ check that the pipeline is sound.</p>
   white-space: pre-wrap;
 }
 </style>
-<small>shape: (102, 7)</small><table border="1" class="dataframe"><thead><tr><th>types</th><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td></tr></thead><tbody><tr><td>"mir / mir"</td><td>"mir:hsa-miR-514(2)"</td><td>"hsa-miR-514(2)"</td><td>"mir:hsa-miR-514(3)"</td><td>"hsa-miR-514(3)"</td><td>1.0</td><td>60</td></tr><tr><td>"xsq / xsq"</td><td>"xsq:MIR1296"</td><td>"MIR1296"</td><td>"xsq:MIR6126"</td><td>"MIR6126"</td><td>1.0</td><td>60</td></tr><tr><td>"hs4 / hs4"</td><td>"hs4:GATA4"</td><td>"GATA4"</td><td>"hs4:SNORA99"</td><td>"SNORA99"</td><td>1.0</td><td>59</td></tr><tr><td>"mda / mda"</td><td>"mda:H_K_NRAS_activation_pattern"</td><td>"H_K_NRAS_activation_pattern"</td><td>"mda:H_K_NRAS_activation_status"</td><td>"H_K_NRAS_activation_status"</td><td>1.0</td><td>60</td></tr><tr><td>"mut / mut"</td><td>"mut:MAEA"</td><td>"MAEA"</td><td>"mut:SYTL5"</td><td>"SYTL5"</td><td>1.0</td><td>60</td></tr><tr><td>"cop / cop"</td><td>"cop:IFNA7"</td><td>"IFNA7"</td><td>"cop:IFNA10"</td><td>"IFNA10"</td><td>1.0</td><td>58</td></tr><tr><td>"his / his"</td><td>"his:KIRREL3"</td><td>"KIRREL3"</td><td>"his:KIRREL3-AS3"</td><td>"KIRREL3-AS3"</td><td>1.0</td><td>59</td></tr><tr><td>"mda / pro"</td><td>"pro:CDH1_21"</td><td>"CDH1_21"</td><td>"mda:CDH1_protein_expression"</td><td>"CDH1_protein_expression"</td><td>1.0</td><td>60</td></tr><tr><td>"mda / mut"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>"mda:BRAF_mutation"</td><td>"BRAF_mutation"</td><td>0.999994</td><td>60</td></tr><tr><td>"mda / xai"</td><td>"xai:MSN"</td><td>"MSN"</td><td>"mda:MSN_transcript_expression"</td><td>"MSN_transcript_expression"</td><td>0.999251</td><td>59</td></tr><tr><td>"met / met"</td><td>"met:WT1"</td><td>"WT1"</td><td>"met:WT1-AS"</td><td>"WT1-AS"</td><td>0.998138</td><td>60</td></tr><tr><td>"exp / exp"</td><td>"exp:RPS10P13"</td><td>"RPS10P13"</td><td>"exp:RPS10P30"</td><td>"RPS10P30"</td><td>0.996265</td><td>60</td></tr><tr><td>"xai / xai"</td><td>"xai:ROPN1"</td><td>"ROPN1"</td><td>"xai:ROPN1B"</td><td>"ROPN1B"</td><td>0.995016</td><td>59</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr><tr><td>"pro / sur"</td><td>"pro:CDH1_9"</td><td>"CDH1_9"</td><td>"sur:CD324 (E-Cadherin)"</td><td>"CD324 (E-Cadherin)"</td><td>0.719366</td><td>59</td></tr><tr><td>"his / mut"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>"his:TRIM51"</td><td>"TRIM51"</td><td>0.718229</td><td>59</td></tr><tr><td>"exp / swa"</td><td>"exp:LOC100288748"</td><td>"LOC100288748"</td><td>"swa:EPCAM"</td><td>"EPCAM"</td><td>0.717877</td><td>59</td></tr><tr><td>"mir / mut"</td><td>"mir:hsa-miR-146a"</td><td>"hsa-miR-146a"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>0.709075</td><td>60</td></tr><tr><td>"act / pro"</td><td>"pro:ANXA2"</td><td>"ANXA2"</td><td>"act:35446"</td><td>"Propiophenone, 3-phenyl-3-piperidino-"</td><td>-0.687375</td><td>60</td></tr><tr><td>"mut / sur"</td><td>"mut:UBR5"</td><td>"UBR5"</td><td>"sur:beta2-micro-globulin"</td><td>"beta2-micro-globulin"</td><td>-0.68701</td><td>59</td></tr><tr><td>"mut / pro"</td><td>"mut:ITGAX"</td><td>"ITGAX"</td><td>"pro:ESR1"</td><td>"ESR1"</td><td>0.675034</td><td>60</td></tr><tr><td>"met / mut"</td><td>"met:HCCAT5"</td><td>"HCCAT5"</td><td>"mut:BRAF"</td><td>"BRAF"</td><td>-0.667525</td><td>60</td></tr><tr><td>"hs4 / mut"</td><td>"mut:VCAN"</td><td>"VCAN"</td><td>"hs4:AP1M2"</td><td>"AP1M2"</td><td>0.664</td><td>59</td></tr><tr><td>"cop / pro"</td><td>"cop:ANO1"</td><td>"ANO1"</td><td>"pro:FADD_26"</td><td>"FADD_26"</td><td>0.654522</td><td>60</td></tr><tr><td>"cop / mir"</td><td>"cop:MIR876"</td><td>"MIR876"</td><td>"mir:hsa-miR-146b-5p"</td><td>"hsa-miR-146b-5p"</td><td>-0.645651</td><td>60</td></tr><tr><td>"act / hs4"</td><td>"hs4:FIGN"</td><td>"FIGN"</td><td>"act:35446"</td><td>"Propiophenone, 3-phenyl-3-piperidino-"</td><td>-0.632693</td><td>59</td></tr></tbody></table></div>
+<small>shape: (64, 7)</small><table border="1" class="dataframe"><thead><tr><th>types</th><th>feature_a</th><th>name_a</th><th>feature_b</th><th>name_b</th><th>r</th><th>n</th></tr><tr><td>str</td><td>str</td><td>str</td><td>str</td><td>str</td><td>f64</td><td>i64</td></tr></thead><tbody><tr><td>"mir / mir"</td><td>"mir:hsa-miR-105"</td><td>"hsa-miR-105"</td><td>"mir:hsa-miR-105(2)"</td><td>"hsa-miR-105(2)"</td><td>1.0</td><td>60</td></tr><tr><td>"act / xsq"</td><td>"xsq:DUX4"</td><td>"DUX4"</td><td>"act:677608"</td><td>"7-[2-[[2-Hydroxy-1-(hydroxymethyl)-2-(4-…</td><td>1.0</td><td>52</td></tr><tr><td>"hs4 / hs4"</td><td>"hs4:LOC100129291"</td><td>"LOC100129291"</td><td>"hs4:LOC101059915"</td><td>"LOC101059915"</td><td>1.0</td><td>59</td></tr><tr><td>"mda / mda"</td><td>"mda:H_K_NRAS_activation_pattern"</td><td>"H_K_NRAS_activation_pattern"</td><td>"mda:H_K_NRAS_activation_status"</td><td>"H_K_NRAS_activation_status"</td><td>1.0</td><td>60</td></tr><tr><td>"his / his"</td><td>"his:LOC101929148"</td><td>"LOC101929148"</td><td>"his:TTTY6"</td><td>"TTTY6"</td><td>1.0</td><td>59</td></tr><tr><td>"met / met"</td><td>"met:WDR78"</td><td>"WDR78"</td><td>"met:MIER1"</td><td>"MIER1"</td><td>1.0</td><td>60</td></tr><tr><td>"exp / mda"</td><td>"exp:CAV1"</td><td>"CAV1"</td><td>"mda:CAV1_transcript_expression"</td><td>"CAV1_transcript_expression"</td><td>1.0</td><td>60</td></tr><tr><td>"cop / cop"</td><td>"cop:RPL13A"</td><td>"RPL13A"</td><td>"cop:PRRG2"</td><td>"PRRG2"</td><td>1.0</td><td>59</td></tr><tr><td>"mut / mut"</td><td>"mut:ATXN7L3"</td><td>"ATXN7L3"</td><td>"mut:SYTL5"</td><td>"SYTL5"</td><td>1.0</td><td>60</td></tr><tr><td>"act / act"</td><td>"act:756147"</td><td>"gsk1819799a"</td><td>"act:832938"</td><td>"None"</td><td>1.0</td><td>58</td></tr><tr><td>"act / xai"</td><td>"xai:KIR3DS1"</td><td>"KIR3DS1"</td><td>"act:736048"</td><td>"n-[2-(4-chlorophenyl)-4-oxo-1,3-thiazoli…</td><td>1.0</td><td>55</td></tr><tr><td>"xsq / xsq"</td><td>"xsq:BPY2B"</td><td>"BPY2B"</td><td>"xsq:KIR2DL5B"</td><td>"KIR2DL5B"</td><td>1.0</td><td>60</td></tr><tr><td>"act / mut"</td><td>"mut:IL10RB"</td><td>"IL10RB"</td><td>"act:727367"</td><td>"Antipain hydrochloride"</td><td>1.0</td><td>52</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr><tr><td>"his / swa"</td><td>"swa:NAA25"</td><td>"NAA25"</td><td>"his:CPXM2"</td><td>"CPXM2"</td><td>-0.963404</td><td>59</td></tr><tr><td>"hs4 / mut"</td><td>"mut:C3orf20"</td><td>"C3orf20"</td><td>"hs4:GRIP2"</td><td>"GRIP2"</td><td>0.962252</td><td>59</td></tr><tr><td>"swa / xai"</td><td>"xai:CPXM2"</td><td>"CPXM2"</td><td>"swa:NAA25"</td><td>"NAA25"</td><td>-0.961295</td><td>58</td></tr><tr><td>"exp / swa"</td><td>"exp:CPXM2"</td><td>"CPXM2"</td><td>"swa:NAA25"</td><td>"NAA25"</td><td>-0.96017</td><td>59</td></tr><tr><td>"swa / xsq"</td><td>"swa:NAA25"</td><td>"NAA25"</td><td>"xsq:CPXM2"</td><td>"CPXM2"</td><td>-0.959157</td><td>59</td></tr><tr><td>"his / mut"</td><td>"mut:IGSF8"</td><td>"IGSF8"</td><td>"his:NKX2-6"</td><td>"NKX2-6"</td><td>0.952182</td><td>59</td></tr><tr><td>"his / mda"</td><td>"mda:TMEM173_mutation"</td><td>"TMEM173_mutation"</td><td>"his:MIR371A"</td><td>"MIR371A"</td><td>0.951577</td><td>59</td></tr><tr><td>"hs4 / mir"</td><td>"mir:hsa-miR-130a"</td><td>"hsa-miR-130a"</td><td>"hs4:MIR130A"</td><td>"MIR130A"</td><td>0.951359</td><td>59</td></tr><tr><td>"cop / xai"</td><td>"xai:KLHL9"</td><td>"KLHL9"</td><td>"cop:IFNA5"</td><td>"IFNA5"</td><td>0.950704</td><td>59</td></tr><tr><td>"mir / xai"</td><td>"xai:PTK2"</td><td>"PTK2"</td><td>"mir:hsa-miR-151-5p"</td><td>"hsa-miR-151-5p"</td><td>0.949432</td><td>59</td></tr><tr><td>"exp / mir"</td><td>"exp:PTK2"</td><td>"PTK2"</td><td>"mir:hsa-miR-151-3p"</td><td>"hsa-miR-151-3p"</td><td>0.941693</td><td>60</td></tr><tr><td>"cop / exp"</td><td>"exp:UBE2G1"</td><td>"UBE2G1"</td><td>"cop:CYB5D2"</td><td>"CYB5D2"</td><td>0.939588</td><td>60</td></tr></tbody></table></div>
 </div>
 </div>
 </div>
