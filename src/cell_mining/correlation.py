@@ -1,14 +1,9 @@
-"""Feature-feature correlation across data types (e.g. all NCI-60 features).
+"""Pearson correlation between features, pairwise-complete.
 
-Features from different data types are stacked into one wide matrix whose
-``feature`` column holds ids like ``exp:SLFN11`` or ``act:609699`` (type prefix
-plus feature id). Correlations are Pearson, computed pairwise-complete: each
-pair uses only the cell lines where both features are measured.
-
-The full NCI-60 matrix has ~194k features, so the 18.9 billion pair
-correlations are never stored. :func:`rank_pairs` streams them block by block,
-keeping the strongest plus a histogram of all of them. :func:`pearson` builds a
-dense matrix instead and is meant for a subset, e.g. to draw a heatmap.
+Features are stacked into one wide matrix keyed by ``type:id`` (e.g.
+``exp:SLFN11``). The full NCI-60 matrix is ~194k features, so :func:`rank_pairs`
+streams the pairs and keeps only the strongest; :func:`pearson` builds a dense
+matrix and is for subsets, such as a heatmap.
 """
 
 from __future__ import annotations
@@ -53,8 +48,7 @@ class InfoRow:
     name: str
 
 
-#: Polars schemas, derived from the dataclasses above. Passing these to
-#: ``pl.DataFrame(..., schema=...)`` validates columns and dtypes at build time.
+# Passing these as pl.DataFrame(schema=...) validates columns and dtypes.
 PAIR_SCHEMA = get_type_hints(PairRow)
 INFO_SCHEMA = get_type_hints(InfoRow)
 
@@ -73,8 +67,7 @@ def feature_matrix(
         package: exported data package, e.g. "rcellminerData".
         types: molecular data types and/or "act" (drug activity).
         min_valid: keep features measured in at least this many cell lines.
-        top_var: keep only the N most variable features per type. None keeps
-            every feature; set a few hundred while developing.
+        top_var: keep only the N most variable features per type; None keeps all.
         min_mutated: for "mut", require at least this many mutated cell lines.
 
     Returns:
@@ -123,7 +116,7 @@ def feature_matrix(
 
 
 def _prepare(matrix: pl.DataFrame) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray]:
-    """Split a wide matrix into labels and the arrays the block kernel needs."""
+    """Labels plus the arrays the block kernel needs."""
     labels, x = data.to_numpy(matrix)
     mask = np.isfinite(x)
     xz = np.where(mask, x, 0.0)
@@ -140,12 +133,9 @@ def _corr_block(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Pairwise-complete Pearson r for ``rows`` against columns ``first_col:``.
 
-    Everything is expressed as matrix products over the mask, so the pairwise
-    sums are computed for all pairs at once.
-
-    Returns (r, n). Entries are NaN where the pair shares fewer than ``min_n``
-    cell lines, or where either feature is constant within the shared subset
-    (r is undefined there, even if the feature varies across all lines).
+    Expressed as matrix products over the missingness mask, so every pair's
+    sums are computed at once. Entries are NaN where the pair shares fewer than
+    ``min_n`` cell lines, or either feature is constant within the shared subset.
     """
     xi, mi = xz[rows], mf[rows]
     mfc, xzc, xz2c = mf[first_col:], xz[first_col:], xz2[first_col:]
@@ -169,13 +159,9 @@ def pearson(
     min_n: int = 40,
     block: int = 512,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Dense pairwise-complete Pearson matrix, in the row order of ``matrix``.
+    """Dense Pearson matrix in the row order of ``matrix``, as (r, n).
 
-    Needs O(k^2) memory, so use it on a subset; :func:`rank_pairs` handles the
-    full feature set.
-
-    Returns:
-        (r, n) square arrays.
+    O(k^2) memory, so use on a subset; :func:`rank_pairs` handles the full set.
     """
     labels, xz, mf, xz2 = _prepare(matrix)
     k = len(labels)
@@ -226,13 +212,12 @@ Candidates = tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
 
 
 def _consolidate(parts: list[Candidates], top: int) -> tuple[list[Candidates], int, float]:
-    """Reduce accumulated candidates to the best ``top``, with the new cutoff."""
+    """Reduce candidates to the best ``top``, returning the new cutoff."""
     if not parts:
         return [], 0, -1.0
     a, b, r, n = (np.concatenate([p[i] for p in parts]) for i in range(4))
     sel = _top_k(np.abs(r), top)
     a, b, r, n = a[sel], b[sel], r[sel], n[sel]
-    # Once `top` pairs are held, nothing weaker than the weakest can qualify.
     cutoff = float(np.abs(r).min()) if r.size >= top else -1.0
     return [(a, b, r, n)], int(r.size), cutoff
 
@@ -249,15 +234,14 @@ def rank_pairs(
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Stream every feature pair, keeping the ``top`` strongest by |r|.
 
-    Memory is bounded: the dense matrix is never built, only ``block`` rows of
-    it at a time, plus at most ``2 * top`` candidate pairs.
+    The dense matrix is never built: only ``block`` rows at a time, plus at most
+    ``2 * top`` candidates, so peak memory is ~``block * n_features * 48`` bytes.
 
     Args:
-        top: how many pairs to keep, with exact values and exact ranking.
+        top: pairs to keep, with exact values and ranking.
         min_n: minimum shared cell lines for a pair to count.
-        block: rows per step; peak memory is roughly
-            ``block * n_features * 48`` bytes.
-        hist_bins: bins for the histogram over *all* pairs, not just the kept ones.
+        block: rows per step.
+        hist_bins: bins for the histogram over *all* pairs, not just kept ones.
         progress: called as ``progress(done, total)`` after each block.
 
     Returns:
@@ -271,7 +255,7 @@ def rank_pairs(
 
     parts: list[Candidates] = []
     held = 0
-    thresh = -1.0  # keep everything until the first consolidation raises it
+    thresh = -1.0  # raised by the first consolidation
 
     for s in range(0, k, block):
         e = min(s + block, k)
@@ -283,13 +267,13 @@ def rank_pairs(
         finite = np.isfinite(rb)
         vals = rb[finite]
         if vals.size:
-            # bincount on quantized values; much cheaper than np.histogram here.
+            # bincount on quantized values: cheaper than np.histogram here.
             idx = np.clip(((vals + 1.0) * (hist_bins / 2.0)).astype(np.int32), 0, hist_bins - 1)
             counts += np.bincount(idx, minlength=hist_bins)
 
         absr = np.where(finite, np.abs(rb), -1.0)
         if int((absr > thresh).sum()) > top:
-            # Too many to materialize at once: take this block's best `top`.
+            # Too many to materialize: take this block's best `top`.
             ii, jj = np.unravel_index(_top_k(absr.ravel(), top), absr.shape)
             keep = absr[ii, jj] > thresh
             ii, jj = ii[keep], jj[keep]

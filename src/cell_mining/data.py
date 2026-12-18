@@ -1,16 +1,12 @@
 """Load CellMiner / CellMinerCDB data exported by scripts/export_cellminer.R.
 
-Matrices are returned *wide*, exactly as stored on disk: a ``feature`` column
-followed by one column per cell line. Use :func:`to_long` to reshape, and
-:func:`to_numpy` to split a matrix into labels plus a numeric array.
+Matrices are wide, as stored on disk: a ``feature`` column plus one column per
+cell line. :func:`to_long` reshapes; :func:`to_numpy` splits into labels and a
+numeric array.
 
 Example:
-    from cell_mining import data
-    data.packages()                       # ['nciSarcomaData', 'rcellminerData']
-    data.mol_types("rcellminerData")      # ['exp', 'xai', 'mut', 'cop', ...]
-    exp = data.mol("rcellminerData", "exp")      # feature + 60 cell line columns
-    act = data.drug_activity("rcellminerData")   # drug activity, NSC ids
-    data.to_long(exp)                            # feature, cell_line, value
+    exp = data.mol("rcellminerData", "exp")
+    act = data.drug_activity("rcellminerData")
 """
 
 from __future__ import annotations
@@ -37,19 +33,16 @@ def _pkg_dir(package: str) -> Path:
 
 
 def _read(path: Path) -> pl.DataFrame:
-    # Feature ids must stay strings: drug ids are NSC numbers and would
-    # otherwise be inferred as integers.
+    # Feature ids must stay strings: NSC drug ids would be inferred as integers.
     return pl.read_csv(path, schema_overrides={FEATURE: pl.String})
 
 
 def _read_matrix(path: Path) -> pl.DataFrame:
     """Read a matrix, declaring every cell line column as Float64.
 
-    The schema is declared rather than inferred, because inference reads only
-    the first rows and gets matrices wrong in two ways: a column whose early
-    values are whole numbers is typed Int64 and then fails to parse a later
-    decimal, and a cell line with no measurements at all (e.g. ME:MDA-N in
-    'swa' and 'sur') is an empty column and comes back as String.
+    Declared, not inferred: inference reads only the first rows, so a column of
+    early whole numbers becomes Int64 and then fails on a later decimal, and an
+    all-empty column (e.g. ME:MDA-N in 'swa', 'sur') comes back as String.
     """
     header = pl.read_csv(path, n_rows=0).columns
     schema = {c: (pl.String if c == FEATURE else pl.Float64) for c in header}
@@ -104,11 +97,7 @@ def cell_lines(df: pl.DataFrame) -> list[str]:
 
 
 def feature_values(df: pl.DataFrame, feature: str) -> np.ndarray:
-    """One feature's values across the cell lines, as a float array with NaNs.
-
-    Raises:
-        KeyError: if the feature is not in the matrix.
-    """
+    """One feature's values across the cell lines, as a float array with NaNs."""
     row = df.filter(pl.col(FEATURE) == feature)
     if row.height == 0:
         raise KeyError(f"{feature!r} not in matrix")
@@ -121,13 +110,11 @@ def to_long(
     drop_nulls: bool = True,
     categorical: bool = False,
 ) -> pl.DataFrame:
-    """Reshape a wide matrix to long form: ``feature``, ``cell_line``, ``value``.
+    """Reshape a wide matrix to ``feature``, ``cell_line``, ``value``.
 
     Args:
-        drop_nulls: drop unmeasured feature/cell line combinations. Wide form
-            stores these as nulls, which become explicit rows otherwise.
-        categorical: store the two label columns as Categorical, which roughly
-            halves memory for large matrices.
+        drop_nulls: drop unmeasured combinations, which are otherwise null rows.
+        categorical: store label columns as Categorical, ~halving memory.
     """
     out = df.unpivot(index=FEATURE, variable_name="cell_line", value_name="value")
     if drop_nulls:
@@ -141,11 +128,7 @@ def to_long(
 
 
 def to_numpy(df: pl.DataFrame) -> tuple[list[str], np.ndarray]:
-    """Split a wide matrix into its feature labels and a float array.
-
-    Returns:
-        (labels, values) where ``values`` has shape (n_features, n_cell_lines).
-    """
+    """Split into (labels, values); values is (n_features, n_cell_lines)."""
     labels = df.get_column(FEATURE).to_list()
     values = df.drop(FEATURE).to_numpy().astype(np.float64)
     return labels, values

@@ -1,15 +1,6 @@
-"""Project settings, read from the environment or a .env file.
+"""Project settings, overridable with ``CELL_MINING_*`` env vars or a .env file.
 
-Every setting can be overridden with a ``CELL_MINING_`` environment variable or
-a line in ``.env`` at the repo root::
-
-    CELL_MINING_DATA_DIR=/somewhere/else/data
-    CELL_MINING_FULL=1
-
-Import the ready-made instance rather than constructing your own::
-
-    from cell_mining.config import settings
-    settings.data_dir
+from cell_mining.config import settings
 """
 
 from __future__ import annotations
@@ -41,10 +32,7 @@ class Settings(BaseSettings):
     )
     full: bool = Field(
         default=False,
-        description=(
-            "Run analyses over every feature instead of a development subset. "
-            "The full NCI-60 run covers ~194k features and 18.9 billion pairs."
-        ),
+        description="Run over every feature instead of a development subset.",
     )
 
 
