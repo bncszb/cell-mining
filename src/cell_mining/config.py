@@ -30,6 +30,11 @@ class Settings(BaseSettings):
         default=REPO_ROOT / "docs",
         description="Rendered HTML reports, published on GitHub Pages.",
     )
+    repo: str = Field(
+        default="bncszb/cell-mining",
+        description="GitHub owner/name, used to build raw.githubusercontent.com URLs.",
+    )
+    branch: str = Field(default="main", description="Branch those raw URLs point at.")
     full: bool = Field(
         default=False,
         description="Run over every feature instead of a development subset.",

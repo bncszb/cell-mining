@@ -7796,7 +7796,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d7584759">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=87f01f30">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7872,7 +7872,7 @@ runs over <strong>every</strong> feature with no subsetting.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3f626e6d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c0a1a76a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7884,7 +7884,7 @@ runs over <strong>every</strong> feature with no subsetting.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">cell_mining</span><span class="w"> </span><span class="kn">import</span> <span class="n">correlation</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">distribution</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cell_mining</span><span class="w"> </span><span class="kn">import</span> <span class="n">correlation</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">distribution</span><span class="p">,</span> <span class="n">reports</span>
 
 <span class="n">pl</span><span class="o">.</span><span class="n">Config</span><span class="p">(</span><span class="n">set_tbl_rows</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">set_tbl_width_chars</span><span class="o">=</span><span class="mi">170</span><span class="p">,</span> <span class="n">set_fmt_str_lengths</span><span class="o">=</span><span class="mi">38</span><span class="p">)</span>
 </pre></div>
@@ -7899,13 +7899,13 @@ runs over <strong>every</strong> feature with no subsetting.</p>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[1]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>&lt;polars.config.Config at 0x115cbe7b0&gt;</pre>
+<pre>&lt;polars.config.Config at 0x114a967b0&gt;</pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=078c28f9">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b6cc1092">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7915,7 +7915,7 @@ runs over <strong>every</strong> feature with no subsetting.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=9ca94a9b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=0d80b5a0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7937,7 +7937,7 @@ runs over <strong>every</strong> feature with no subsetting.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=631be67d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e83a4547">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7981,7 +7981,7 @@ evenly spread values would give gap_frac ~ 0.078
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=77812ee2">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d17e6b7c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7997,7 +7997,7 @@ is no gap at all and the feature is left unscored.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9da70865">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=49759ef3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8042,7 +8042,7 @@ all score gap_frac = 1.0: True
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8e364c01">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=684731e0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8052,7 +8052,7 @@ all score gap_frac = 1.0: True
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=85a0b375">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=984b2ba3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8110,7 +8110,7 @@ all score gap_frac = 1.0: True
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d44f981a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3c99096c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8121,7 +8121,7 @@ gap is most likely to mark a real subtype rather than a few unusual lines.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0bc1561c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6e0c6cf9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8164,7 +8164,7 @@ gap is most likely to mark a real subtype rather than a few unusual lines.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d004608c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ff5e67e1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8177,7 +8177,7 @@ are scaled to each feature's own range, so a lane's gap width is its
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fbf9ab55">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6f48c20a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8234,7 +8234,51 @@ are scaled to each feature's own range, so a lane's gap width is its
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a6432370">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9f55ba11">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Export-for-interactive-filtering">Export for interactive filtering<a class="anchor-link" href="#Export-for-interactive-filtering">¶</a></h2><p>Everything with a gap wider than evenly spread values would give, written to
+<code>docs/data/</code> and linked from the index page. Datasette Lite loads it straight
+from GitHub and gives faceted filtering and SQL in the browser.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f3e9ba6c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">export</span> <span class="o">=</span> <span class="n">continuous</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"gap_frac"</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">yardstick</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"span"</span><span class="p">,</span> <span class="s2">"gap"</span><span class="p">)</span>
+<span class="n">path</span> <span class="o">=</span> <span class="n">reports</span><span class="o">.</span><span class="n">export_table</span><span class="p">(</span><span class="n">export</span><span class="p">,</span> <span class="s2">"nci60_feature_gaps"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">export</span><span class="o">.</span><span class="n">height</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> rows -&gt; </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> MB)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reports</span><span class="o">.</span><span class="n">datasette_url</span><span class="p">(</span><span class="s2">"nci60_feature_gaps"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>61,507 rows -&gt; /Users/benceszabo/projects/cell-mining/docs/data/nci60_feature_gaps.csv (3.7 MB)
+https://lite.datasette.io/?csv=https%3A%2F%2Fraw.githubusercontent.com%2Fbncszb%2Fcell-mining%2Fmain%2Fdocs%2Fdata%2Fnci60_feature_gaps.csv
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5b168bab">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8245,12 +8289,12 @@ show more two-group structure than continuously varying ones.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7673f837">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=92778d60">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">by_type</span> <span class="o">=</span> <span class="p">(</span>
@@ -8274,7 +8318,7 @@ show more two-group structure than continuously varying ones.</p>
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div><style>
 .dataframe > thead > tr,
@@ -8288,12 +8332,12 @@ show more two-group structure than continuously varying ones.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=48a62319">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a81b3c1b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">))</span>
@@ -8334,7 +8378,7 @@ show more two-group structure than continuously varying ones.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b33055ad">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=aba64a2b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>

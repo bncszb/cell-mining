@@ -41,7 +41,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 
-from cell_mining import correlation, data, distribution
+from cell_mining import correlation, data, distribution, reports
 
 pl.Config(set_tbl_rows=30, set_tbl_width_chars=170, set_fmt_str_lengths=38)
 
@@ -160,6 +160,19 @@ ax.invert_yaxis()
 ax.grid(axis="x", alpha=0.3)
 plt.tight_layout()
 plt.show()
+
+# %% [markdown]
+# ## Export for interactive filtering
+#
+# Everything with a gap wider than evenly spread values would give, written to
+# `docs/data/` and linked from the index page. Datasette Lite loads it straight
+# from GitHub and gives faceted filtering and SQL in the browser.
+
+# %%
+export = continuous.filter(pl.col("gap_frac") >= yardstick).drop("id", "span", "gap")
+path = reports.export_table(export, "nci60_feature_gaps")
+print(f"{export.height:,} rows -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
+print(reports.datasette_url("nci60_feature_gaps"))
 
 # %% [markdown]
 # ## Which data types have gaps at all?

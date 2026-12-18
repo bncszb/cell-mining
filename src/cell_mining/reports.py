@@ -6,11 +6,47 @@ import html
 import re
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
+
+import polars as pl
 
 from cell_mining.config import settings
 
 TITLE = "cell-mining"
 TAGLINE = "Analyses of CellMiner / CellMinerCDB cancer cell line pharmacogenomics."
+DATA_SUBDIR = "data"
+
+
+def raw_url(name: str) -> str:
+    """raw.githubusercontent.com URL for an exported table."""
+    return (
+        f"https://raw.githubusercontent.com/{settings.repo}/{settings.branch}"
+        f"/{settings.docs_dir.name}/{DATA_SUBDIR}/{name}.csv"
+    )
+
+
+def datasette_url(name: str) -> str:
+    """Datasette Lite URL that loads the table for in-browser filtering.
+
+    Only raw.githubusercontent.com works here: it is the one GitHub host that
+    sends ``access-control-allow-origin: *``. Pages URLs and release assets do
+    not, so Datasette Lite cannot read them.
+    """
+    return f"https://lite.datasette.io/?csv={quote(raw_url(name), safe='')}"
+
+
+def export_table(df: pl.DataFrame, name: str, *, round_to: int = 4) -> Path:
+    """Write a table to docs/data/<name>.csv for Datasette Lite to load.
+
+    Floats are rounded, which roughly halves the file: these are committed to
+    the repo, since raw URLs serve git content.
+    """
+    out_dir = settings.docs_dir / DATA_SUBDIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / f"{name}.csv"
+    df.with_columns(pl.col(pl.Float64).round(round_to)).write_csv(out)
+    return out
+
 
 _TAGS = re.compile(r"<[^>]+>")
 _H1 = re.compile(r"<h1[^>]*>(.*?)</h1>", re.DOTALL | re.IGNORECASE)
@@ -60,6 +96,30 @@ def build_index(docs_dir: Path | None = None) -> Path:
         else '      <li class="empty"><p>No reports yet. Run <code>just reports</code>.</p></li>'
     )
     plural = "" if len(reports) == 1 else "s"
+
+    tables = sorted((docs_dir / DATA_SUBDIR).glob("*.csv"))
+    rows = []
+    for table in tables:
+        with table.open() as fh:
+            columns = len(fh.readline().split(","))
+            n_rows = sum(1 for _ in fh)
+        rows.append(f"""      <li class="card">
+        <h2><a href="{html.escape(datasette_url(table.stem))}">{html.escape(table.stem)}</a></h2>
+        <p>Filter and query {n_rows:,} rows &times; {columns} columns in the browser,
+           no download needed, via Datasette Lite.</p>
+        <span class="meta">{table.stat().st_size / 1e6:.1f} MB &middot;
+          <a href="{html.escape(raw_url(table.stem))}">download CSV</a></span>
+      </li>""")
+
+    data_section = (
+        f"""
+    <h2 class="section">Data</h2>
+    <ul>
+{"\n".join(rows)}
+    </ul>"""
+        if rows
+        else ""
+    )
 
     out = docs_dir / "index.html"
     out.write_text(f"""<!DOCTYPE html>
@@ -120,6 +180,23 @@ def build_index(docs_dir: Path | None = None) -> Path:
   li h2 {{ margin: 0 0 .4rem; font-size: 1.1rem; color: var(--accent); }}
   li p {{ margin: 0 0 .7rem; color: var(--muted); font-size: .94rem; }}
   .meta {{ font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }}
+  .meta a {{ color: var(--muted); }}
+  .section {{
+    margin: 2.5rem 0 1rem;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+  }}
+  li.card {{
+    padding: 1.25rem 1.4rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }}
+  li.card h2 {{ margin: 0 0 .4rem; font-size: 1.1rem; }}
+  li.card h2 a {{ color: var(--accent); text-decoration: none; }}
+  li.card h2 a:hover {{ text-decoration: underline; }}
   .empty p {{ color: var(--muted); }}
   code {{
     font-size: .88em;
@@ -141,9 +218,10 @@ def build_index(docs_dir: Path | None = None) -> Path:
       <h1>{html.escape(TITLE)}</h1>
       <p>{html.escape(TAGLINE)}</p>
     </header>
+    <h2 class="section">Reports</h2>
     <ul>
 {body}
-    </ul>
+    </ul>{data_section}
     <footer>{len(reports)} report{plural} &middot; generated from notebooks/</footer>
   </main>
 </body>
