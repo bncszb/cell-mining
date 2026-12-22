@@ -34,8 +34,12 @@ extend-select = ["I", "UP", "B", "SIM"]
 "notebooks/*" = ["E402", "B018"]
 
 [tool.ty.src]
-include = ["src", "notebooks"]
+include = ["src", "notebooks", "tests"]
 exclude = ["**/*.ipynb"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
 
 [dependency-groups]
 dev = [
@@ -43,6 +47,7 @@ dev = [
     "jupyter>=1.1.1",
     "jupytext>=1.19.8",
     "matplotlib>=3.11.2",
+    "pytest>=9.2.0",
     "ruff>=0.17.8",
     "ty>=1.5.0",
 ]

@@ -10,9 +10,13 @@ default:
 # --- Checks -------------------------------------------------------------------
 
 check:
-    uv run ruff check --fix src notebooks
-    uv run ruff format src notebooks
+    uv run ruff check --fix src notebooks tests
+    uv run ruff format src notebooks tests
     uv run ty check
+
+# Run the tests; extra args go to pytest, e.g. `just test -k gap`
+test *args:
+    uv run pytest {{ args }}
 
 # --- Data ---------------------------------------------------------------------
 
