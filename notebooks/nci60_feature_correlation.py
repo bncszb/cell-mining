@@ -27,7 +27,7 @@ import numpy as np
 import polars as pl
 from matplotlib.colors import ListedColormap
 
-from cell_mining import correlation, data, db, progress, reports
+from cell_mining import correlation, datasets, db, ingest, matrices, progress, reports
 from cell_mining.config import settings
 
 pl.Config(set_tbl_rows=25, set_tbl_width_chars=160, set_fmt_str_lengths=40)
@@ -40,7 +40,8 @@ pl.Config(set_tbl_rows=25, set_tbl_width_chars=160, set_fmt_str_lengths=40)
 # run over every feature.
 
 # %%
-PACKAGE = "rcellminerData"
+DATASET = datasets.load()  # CELL_MINING_DATASET to override
+PACKAGE = DATASET.package
 FULL = settings.full
 
 SUBSET = None if FULL else 300  # features per data type for the ranking
@@ -56,7 +57,7 @@ EXPORT_PAIRS = 60_000  # strongest pairs written to docs/data/ for Datasette Lit
 
 # 'exo' (exome variants) is skipped: ~96% of its features are measured in fewer
 # than 50 cell lines, so almost nothing would survive MIN_VALID anyway.
-TYPES = [t for t in data.mol_types(PACKAGE) if t != "exo"] + ["act"]
+TYPES = [t for t in DATASET.mol_types if t != "exo"] + ["act"]
 
 TYPE_LABELS = {
     "exp": "mRNA expression (z-score)",
@@ -94,7 +95,7 @@ matrix, info = correlation.feature_matrix(
     PACKAGE, TYPES, min_valid=MIN_VALID, top_var=SUBSET, min_minority=MIN_MINORITY
 )
 n_features = matrix.height
-print(f"{n_features:,} features x {len(data.cell_lines(matrix))} cell lines")
+print(f"{n_features:,} features x {len(matrices.cell_lines(matrix))} cell lines")
 print(f"{n_features * (n_features - 1) // 2:,} pairs to evaluate")
 
 info.group_by("type", maintain_order=True).len("features").with_columns(
@@ -246,8 +247,8 @@ plt.show()
 # %%
 if FULL:
     engine = db.create()
-    print(f"{db.load_cell_lines(PACKAGE, engine):,} cell lines")
-    print(f"{db.load_features(info, PACKAGE, engine):,} features")
+    print(f"{ingest.cell_lines(DATASET, engine):,} cell lines")
+    print(f"{ingest.features(info, DATASET, engine):,} features")
     # replace: this run's pairs are the whole truth, so clear the previous run's.
     loaded = db.load_correlations(lean, engine, info=info, replace=True)
     where = db.url()

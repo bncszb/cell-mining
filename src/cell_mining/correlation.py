@@ -10,7 +10,7 @@ from scipy import stats
 from scipy.cluster import hierarchy
 from scipy.spatial.distance import squareform
 
-from cell_mining import data
+from cell_mining import data, matrices
 
 
 @dataclass
@@ -139,12 +139,12 @@ def feature_matrix(
         if t == "act":
             df = data.drug_activity(package)
             annot = data.drug_annot(package)
-            names = dict(zip(annot[data.FEATURE], annot["NAME"], strict=True)) if "NAME" in annot.columns else {}
+            names = dict(zip(annot[matrices.FEATURE], annot["NAME"], strict=True)) if "NAME" in annot.columns else {}
         else:
             df = data.mol(package, t)
             names = {}
 
-        values = df.select(data.cell_lines(df)).to_numpy()
+        values = df.select(matrices.cell_lines(df)).to_numpy()
         finite = np.isfinite(values)
         keep = finite.sum(axis=1) >= min_valid
         if t == "mut":
@@ -161,8 +161,8 @@ def feature_matrix(
             keep[best] = True
 
         sub = df.filter(keep)
-        ids = sub.get_column(data.FEATURE).to_list()
-        mats.append(sub.with_columns((pl.lit(f"{t}:") + pl.col(data.FEATURE)).alias(data.FEATURE)))
+        ids = sub.get_column(matrices.FEATURE).to_list()
+        mats.append(sub.with_columns((pl.lit(f"{t}:") + pl.col(matrices.FEATURE)).alias(matrices.FEATURE)))
         infos.append(
             pl.DataFrame(
                 {
@@ -180,7 +180,7 @@ def feature_matrix(
 
 def _prepare(matrix: pl.DataFrame) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray]:
     """Labels plus the arrays the block kernel needs."""
-    labels, x = data.to_numpy(matrix)
+    labels, x = matrices.to_numpy(matrix)
     mask = np.isfinite(x)
     xz = np.where(mask, x, 0.0)
     return labels, xz, mask.astype(np.float64), xz**2

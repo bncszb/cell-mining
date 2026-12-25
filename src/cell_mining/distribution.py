@@ -13,7 +13,7 @@ from typing import get_type_hints
 import numpy as np
 import polars as pl
 
-from cell_mining import data
+from cell_mining import matrices
 
 
 @dataclass
@@ -82,7 +82,7 @@ def biggest_gap(
         One row per scored feature, following :class:`GapRow`, sorted by
         ``gap_frac`` descending.
     """
-    labels, x = data.to_numpy(matrix)
+    labels, x = matrices.to_numpy(matrix)
     n = x.shape[1]
     m = np.isfinite(x).sum(axis=1).astype(np.int64)
 
@@ -187,7 +187,7 @@ def split_masks(matrix: pl.DataFrame, gaps: pl.DataFrame) -> pl.DataFrame:
     Returns:
         One row per feature of ``gaps``, in that order, following :class:`MaskRow`.
     """
-    labels, x = data.to_numpy(matrix)
+    labels, x = matrices.to_numpy(matrix)
     where = {label: i for i, label in enumerate(labels)}
     features = gaps.get_column("feature").to_list()
     try:

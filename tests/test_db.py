@@ -205,7 +205,7 @@ def _load_sim_features(eng, info: pl.DataFrame) -> None:
     """Features straight from an info table, skipping the on-disk annotations."""
     columns = ["key", "type", "gene", "name", "chromosome", "start", "end", "cytoband"]
     rows = [(r["feature"], r["type"], r["id"], r["name"], None, None, None, None) for r in info.iter_rows(named=True)]
-    db._executemany(eng, "feature", columns, rows, 1000, conflict_key="key")
+    db.insert_rows(eng, "feature", columns, rows, 1000, conflict_key="key")
 
 
 def test_foreign_keys_are_enforced(engine):
@@ -268,12 +268,12 @@ def test_replace_clears_the_previous_run(engine):
 def test_reloading_cell_lines_keeps_ids(engine):
     rows = [("BR:MCF7", "Breast", "breast", "p"), ("LE:K-562", "Blood", "leukemia", "p")]
     columns = ["name", "tissue", "tissue_detail", "package"]
-    db._executemany(engine, "cell_line", columns, rows, 10, conflict_key="name")
+    db.insert_rows(engine, "cell_line", columns, rows, 10, conflict_key="name")
     with db.session(engine) as s:
         first = s.execute(select(db.CellLine.name, db.CellLine.id).order_by(db.CellLine.name)).all()
 
     # Same lines, one with corrected metadata.
-    db._executemany(
+    db.insert_rows(
         engine, "cell_line", columns, [("BR:MCF7", "Breast", "mammary", "p"), rows[1]], 10, conflict_key="name"
     )
     with db.session(engine) as s:

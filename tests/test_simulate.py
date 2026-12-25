@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from cell_mining import data, simulate
+from cell_mining import matrices, simulate
 
 
 def test_every_scenario_has_n_cell_lines():
@@ -30,10 +30,10 @@ def test_to_matrix_layout():
     scenarios = simulate.catalog()
     matrix, info = simulate.to_matrix(scenarios)
     assert matrix.height == sum(len(s.values) for s in scenarios)
-    assert data.cell_lines(matrix) == simulate.cell_line_names()
-    assert info.get_column("feature").to_list() == matrix.get_column(data.FEATURE).to_list()
+    assert matrices.cell_lines(matrix) == simulate.cell_line_names()
+    assert info.get_column("feature").to_list() == matrix.get_column(matrices.FEATURE).to_list()
     np.testing.assert_array_equal(
-        data.feature_values(matrix, "sim:corr_none_b"), simulate.by_name()["corr_none"].values[1]
+        matrices.feature_values(matrix, "sim:corr_none_b"), simulate.by_name()["corr_none"].values[1]
     )
 
 

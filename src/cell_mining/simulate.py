@@ -23,7 +23,7 @@ from typing import Literal
 import numpy as np
 import polars as pl
 
-from cell_mining import correlation, data
+from cell_mining import correlation, matrices
 
 N = 60
 Kind = Literal["correlation", "gap", "lethality"]
@@ -253,8 +253,8 @@ def from_array(features: list[str], values: np.ndarray) -> tuple[pl.DataFrame, p
     """(matrix, info) for a (n_features, n_cell_lines) array; ids are ``features`` minus a ``sim:`` prefix."""
     names = cell_line_names(values.shape[1])
     matrix = pl.DataFrame(
-        {data.FEATURE: features, **{c: values[:, i] for i, c in enumerate(names)}},
-        schema={data.FEATURE: pl.String, **dict.fromkeys(names, pl.Float64)},
+        {matrices.FEATURE: features, **{c: values[:, i] for i, c in enumerate(names)}},
+        schema={matrices.FEATURE: pl.String, **dict.fromkeys(names, pl.Float64)},
     )
     ids = [f.removeprefix("sim:") for f in features]
     info = pl.DataFrame(

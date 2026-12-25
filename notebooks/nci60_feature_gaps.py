@@ -41,7 +41,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 
-from cell_mining import correlation, data, distribution, reports
+from cell_mining import correlation, datasets, distribution, ingest, matrices, reports
 
 pl.Config(set_tbl_rows=30, set_tbl_width_chars=170, set_fmt_str_lengths=38)
 
@@ -49,7 +49,8 @@ pl.Config(set_tbl_rows=30, set_tbl_width_chars=170, set_fmt_str_lengths=38)
 # ## Parameters
 
 # %%
-PACKAGE = "rcellminerData"
+DATASET = datasets.load()  # CELL_MINING_DATASET to override
+PACKAGE = DATASET.package
 MIN_VALID = 30  # feature must be measured in >= this many of the 60 lines
 MIN_GROUP = 5  # smallest group either side of the gap
 MIN_UNIQUE = 10  # distinct values required to count a feature as continuous
@@ -57,11 +58,11 @@ SHOW = 20  # rows per table
 N_PROFILES = 12  # features drawn in the strip plot
 
 # 'exo' is skipped: almost none of its features clear MIN_VALID.
-TYPES = [t for t in data.mol_types(PACKAGE) if t != "exo"] + ["act"]
+TYPES = [t for t in DATASET.mol_types if t != "exo"] + ["act"]
 
 # %%
 matrix, info = correlation.feature_matrix(PACKAGE, TYPES, min_valid=MIN_VALID)
-print(f"{matrix.height:,} features x {len(data.cell_lines(matrix))} cell lines")
+print(f"{matrix.height:,} features x {len(matrices.cell_lines(matrix))} cell lines")
 
 gaps = distribution.biggest_gap(matrix, info, min_group=MIN_GROUP, min_valid=MIN_VALID)
 yardstick = distribution.expected_gap_frac(60, MIN_GROUP)
@@ -134,7 +135,7 @@ fig, ax = plt.subplots(figsize=(11, 0.5 * N_PROFILES + 1.5))
 rng = np.random.default_rng(0)
 
 for lane, row in enumerate(top.iter_rows(named=True)):
-    values = data.feature_values(matrix, row["feature"])
+    values = matrices.feature_values(matrix, row["feature"])
     ok = np.isfinite(values)
     low, high = np.nanmin(values), np.nanmax(values)
     scaled = (values[ok] - low) / (high - low)
@@ -197,11 +198,11 @@ masks = distribution.split_masks(matrix, scored)
 
 # Keyed by name, not zipped: the masks are indexed by the matrix's column order,
 # which the samples table does not have to match.
-samples = data.samples(PACKAGE)
+samples = ingest.read_samples(DATASET)
 tissue = dict(zip(samples["Name"], samples["OncoTree1"], strict=True))
 
 payload = {
-    "cell_lines": [{"name": c, "tissue": tissue.get(c) or "Unknown"} for c in data.cell_lines(matrix)],
+    "cell_lines": [{"name": c, "tissue": tissue.get(c) or "Unknown"} for c in matrices.cell_lines(matrix)],
     "min_gap_frac": yardstick,
     "default_gap_frac": EXPLORER_DEFAULT_GAP,
     # No "type": it is the feature id's prefix. No "name" when it repeats the id,

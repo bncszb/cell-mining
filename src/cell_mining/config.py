@@ -29,6 +29,10 @@ class Settings(BaseSettings):
         default=REPO_ROOT / ".progress",
         description="Progress logs for long runs; follow with `just progress <name>`.",
     )
+    dataset: str = Field(
+        default="rcellminerData",
+        description="Default exported package to analyse; see cell_mining.datasets.",
+    )
     database_url: str | None = Field(
         default=None,
         description="SQLAlchemy URL; None means sqlite at <data_dir>/cell_mining.db.",

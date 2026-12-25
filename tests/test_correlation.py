@@ -7,7 +7,7 @@ import polars as pl
 import pytest
 from scipy import stats
 
-from cell_mining import correlation, data, simulate
+from cell_mining import correlation, matrices, simulate
 
 
 def _r(r: np.ndarray, labels: list[str], a: str, b: str) -> float:
@@ -16,7 +16,7 @@ def _r(r: np.ndarray, labels: list[str], a: str, b: str) -> float:
 
 def test_pearson_recovers_planted_r(correlation_matrix, scenarios):
     matrix, _ = correlation_matrix
-    labels = matrix.get_column(data.FEATURE).to_list()
+    labels = matrix.get_column(matrices.FEATURE).to_list()
     r, n = correlation.pearson(matrix, min_n=10)
     assert np.allclose(r, r.T, equal_nan=True)
     assert (n == simulate.N).all()

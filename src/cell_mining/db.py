@@ -5,11 +5,14 @@ from contextlib import contextmanager
 
 import polars as pl
 from sqlalchemy import (
+    Column,
     Engine,
     Float,
     ForeignKey,
     Index,
+    MetaData,
     String,
+    Table,
     create_engine,
     delete,
     event,
@@ -18,8 +21,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-from cell_mining import data
 from cell_mining.config import settings
+from cell_mining.datasets import Dataset
 
 #: Rows per executemany when bulk loading. Large enough to amortize the round
 #: trip, small enough that the parameter list stays off the heap's bad side.
@@ -157,12 +160,18 @@ def create(eng: Engine | None = None, where: str | None = None) -> Engine:
 # --- loading ---------------------------------------------------------------------
 
 
-def _executemany(
+def _quote(identifier: str) -> str:
+    """Quote a table or column name for SQLite."""
+    escaped = identifier.replace('"', '""')
+    return f'"{escaped}"'
+
+
+def insert_rows(
     eng: Engine,
     table: str,
     columns: list[str],
     rows: list[tuple],
-    batch: int,
+    batch: int = BATCH,
     *,
     conflict_key: str | None = None,
 ) -> int:
@@ -180,15 +189,18 @@ def _executemany(
             nothing. Without it, a clashing row is replaced outright, which is
             what ``correlation`` wants — its key is the pair itself.
     """
+    # Identifiers are quoted because cell line names are column names in the
+    # matrix tables, and they hold '-' and ':' ("A-673", "BR:MCF7").
     placeholders = ", ".join("?" * len(columns))
+    names = ", ".join(_quote(c) for c in columns)
     if conflict_key:
-        updates = ", ".join(f"{c} = excluded.{c}" for c in columns if c != conflict_key)
+        updates = ", ".join(f"{_quote(c)} = excluded.{_quote(c)}" for c in columns if c != conflict_key)
         sql = (
-            f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({placeholders}) "
-            f"ON CONFLICT({conflict_key}) DO UPDATE SET {updates}"
+            f"INSERT INTO {_quote(table)} ({names}) VALUES ({placeholders}) "
+            f"ON CONFLICT({_quote(conflict_key)}) DO UPDATE SET {updates}"
         )
     else:
-        sql = f"INSERT OR REPLACE INTO {table} ({', '.join(columns)}) VALUES ({placeholders})"
+        sql = f"INSERT OR REPLACE INTO {_quote(table)} ({names}) VALUES ({placeholders})"
     raw = eng.raw_connection()
     try:
         cur = raw.cursor()
@@ -201,54 +213,44 @@ def _executemany(
     return len(rows)
 
 
-def load_cell_lines(package: str, eng: Engine | None = None) -> int:
-    """Insert or refresh a package\'s cell lines from its samples table.
+# --- matrices --------------------------------------------------------------------
+#
+# One wide table per dataset and type, mirroring the export: a ``feature`` column
+# plus one Float64 column per cell line. Wide, not long, because every analysis
+# wants the whole matrix at once -- long costs 6x the disk and 7x the read for
+# the same frame, and its one advantage, indexed single-feature lookup, is not
+# what the kernels do.
+#
+# Their columns depend on the dataset, so they cannot be declared up front and
+# live in their own MetaData: ``create()`` must not try to build them.
 
-    Upserts on name, so re-running keeps each line\'s id and anything citing it.
-    """
+_matrices = MetaData()
+
+
+def matrix_name(dataset: Dataset, type: str) -> str:
+    """Table name holding one dataset's matrix for one type."""
+    return f"mx_{dataset.package}_{type}"
+
+
+def matrix_table(dataset: Dataset, type: str, lines: list[str]) -> Table:
+    """Describe the wide table for one type. Cell line names are the columns."""
+    name = matrix_name(dataset, type)
+    if (existing := _matrices.tables.get(name)) is not None:
+        _matrices.remove(existing)
+    return Table(
+        name,
+        _matrices,
+        Column("feature", String, primary_key=True),
+        *(Column(line, Float) for line in lines),
+    )
+
+
+def matrix(dataset: Dataset, type: str, eng: Engine | None = None) -> pl.DataFrame:
+    """One type's wide matrix, as :mod:`cell_mining.ingest` loaded it."""
     eng = eng or create()
-    samples = data.samples(package)
-    blank = [None] * samples.height
-    rows = list(
-        zip(
-            samples["Name"],
-            samples["OncoTree1"] if "OncoTree1" in samples.columns else blank,
-            samples["TissueType"] if "TissueType" in samples.columns else blank,
-            [package] * samples.height,
-            strict=True,
-        )
-    )
-    columns = ["name", "tissue", "tissue_detail", "package"]
-    return _executemany(eng, "cell_line", columns, rows, BATCH, conflict_key="name")
-
-
-def load_features(info: pl.DataFrame, package: str, eng: Engine | None = None) -> int:
-    """Insert features from a :func:`cell_mining.correlation.feature_matrix` info table.
-
-    Genomic position is joined on from each type's annotation, so a later
-    distance filter has it without re-reading the exports.
-    """
-    eng = eng or create()
-    coords = pl.concat(
-        [
-            data.coordinates(package, t).with_columns(type=pl.lit(t))
-            for t in info.get_column("type").unique().to_list()
-            if t != "act"  # drug activity has no locus
-        ],
-        how="vertical",
-    )
-    joined = info.join(coords, left_on=["id", "type"], right_on=[data.FEATURE, "type"], how="left").select(
-        pl.col("feature").alias("key"),
-        "type",
-        pl.col("id").alias("gene"),
-        "name",
-        "chromosome",
-        "start",
-        "end",
-        "cytoband",
-    )
-    columns = ["key", "type", "gene", "name", "chromosome", "start", "end", "cytoband"]
-    return _executemany(eng, "feature", columns, list(joined.select(columns).iter_rows()), BATCH, conflict_key="key")
+    name = matrix_name(dataset, dataset.check(type))
+    with eng.connect() as conn:
+        return pl.read_database(f'select * from "{name}"', conn)
 
 
 def feature_ids(eng: Engine | None = None) -> pl.DataFrame:
@@ -336,7 +338,7 @@ def load_correlations(
             s.execute(delete(Correlation))
 
     columns = ["feature_a_id", "feature_b_id", "r", "n"]
-    return _executemany(eng, "correlation", columns, list(ordered.iter_rows()), batch)
+    return insert_rows(eng, "correlation", columns, list(ordered.iter_rows()), batch)
 
 
 def partners(

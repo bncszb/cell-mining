@@ -6,7 +6,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from cell_mining import data, distribution, simulate
+from cell_mining import distribution, matrices, simulate
 
 
 @pytest.fixture(scope="module")
@@ -78,7 +78,7 @@ def test_split_masks_match_the_reported_groups(gap_matrix):
     assert masks.get_column("feature").to_list() == gaps.get_column("feature").to_list()
 
     for gap, mask in zip(gaps.iter_rows(named=True), masks.iter_rows(named=True), strict=True):
-        values = data.feature_values(matrix, gap["feature"])
+        values = matrices.feature_values(matrix, gap["feature"])
         low, valid = bits(mask["low"]), bits(mask["valid"])
         assert valid == {i for i, v in enumerate(values) if np.isfinite(v)}
         assert low == {i for i, v in enumerate(values) if v < gap["threshold"]}
