@@ -20,3 +20,5 @@ wheels/
 
 # Progress logs for long runs
 /.progress
+
+.DS_Store

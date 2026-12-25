@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCI-60: gap explorer</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfbfa;
+    --panel: #ffffff;
+    --ink: #1a1a18;
+    --muted: #6b6b66;
+    --line: #e4e4df;
+    --accent: #1f6feb;
+    --low: #257de0;
+    --high: #f47230;
+    --soft: #f1f1ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16171a;
+      --panel: #1e2024;
+      --ink: #f0f0ee;
+      --muted: #9a9a94;
+      --line: #2d3036;
+      --accent: #6aa3ff;
+      --low: #338ced;
+      --high: #e76624;
+      --soft: #24262b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 3rem 1.5rem 6rem;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 72rem; margin: 0 auto; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 1.4rem; margin-bottom: 1.8rem; }
+  h1 { margin: 0 0 .4rem; font-size: 1.8rem; letter-spacing: -.02em; }
+  header p { margin: 0; color: var(--muted); max-width: 54rem; }
+  h2 { font-size: .95rem; margin: 0 0 .8rem; letter-spacing: .01em; }
+  a { color: var(--accent); }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem;
+    margin-bottom: 1.1rem;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: .3rem; }
+  .field > span { font-size: .78rem; color: var(--muted); }
+  select, input[type="search"] {
+    font: inherit;
+    padding: .35rem .5rem;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  button {
+    font: inherit;
+    font-size: .82rem;
+    padding: .25rem .6rem;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .presets { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .9rem; }
+  .tissues { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .9rem; }
+  .tissue > h3 { margin: 0 0 .35rem; font-size: .78rem; color: var(--muted); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .chip {
+    font-size: .78rem;
+    padding: .2rem .5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip[aria-pressed="true"] { background: var(--high); border-color: var(--high); color: #fff; }
+  .summary { margin: .9rem 0 0; font-size: .85rem; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: .84rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: .35rem .5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child, th.txt, td.txt { text-align: left; }
+  /* The text columns hold the only unbounded strings, so they are the ones that
+     must give way; everything else stays on one line and fully visible. */
+  td.txt { max-width: 13rem; overflow: hidden; text-overflow: ellipsis; }
+  thead th { color: var(--muted); font-weight: 600; font-size: .76rem; position: sticky; top: 0; background: var(--panel); }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--soft); }
+  tbody tr[aria-selected="true"] { background: var(--soft); }
+  tbody tr[aria-selected="true"] td { border-bottom-color: var(--accent); }
+  tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  .scroll { max-height: 30rem; overflow: auto; }
+  .tag { font-size: .72rem; padding: .05rem .4rem; border-radius: 4px; background: var(--soft); color: var(--muted); }
+  .side-low { color: var(--low); font-weight: 600; }
+  .side-high { color: var(--high); font-weight: 600; }
+  .quad { display: grid; grid-template-columns: auto 1fr 1fr; gap: .5rem; align-items: start; margin-top: .8rem; }
+  .quad > div { padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  .quad .hd { border: 0; background: none; color: var(--muted); font-size: .78rem; padding: .5rem .2rem; }
+  .quad .names { font-size: .76rem; color: var(--ink); line-height: 1.5; margin-top: .3rem; word-break: break-word; }
+  .quad .n { font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .match { border-color: var(--low); }
+  .miss { opacity: .75; }
+  .legend { font-size: .78rem; color: var(--muted); margin: .7rem 0 0; }
+  .note { font-size: .83rem; color: var(--muted); }
+  code { font-size: .88em; background: var(--soft); border-radius: 4px; padding: .05rem .3rem; }
+  footer { margin-top: 2.5rem; color: var(--muted); font-size: .82rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>NCI-60: gap explorer</h1>
+    <p>Every feature with a clear gap splits the 60 cell lines into a low group and a high group.
+      Pick a group of cell lines and this page ranks the features whose split best matches it, by
+      Jaccard overlap, F1 or enrichment — so you can ask which measurements separate melanoma from
+      everything else, or whether anything at all splits along a set of lines you have in mind.</p>
+  </header>
+
+  <section class="panel">
+    <h2>1 &middot; Choose a group of cell lines</h2>
+    <div class="presets" id="presets"></div>
+    <div class="tissues" id="lines"></div>
+    <p class="summary" id="groupSummary">No cell lines selected.</p>
+  </section>
+
+  <section class="panel">
+    <h2>2 &middot; Rank and filter</h2>
+    <div class="row">
+      <label class="field">
+        <span>Rank by</span>
+        <select id="score">
+          <option value="iou">Jaccard / IoU</option>
+          <option value="f1">F1</option>
+          <option value="enrich">Enrichment, &minus;log&#8321;&#8320; p</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Minimum gap_frac <b id="gapOut"></b> <span class="tag">drag down for weaker splits</span></span>
+        <input type="range" id="gap" min="0" max="1" step="0.01">
+      </label>
+      <label class="field">
+        <span>Search feature or name</span>
+        <input type="search" id="search" placeholder="SLFN11, cg0000, paclitaxel&hellip;">
+      </label>
+      <label class="field">
+        <span>Minimum group lines measured</span>
+        <select id="minK">
+          <option value="1">1</option>
+          <option value="3" selected>3</option>
+          <option value="5">5</option>
+        </select>
+      </label>
+    </div>
+    <div class="presets" id="types" style="margin-top:1rem"></div>
+  </section>
+
+  <section class="panel">
+    <h2 id="resultsHead">3 &middot; Results</h2>
+    <div class="scroll">
+      <table id="results">
+        <thead><tr>
+          <th class="txt">Feature</th>
+          <th class="txt">Name</th>
+          <th class="txt">Matches</th>
+          <th>IoU</th>
+          <th>F1</th>
+          <th>&minus;log&#8321;&#8320; p</th>
+          <th>Hit</th>
+          <th>Group</th>
+          <th>Split</th>
+          <th>gap_frac</th>
+          <th>&eta;&sup2;</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="legend"><b>Hit</b> is how many of the group's measured lines fall on the matching side,
+      <b>Group</b> how many of the group the feature measured at all, and <b>Split</b> the size of the
+      matching side. Every score uses only the lines the feature measured.</p>
+  </section>
+
+  <section class="panel" id="detail" hidden>
+    <h2 id="detailHead"></h2>
+    <p class="note" id="detailNote"></p>
+    <div class="quad" id="quad"></div>
+  </section>
+
+  <footer>
+    <a href="index.html">&larr; all reports</a> &middot;
+    <span id="meta"></span> &middot;
+    built by <code>notebooks/nci60_feature_gaps.py</code>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+const TOP = 200;
+const state = {
+  lines: [], rows: [], types: [],
+  group: new Set(), chosenTypes: new Set(),
+  minGap: 0, search: "", minK: 3, score: "iou", selected: null,
+};
+
+// --- bit twiddling: a split is two 32-bit halves, bit i = cell line i ---------
+
+function popcount(x) {
+  x = x | 0;
+  x = x - ((x >>> 1) & 0x55555555);
+  x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+  x = (x + (x >>> 4)) & 0x0f0f0f0f;
+  return Math.imul(x, 0x01010101) >>> 24;
+}
+const split = (hex) => [parseInt(hex.slice(8), 16) | 0, parseInt(hex.slice(0, 8), 16) | 0];
+const count = (lo, hi) => popcount(lo) + popcount(hi);
+
+function groupMask() {
+  let lo = 0, hi = 0;
+  for (const i of state.group) {
+    if (i < 32) lo |= (1 << i); else hi |= (1 << (i - 32));
+  }
+  return [lo | 0, hi | 0];
+}
+
+// --- hypergeometric tail ------------------------------------------------------
+// Exact: the panel never exceeds 64 lines, so log-factorials are a lookup table.
+
+const LF = [0];
+for (let i = 1; i <= 64; i++) LF.push(LF[i - 1] + Math.log(i));
+const logC = (n, k) => (k < 0 || k > n) ? -Infinity : LF[n] - LF[k] - LF[n - k];
+
+/** P(X >= k) for X ~ Hypergeometric(N lines, K in group, n on this side). */
+function tail(N, K, n, k) {
+  if (K <= 0 || n <= 0) return 1;
+  const denom = logC(N, n);
+  let p = 0;
+  for (let i = k; i <= Math.min(K, n); i++) {
+    p += Math.exp(logC(K, i) + logC(N - K, n - i) - denom);
+  }
+  return Math.min(1, Math.max(p, Number.MIN_VALUE));
+}
+
+// --- scoring ------------------------------------------------------------------
+
+/** Score one side of a split: k of the group's K measured lines are among its n. */
+function side(N, K, n, k, metric) {
+  if (metric === "iou") return (K + n - k) ? k / (K + n - k) : 0;
+  if (metric === "f1") return (K + n) ? (2 * k) / (K + n) : 0;
+  return -Math.log10(tail(N, K, n, k));
+}
+
+function rank() {
+  const [gLo, gHi] = groupMask();
+  const metric = state.score;
+  const out = [];
+
+  for (const r of state.rows) {
+    if (r.gapFrac < state.minGap) continue;
+    if (state.chosenTypes.size && !state.chosenTypes.has(r.type)) continue;
+    if (state.search && !r.haystack.includes(state.search)) continue;
+
+    const K = count(r.validLo & gLo, r.validHi & gHi);
+    if (K < state.minK) continue;
+    const N = r.nValid;
+    const nLow = count(r.lowLo, r.lowHi);
+    const kLow = count(r.lowLo & gLo, r.lowHi & gHi);
+
+    const lowScore = side(N, K, nLow, kLow, metric);
+    const highScore = side(N, K, N - nLow, K - kLow, metric);
+    const isLow = lowScore >= highScore;
+
+    const n = isLow ? nLow : N - nLow;
+    const k = isLow ? kLow : K - kLow;
+    out.push({
+      row: r, isLow, K, N, n, k,
+      score: isLow ? lowScore : highScore,
+      iou: (K + n - k) ? k / (K + n - k) : 0,
+      f1: (K + n) ? (2 * k) / (K + n) : 0,
+      enrich: -Math.log10(tail(N, K, n, k)),
+    });
+  }
+  // Perfect matches are common and tie at 1.00, so break ties by the sharpness
+  // of the split rather than leaving the order to the input.
+  out.sort((a, b) => b.score - a.score || b.iou - a.iou || b.row.gapFrac - a.row.gapFrac);
+  return out;
+}
+
+// --- rendering ----------------------------------------------------------------
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const drugName = (r) => r.name === r.id ? "" : r.name;
+const fmt = (x, d = 2) => Number.isFinite(x) ? x.toFixed(d) : "\u2013";
+
+function renderGroupPicker() {
+  const byTissue = new Map();
+  state.lines.forEach((l, i) => {
+    if (!byTissue.has(l.tissue)) byTissue.set(l.tissue, []);
+    byTissue.get(l.tissue).push(i);
+  });
+
+  const presets = [...byTissue.entries()].sort((a, b) => b[1].length - a[1].length);
+  $("presets").innerHTML =
+    presets.map(([t, idx]) => `<button data-tissue="${esc(t)}">${esc(t)} <span class="tag">${idx.length}</span></button>`).join("") +
+    `<button data-act="none">Clear</button><button data-act="invert">Invert</button>`;
+
+  $("lines").innerHTML = presets.map(([t, idx]) => `
+    <div class="tissue"><h3>${esc(t)}</h3><div class="chips">
+      ${idx.map((i) => `<button class="chip" data-line="${i}" aria-pressed="false">${esc(state.lines[i].name)}</button>`).join("")}
+    </div></div>`).join("");
+
+  $("presets").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.act === "none") state.group.clear();
+    else if (b.dataset.act === "invert") {
+      state.lines.forEach((_, i) => state.group.has(i) ? state.group.delete(i) : state.group.add(i));
+    } else {
+      const idx = byTissue.get(b.dataset.tissue);
+      const allOn = idx.every((i) => state.group.has(i));
+      idx.forEach((i) => allOn ? state.group.delete(i) : state.group.add(i));
+    }
+    syncGroup();
+  };
+
+  $("lines").onclick = (e) => {
+    const b = e.target.closest("button[data-line]");
+    if (!b) return;
+    const i = +b.dataset.line;
+    state.group.has(i) ? state.group.delete(i) : state.group.add(i);
+    syncGroup();
+  };
+}
+
+function syncGroup() {
+  for (const b of $("lines").querySelectorAll("button[data-line]")) {
+    b.setAttribute("aria-pressed", state.group.has(+b.dataset.line) ? "true" : "false");
+  }
+  for (const b of $("presets").querySelectorAll("button[data-tissue]")) {
+    const idx = state.lines.map((l, i) => [l, i]).filter(([l]) => l.tissue === b.dataset.tissue).map(([, i]) => i);
+    b.classList.toggle("on", idx.length > 0 && idx.every((i) => state.group.has(i)));
+  }
+  const n = state.group.size;
+  $("groupSummary").textContent = n
+    ? `${n} cell line${n === 1 ? "" : "s"} selected: ` + [...state.group].map((i) => state.lines[i].name).join(", ")
+    : "No cell lines selected.";
+  state.selected = null;
+  refresh();
+}
+
+function renderTypes() {
+  $("types").innerHTML = `<span class="field"><span>Data types</span></span>` +
+    state.types.map((t) => `<button data-type="${esc(t.name)}">${esc(t.name)} <span class="tag">${t.n}</span></button>`).join("");
+  $("types").onclick = (e) => {
+    const b = e.target.closest("button[data-type]");
+    if (!b) return;
+    const t = b.dataset.type;
+    state.chosenTypes.has(t) ? state.chosenTypes.delete(t) : state.chosenTypes.add(t);
+    b.classList.toggle("on", state.chosenTypes.has(t));
+    refresh();
+  };
+}
+
+function refresh() {
+  const body = $("results").tBodies[0];
+  if (!state.group.size) {
+    body.innerHTML = `<tr><td colspan="11" class="txt note">Select at least one cell line above.</td></tr>`;
+    $("resultsHead").textContent = "3 \u00b7 Results";
+    $("detail").hidden = true;
+    return;
+  }
+
+  const ranked = rank();
+  const shown = ranked.slice(0, TOP);
+  $("resultsHead").textContent =
+    `3 \u00b7 Results \u2014 ${ranked.length.toLocaleString()} features pass the filters` +
+    (ranked.length > TOP ? `, best ${TOP} shown` : "");
+
+  body.innerHTML = shown.length ? shown.map((h, i) => `
+    <tr data-i="${i}" aria-selected="false">
+      <td class="txt" title="${esc(h.row.feature)}">${esc(h.row.feature)}</td>
+      <td class="txt" title="${esc(drugName(h.row))}">${esc(drugName(h.row))}</td>
+      <td class="txt ${h.isLow ? "side-low" : "side-high"}">${h.isLow ? "low" : "high"} group</td>
+      <td>${fmt(h.iou)}</td>
+      <td>${fmt(h.f1)}</td>
+      <td>${fmt(h.enrich, 1)}</td>
+      <td>${h.k}</td>
+      <td>${h.K}</td>
+      <td>${h.n} / ${h.N}</td>
+      <td>${fmt(h.row.gapFrac)}</td>
+      <td>${fmt(h.row.eta2)}</td>
+    </tr>`).join("")
+    : `<tr><td colspan="11" class="txt note">Nothing passes the filters. Try a lower gap_frac or fewer data types.</td></tr>`;
+
+  body.onclick = (e) => {
+    const tr = e.target.closest("tr[data-i]");
+    if (!tr) return;
+    for (const r of body.rows) r.setAttribute("aria-selected", "false");
+    tr.setAttribute("aria-selected", "true");
+    showDetail(shown[+tr.dataset.i]);
+  };
+
+  if (state.selected) {
+    const again = shown.findIndex((h) => h.row.feature === state.selected);
+    if (again >= 0) { body.rows[again].setAttribute("aria-selected", "true"); showDetail(shown[again]); }
+    else $("detail").hidden = true;
+  }
+}
+
+function showDetail(h) {
+  state.selected = h.row.feature;
+  const r = h.row;
+  const inGroup = (i) => state.group.has(i);
+  const measured = (i) => (i < 32 ? r.validLo >>> i : r.validHi >>> (i - 32)) & 1;
+  const isLow = (i) => (i < 32 ? r.lowLo >>> i : r.lowHi >>> (i - 32)) & 1;
+  const onSide = (i) => h.isLow ? isLow(i) : (measured(i) && !isLow(i));
+
+  const bucket = (g, s) => state.lines
+    .map((l, i) => [l, i])
+    .filter(([, i]) => measured(i) && inGroup(i) === g && !!onSide(i) === s)
+    .map(([l]) => l.name);
+
+  const unmeasured = state.lines.filter((_, i) => !measured(i)).map((l) => l.name);
+  const cells = [
+    ["In the group", bucket(true, true), bucket(true, false), true],
+    ["Not in the group", bucket(false, true), bucket(false, false), false],
+  ];
+
+  $("detailHead").textContent = `${r.feature}${drugName(r) ? "  \u2014  " + r.name : ""}`;
+  $("detailNote").innerHTML =
+    `Matching side: <b class="${h.isLow ? "side-low" : "side-high"}">${h.isLow ? "low" : "high"} group</b>, ` +
+    `${h.n} of ${h.N} measured lines. IoU ${fmt(h.iou)} &middot; F1 ${fmt(h.f1)} &middot; ` +
+    `enrichment &minus;log&#8321;&#8320; p = ${fmt(h.enrich, 1)} &middot; gap_frac ${fmt(r.gapFrac)}.` +
+    (unmeasured.length ? ` <br>Not measured here, so excluded from every count: ${esc(unmeasured.join(", "))}.` : "");
+
+  $("quad").innerHTML =
+    `<div class="hd"></div>
+     <div class="hd">On the matching side (${h.isLow ? "low" : "high"})</div>
+     <div class="hd">On the other side</div>` +
+    cells.map(([label, hit, miss, isGroup]) => `
+      <div class="hd">${label}</div>
+      <div class="${isGroup ? "match" : "miss"}">
+        <span class="n">${hit.length}</span>
+        <div class="names">${esc(hit.join(", ")) || "\u2013"}</div>
+      </div>
+      <div class="${isGroup ? "miss" : ""}">
+        <span class="n">${miss.length}</span>
+        <div class="names">${esc(miss.join(", ")) || "\u2013"}</div>
+      </div>`).join("");
+  $("detail").hidden = false;
+}
+
+// --- load ---------------------------------------------------------------------
+
+fetch("data/nci60_gap_explorer.json")
+  .then((r) => r.ok ? r.json() : Promise.reject(new Error(`${r.status} ${r.statusText}`)))
+  .then((payload) => {
+    state.lines = payload.cell_lines;
+    const col = Object.fromEntries(payload.columns.map((c, i) => [c, i]));
+    const counts = new Map();
+
+    state.rows = payload.rows.map((row) => {
+      const [lowLo, lowHi] = split(row[col.low]);
+      const [validLo, validHi] = split(row[col.valid]);
+      const feature = row[col.feature];
+      const cut = feature.indexOf(":");
+      const type = feature.slice(0, cut);
+      // Only drugs carry a name of their own; for the rest it repeats the id.
+      const name = row[col.name] || feature.slice(cut + 1);
+      counts.set(type, (counts.get(type) || 0) + 1);
+      return {
+        feature, name, type,
+        id: feature.slice(cut + 1),
+        nValid: row[col.n_valid],
+        gapFrac: row[col.gap_frac],
+        eta2: row[col.eta2],
+        lowLo, lowHi, validLo, validHi,
+        haystack: `${feature} ${name}`.toLowerCase(),
+      };
+    });
+    state.types = [...counts.entries()].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n);
+
+    const floor = payload.min_gap_frac;
+    const start = payload.default_gap_frac ?? floor;
+    const gap = $("gap");
+    gap.min = floor.toFixed(3);
+    gap.max = "1";
+    gap.step = "0.005";
+    gap.value = start.toFixed(3);
+    state.minGap = start;
+    $("gapOut").textContent = start.toFixed(3);
+    $("meta").textContent =
+      `${state.rows.length.toLocaleString()} features with gap_frac \u2265 ${floor.toFixed(3)}, ` +
+      `${state.lines.length} cell lines`;
+
+    renderGroupPicker();
+    renderTypes();
+    syncGroup();
+  })
+  .catch((err) => {
+    $("results").tBodies[0].innerHTML =
+      `<tr><td colspan="11" class="txt note">Could not load <code>data/nci60_gap_explorer.json</code> (${esc(err.message)}).
+       Opening this file straight from disk will not work: serve the <code>docs/</code> folder over HTTP,
+       for example <code>python -m http.server -d docs</code>.</td></tr>`;
+  });
+
+$("score").onchange = (e) => { state.score = e.target.value; refresh(); };
+$("minK").onchange = (e) => { state.minK = +e.target.value; refresh(); };
+$("gap").oninput = (e) => { state.minGap = +e.target.value; $("gapOut").textContent = (+e.target.value).toFixed(3); refresh(); };
+$("search").oninput = (e) => { state.search = e.target.value.trim().toLowerCase(); refresh(); };
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import re
 from datetime import date
 from pathlib import Path
@@ -47,6 +48,20 @@ def export_table(df: pl.DataFrame, name: str, *, round_to: int = 4) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{name}.csv"
     df.with_columns(pl.col(pl.Float64).round_sig_figs(round_to)).write_csv(out)
+    return out
+
+
+def export_json(payload: dict, name: str) -> Path:
+    """Write a payload to docs/data/<name>.json, for a page to fetch at load.
+
+    JSON rather than CSV when a page needs more than a table: here the cell
+    line order the bitmasks are indexed by has to travel with the rows, and
+    one file cannot fall out of step with itself.
+    """
+    out_dir = settings.docs_dir / DATA_SUBDIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / f"{name}.json"
+    out.write_text(json.dumps(payload, separators=(",", ":")))
     return out
 
 

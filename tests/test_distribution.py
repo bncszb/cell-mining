@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import numpy as np
+import polars as pl
 import pytest
 
-from cell_mining import distribution, simulate
+from cell_mining import data, distribution, simulate
 
 
 @pytest.fixture(scope="module")
@@ -62,3 +63,48 @@ def test_matches_brute_force_with_missing_values():
         assert g["gap"] == pytest.approx(d[k])
         assert g["n_low"] == k + 5
         assert g["gap_frac"] == pytest.approx(d[k] / (v[-1] - v[0]))
+
+
+def bits(mask: str) -> set[int]:
+    """Cell line indices set in a hex mask."""
+    word = int(mask, 16)
+    return {i for i in range(distribution.MASK_BITS) if word >> i & 1}
+
+
+def test_split_masks_match_the_reported_groups(gap_matrix):
+    matrix, info = gap_matrix
+    gaps = distribution.biggest_gap(matrix, info)
+    masks = distribution.split_masks(matrix, gaps)
+    assert masks.get_column("feature").to_list() == gaps.get_column("feature").to_list()
+
+    for gap, mask in zip(gaps.iter_rows(named=True), masks.iter_rows(named=True), strict=True):
+        values = data.feature_values(matrix, gap["feature"])
+        low, valid = bits(mask["low"]), bits(mask["valid"])
+        assert valid == {i for i, v in enumerate(values) if np.isfinite(v)}
+        assert low == {i for i, v in enumerate(values) if v < gap["threshold"]}
+        assert len(low) == gap["n_low"]
+        assert len(valid - low) == gap["n_high"]
+
+
+def test_split_masks_mark_missing_values_invalid():
+    rng = np.random.default_rng(7)
+    x = rng.normal(0, 1, (5, simulate.N))
+    x[:, :8] = np.nan  # the same 8 lines unmeasured in every feature
+    matrix, info = simulate.from_array([f"f{i}" for i in range(len(x))], x)
+    gaps = distribution.biggest_gap(matrix, info, min_group=5, min_valid=20)
+    for mask in distribution.split_masks(matrix, gaps).iter_rows(named=True):
+        assert bits(mask["valid"]) == set(range(8, simulate.N))
+        assert not bits(mask["low"]) & set(range(8))
+
+
+def test_split_masks_reject_unknown_features(gap_matrix):
+    matrix, info = gap_matrix
+    gaps = distribution.biggest_gap(matrix, info)
+    with pytest.raises(KeyError, match="not in the matrix"):
+        distribution.split_masks(matrix, gaps.with_columns(feature=pl.lit("sim:nope")))
+
+
+def test_masks_refuse_more_lines_than_bits():
+    x = np.zeros((1, distribution.MASK_BITS + 1))
+    with pytest.raises(ValueError, match="exceeds"):
+        distribution._to_hex(x.astype(bool))

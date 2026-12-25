@@ -35,7 +35,20 @@ class GapRow:
     eta2: float
 
 
+@dataclasses.dataclass
+class MaskRow:
+    """One feature's split, as bitmasks over the cell lines; schema for :func:`split_masks`."""
+
+    feature: str
+    low: str
+    valid: str
+
+
 GAP_SCHEMA = get_type_hints(GapRow)
+MASK_SCHEMA = get_type_hints(MaskRow)
+
+#: Cell lines per mask. 64 bits is one integer in Python, JavaScript and SQL alike.
+MASK_BITS = 64
 
 
 def expected_gap_frac(n: int, min_group: int = 5) -> float:
@@ -136,3 +149,56 @@ def biggest_gap(
         schema=GAP_SCHEMA,
     )
     return out.filter(pl.Series(scored)).sort("gap_frac", descending=True)
+
+
+def _to_hex(bits: np.ndarray) -> list[str]:
+    """Pack a boolean (features x cell lines) array into one hex word per row.
+
+    Bit ``i`` of a word is cell line ``i``, so ``int(word) >> i & 1`` in Python
+    and ``word >> BigInt(i) & 1n`` in JavaScript both read the same line.
+    """
+    rows, lines = bits.shape
+    if lines > MASK_BITS:
+        raise ValueError(f"{lines} cell lines exceeds the {MASK_BITS}-bit mask")
+    padded = np.zeros((rows, MASK_BITS), dtype=np.uint8)
+    padded[:, :lines] = bits
+    # bitorder="little" gives byte j weight 2**(8j) and bit b within it weight 2**b.
+    packed = np.packbits(padded, axis=1, bitorder="little").astype(np.uint64)
+    weights = np.array([1 << (8 * j) for j in range(MASK_BITS // 8)], dtype=np.uint64)
+    return [f"{int(w):0{MASK_BITS // 4}x}" for w in (packed * weights).sum(axis=1)]
+
+
+def split_masks(matrix: pl.DataFrame, gaps: pl.DataFrame) -> pl.DataFrame:
+    """Which cell lines fall on each side of a feature's gap, as hex bitmasks.
+
+    :func:`biggest_gap` reports only the *size* of each group, which is enough
+    to rank features but not to compare one feature's split with another's, or
+    with a group of cell lines. This adds the membership:
+
+    - ``valid``: the lines where the feature is measured.
+    - ``low``: of those, the lines below the feature's threshold. The high
+      group is ``valid & ~low``, so it needs no mask of its own.
+
+    Args:
+        matrix: the wide matrix the gaps were computed from.
+        gaps: rows of :func:`biggest_gap`, or any subset of them.
+
+    Returns:
+        One row per feature of ``gaps``, in that order, following :class:`MaskRow`.
+    """
+    labels, x = data.to_numpy(matrix)
+    where = {label: i for i, label in enumerate(labels)}
+    features = gaps.get_column("feature").to_list()
+    try:
+        rows = [where[f] for f in features]
+    except KeyError as exc:
+        raise KeyError(f"{exc.args[0]!r} is in gaps but not in the matrix") from exc
+
+    values = x[rows]
+    valid = np.isfinite(values)
+    # Equivalently `values < threshold`, but NaN comparisons are false either way.
+    low = valid & (values < gaps.get_column("threshold").to_numpy()[:, None])
+    return pl.DataFrame(
+        {"feature": features, "low": _to_hex(low), "valid": _to_hex(valid)},
+        schema=MASK_SCHEMA,
+    )

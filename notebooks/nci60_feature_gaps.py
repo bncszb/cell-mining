@@ -169,10 +169,54 @@ plt.show()
 # from GitHub and gives faceted filtering and SQL in the browser.
 
 # %%
-export = continuous.filter(pl.col("gap_frac") >= yardstick).drop("id", "span", "gap")
-path = reports.export_table(export, "nci60_feature_gaps")
-print(f"{export.height:,} rows -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
+scored = continuous.filter(pl.col("gap_frac") >= yardstick)
+path = reports.export_table(scored.drop("id", "span", "gap"), "nci60_feature_gaps")
+print(f"{scored.height:,} rows -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
 print(reports.datasette_url("nci60_feature_gaps"))
+
+# %% [markdown]
+# ### Splits, for the gap explorer
+#
+# The table above gives the *size* of each group but not its membership, so two
+# features' splits cannot be compared, and neither can a split be compared with
+# a group of cell lines. `split_masks` adds that as a bitmask per feature, which
+# is what [the gap explorer](nci60_gap_explorer.html) ranks on.
+#
+# The page ships every feature the CSV above does, and *opens* at twice the
+# yardstick rather than filtering there. The difference matters: SLFN11, the
+# best-known on/off gene in this panel, peaks at `gap_frac` 0.149 and would be
+# missing from a file cut at 0.155. Its gap is narrow for the reason the top of
+# this notebook gives — outliers stretch the range, not the gap — and `eta2`
+# 0.85 shows the split is real. A cut that drops it is a cut that lies, so the
+# floor stays low and the page's slider decides what to show.
+
+# %%
+EXPLORER_DEFAULT_GAP = 2 * yardstick
+
+masks = distribution.split_masks(matrix, scored)
+
+# Keyed by name, not zipped: the masks are indexed by the matrix's column order,
+# which the samples table does not have to match.
+samples = data.samples(PACKAGE)
+tissue = dict(zip(samples["Name"], samples["OncoTree1"], strict=True))
+
+payload = {
+    "cell_lines": [{"name": c, "tissue": tissue.get(c) or "Unknown"} for c in data.cell_lines(matrix)],
+    "min_gap_frac": yardstick,
+    "default_gap_frac": EXPLORER_DEFAULT_GAP,
+    # No "type": it is the feature id's prefix. No "name" when it repeats the id,
+    # which is every molecular feature; only drugs carry one. Both to keep the
+    # file a third smaller, since the page downloads all of it.
+    "columns": ["feature", "name", "n_valid", "n_low", "gap_frac", "eta2", "low", "valid"],
+    "rows": scored.join(masks, on="feature", how="left")
+    .with_columns(pl.when(pl.col("name") == pl.col("id")).then(pl.lit("")).otherwise(pl.col("name")).alias("name"))
+    .select("feature", "name", "n_valid", "n_low", "gap_frac", "eta2", "low", "valid")
+    .with_columns(pl.col("gap_frac", "eta2").round(4))
+    .rows(),
+}
+path = reports.export_json(payload, "nci60_gap_explorer")
+print(f"{scored.height:,} features -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
+print(f"the page opens at gap_frac >= {EXPLORER_DEFAULT_GAP:.3f}, floor {yardstick:.3f}")
 
 # %% [markdown]
 # ## Which data types have gaps at all?
