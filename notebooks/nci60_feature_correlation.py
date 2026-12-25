@@ -44,7 +44,10 @@ FULL = settings.full
 SUBSET = None if FULL else 300  # features per data type for the ranking
 HEATMAP_PER_TYPE = 120  # features per data type for the heatmap
 TOP_PAIRS = 1_000_000 if FULL else 50_000  # pairs kept by the ranking
+MIN_ABS_R = 0.5  # a pair must reach |r| > this to be kept at all
+DROP_PERFECT = True  # discard |r| == 1: the same measurement twice, not a finding
 MIN_VALID = 50  # feature must be measured in >= this many of the 60 lines
+MIN_MINORITY = 3  # >= this many lines must differ from the feature's modal value
 MIN_N = 40  # a pair must share >= this many lines
 SHOW = 25  # rows shown per table
 EXPORT_PAIRS = 60_000  # strongest pairs written to docs/data/ for Datasette Lite
@@ -73,9 +76,21 @@ print("full run" if FULL else f"development run, {SUBSET} features per type")
 
 # %% [markdown]
 # ## The feature set
+#
+# `MIN_MINORITY` drops features that hold one value in all but a line or two.
+# They are not rare measurements but uninformative ones, and they manufacture
+# perfect correlations: `xsq:OR4C11` is zero in 59 of 60 lines, so against any
+# feature that happens to break at the same line its r is exactly 1. Counting
+# *distinct* values would not catch this and would delete `mut`, which is
+# low-cardinality by design; counting the lines away from the modal value is the
+# rule `feature_matrix` already applied to `mut` as `min_mutated`, so mutations
+# are untouched. It removes 1,182 of 182,150 features (0.6%), 571 `xsq` and 606
+# `act`.
 
 # %%
-matrix, info = correlation.feature_matrix(PACKAGE, TYPES, min_valid=MIN_VALID, top_var=SUBSET)
+matrix, info = correlation.feature_matrix(
+    PACKAGE, TYPES, min_valid=MIN_VALID, top_var=SUBSET, min_minority=MIN_MINORITY
+)
 n_features = matrix.height
 print(f"{n_features:,} features x {len(data.cell_lines(matrix))} cell lines")
 print(f"{n_features * (n_features - 1) // 2:,} pairs to evaluate")
@@ -91,7 +106,9 @@ info.group_by("type", maintain_order=True).len("features").with_columns(
 # `1 - r`. The coloured bar on the left marks each feature's data type.
 
 # %%
-hm_matrix, hm_info = correlation.feature_matrix(PACKAGE, TYPES, min_valid=MIN_VALID, top_var=HEATMAP_PER_TYPE)
+hm_matrix, hm_info = correlation.feature_matrix(
+    PACKAGE, TYPES, min_valid=MIN_VALID, top_var=HEATMAP_PER_TYPE, min_minority=MIN_MINORITY
+)
 hm_r, _ = correlation.pearson(hm_matrix, min_n=MIN_N)
 order = correlation.cluster_order(hm_r)
 
@@ -160,6 +177,15 @@ plt.show()
 # `rank_pairs` streams every pair and keeps the strongest, so no feature is left
 # out. It also returns a histogram over *all* pairs, not only the kept ones.
 #
+# Two filters run inside the kernel. `MIN_ABS_R` drops anything weaker than
+# |r| = 0.5, and `DROP_PERFECT` drops |r| = 1 — pairs that are the same
+# measurement twice, such as a gene exported under two names, or neighbouring
+# genes sharing one copy-number segment, which hold an identical value in every
+# line. **`TOP_PAIRS` still binds first on a full run**: about 0.7% of the 16.6
+# billion pairs clear 0.5, which is ~122 million, far more than fits. So the
+# kept set is the strongest `TOP_PAIRS` of them and `MIN_ABS_R` never bites;
+# only `DROP_PERFECT` changes what gets published.
+#
 # nbconvert buffers cell output until the render finishes, so progress is also
 # written to a file. Follow a running job with
 # `just progress nci60_feature_correlation`.
@@ -169,11 +195,16 @@ pairs, histogram = correlation.rank_pairs(
     matrix,
     info,
     top=TOP_PAIRS,
+    min_abs_r=MIN_ABS_R,
+    drop_perfect=DROP_PERFECT,
     min_n=MIN_N,
     progress=progress.logger("nci60_feature_correlation"),
 )
 total_pairs = int(histogram.get_column("count").sum())
-print(f"{total_pairs:,} pairs evaluated, strongest {pairs.height:,} kept")
+centres_all = ((histogram["r_low"] + histogram["r_high"]) / 2).to_numpy()
+above = int(histogram.filter(pl.Series(abs(centres_all) > MIN_ABS_R))["count"].sum())
+print(f"{total_pairs:,} pairs evaluated, {above:,} above |r| = {MIN_ABS_R}, {pairs.height:,} kept")
+print(f"kept |r| ranges {pairs['r'].abs().min():.4f} .. {pairs['r'].abs().max():.6f}")
 
 # %% [markdown]
 # ### Distribution of r over all pairs

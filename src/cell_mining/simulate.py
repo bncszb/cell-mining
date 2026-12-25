@@ -81,6 +81,43 @@ def corr_outlier(seed: int = 15) -> Scenario:
     )
 
 
+def corr_duplicate(seed: int = 16) -> Scenario:
+    """The same measurement twice, on a different scale: r = 1 to the last bit.
+
+    Real in this data, and in two ways: one gene exported under two names (the
+    `exp` and `mda` copies of a transcript), and neighbouring genes sharing one
+    copy-number segment, which hold the identical value in every line.
+    """
+    a = 6.0 + _rng(seed).standard_normal(N)
+    return Scenario(
+        "corr_duplicate",
+        "correlation",
+        "One feature measured twice: b = 2a + 3, so r = 1 exactly. Not a finding, and what drop_perfect removes.",
+        np.stack([a, 2.0 * a + 3.0]),
+    )
+
+
+def corr_degenerate(seed: int = 17) -> Scenario:
+    """Both features flat except at one shared line: r = 1 on a single point.
+
+    The real pair this copies is ``xsq:OR4C11`` against ``act:127442``: 53 of
+    their 54 shared lines hold one value each, LE:RPMI-8226 holds another, and
+    Pearson reads 1.0. Drop that one line and neither feature varies at all.
+    Caught by :func:`cell_mining.correlation.minority_at_least`, not by a cut
+    on |r|, since the value is a genuine 1.
+    """
+    a = np.zeros(N)
+    b = np.full(N, -0.136)
+    a[_rng(seed).integers(N)] = 0.281
+    b[a > 0] = 7.212
+    return Scenario(
+        "corr_degenerate",
+        "correlation",
+        "Flat except at one shared cell line, so r = 1 off a single point. Degenerate, not a finding.",
+        np.stack([a, b]),
+    )
+
+
 # --- gap -------------------------------------------------------------------------
 
 
@@ -194,6 +231,8 @@ def correlation_scenarios() -> list[Scenario]:
         _corr("corr_moderate", 0.5, 13, "Moderate relation, r = 0.50 exactly."),
         _corr("corr_none", 0.0, 14, "No relation, r = 0 exactly."),
         corr_outlier(),
+        corr_duplicate(),
+        corr_degenerate(),
     ]
 
 

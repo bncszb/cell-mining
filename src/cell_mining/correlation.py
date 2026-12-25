@@ -52,6 +52,57 @@ class InfoRow:
 PAIR_SCHEMA = get_type_hints(PairRow)
 INFO_SCHEMA = get_type_hints(InfoRow)
 
+#: How close to 1 counts as perfect, for ``rank_pairs(drop_perfect=True)``.
+#:
+#: Not an arbitrary epsilon. :func:`_corr_block` sums squares and subtracts the
+#: square of the sum, which loses precision, so a pair that is exactly 1 in
+#: exact arithmetic can come back as 0.99999999999998 — testing ``>= 1.0`` would
+#: miss it. Over a 20k-feature sample of the real matrix, ``1 - |r|`` lands
+#: either below 1e-13 (937 pairs, duplicate measurements) or above 1e-8 (every
+#: other pair), with nothing in between; 1e-12 sits in that empty band.
+PERFECT_ATOL = 1e-12
+
+
+def minority_at_least(values: np.ndarray, k: int) -> np.ndarray:
+    """Whether each row has at least ``k`` values differing from its commonest one.
+
+    A feature that is one value in all but a line or two carries almost no
+    information, yet correlates perfectly with any other feature that happens to
+    break at the same line: ``xsq:OR4C11`` is zero in 59 of 60 cell lines, and
+    its r against a two-valued drug column is exactly 1. Counting *distinct*
+    values does not catch this — 52 zeros plus three different values is four
+    distinct values and still three informative lines — so count the lines that
+    sit away from the modal value instead.
+
+    Args:
+        values: (features x cell lines), NaN where not measured.
+        k: how many lines must differ from the modal value.
+
+    Returns:
+        A boolean per row. Rows measured in fewer than ``k`` lines are False.
+    """
+    rows, lines = values.shape
+    n = np.isfinite(values).sum(axis=1)
+    if k <= 0:
+        return np.ones(rows, dtype=bool)
+
+    # Sorted ascending, NaN last, so the n measured values occupy [0, n).
+    xs = np.sort(values, axis=1)
+    # The modal value is a run of equal values in xs. Rejecting a row means
+    # finding a run of length >= n - k + 1, and a run that long must cover one
+    # of the k windows starting at j = 0 .. k-1 -- so k comparisons settle it,
+    # whatever n is, rather than a tally per distinct value.
+    index = np.arange(rows)
+    big_run = np.zeros(rows, dtype=bool)
+    enough = n >= k
+    for j in range(min(k, lines)):
+        far = j + n - k  # the other end of a run of length n - k + 1
+        ok = enough & (far < lines) & (far >= j)
+        hit = np.zeros(rows, dtype=bool)
+        hit[ok] = xs[index[ok], j] == xs[index[ok], far[ok]]
+        big_run |= hit
+    return enough & ~big_run
+
 
 def feature_matrix(
     package: str,
@@ -60,6 +111,7 @@ def feature_matrix(
     min_valid: int = 50,
     top_var: int | None = None,
     min_mutated: int = 3,
+    min_minority: int = 3,
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Stack data types into one wide features x cell lines matrix.
 
@@ -69,6 +121,11 @@ def feature_matrix(
         min_valid: keep features measured in at least this many cell lines.
         top_var: keep only the N most variable features per type; None keeps all.
         min_mutated: for "mut", require at least this many mutated cell lines.
+        min_minority: require this many cell lines to differ from the feature's
+            modal value, for every type. The same rule as ``min_mutated``, which
+            is why "mut" is unaffected by it, generalised to the types that
+            needed it too: it drops 571 "xsq" and 606 "act" features and nothing
+            else. See :func:`minority_at_least`.
 
     Returns:
         (matrix, info): matrix has a ``feature`` column ("type:id") plus one
@@ -90,7 +147,10 @@ def feature_matrix(
         if t == "mut":
             keep &= (np.where(finite, values, 0.0) > 0).sum(axis=1) >= min_mutated
 
-        var = np.nanvar(np.where(finite, values, np.nan), axis=1)
+        measured = np.where(finite, values, np.nan)
+        keep &= minority_at_least(measured, min_minority)
+
+        var = np.nanvar(measured, axis=1)
         keep &= np.isfinite(var) & (var > 0)
         if top_var is not None and keep.sum() > top_var:
             best = np.where(keep, var, -np.inf).argsort()[::-1][:top_var]
@@ -211,15 +271,19 @@ def _top_k(values: np.ndarray, k: int) -> np.ndarray:
 Candidates = tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
 
 
-def _consolidate(parts: list[Candidates], top: int) -> tuple[list[Candidates], int, float]:
-    """Reduce candidates to the best ``top``, returning the new cutoff."""
+def _consolidate(parts: list[Candidates], top: int, floor: float) -> tuple[list[Candidates], int, float]:
+    """Reduce candidates to the best ``top``, returning the new cutoff.
+
+    The cutoff never falls below ``floor``: with fewer than ``top`` candidates
+    there is nothing to raise it, but ``min_abs_r`` still has to hold.
+    """
     if not parts:
-        return [], 0, -1.0
+        return [], 0, floor
     a, b, r, n = (np.concatenate([p[i] for p in parts]) for i in range(4))
     sel = _top_k(np.abs(r), top)
     a, b, r, n = a[sel], b[sel], r[sel], n[sel]
-    cutoff = float(np.abs(r).min()) if r.size >= top else -1.0
-    return [(a, b, r, n)], int(r.size), cutoff
+    cutoff = float(np.abs(r).min()) if r.size >= top else floor
+    return [(a, b, r, n)], int(r.size), max(cutoff, floor)
 
 
 def rank_pairs(
@@ -227,6 +291,8 @@ def rank_pairs(
     info: pl.DataFrame,
     *,
     top: int = 1_000_000,
+    min_abs_r: float = 0.0,
+    drop_perfect: bool = False,
     min_n: int = 40,
     block: int = 128,
     hist_bins: int = 200,
@@ -238,7 +304,16 @@ def rank_pairs(
     ``2 * top`` candidates, so peak memory is ~``block * n_features * 48`` bytes.
 
     Args:
-        top: pairs to keep, with exact values and ranking.
+        top: pairs to keep, with exact values and ranking. A cap, not a target:
+            with ``min_abs_r`` set, far more pairs can qualify than fit in
+            memory, and only the strongest ``top`` of them are returned.
+        min_abs_r: keep only pairs with ``|r| > min_abs_r``. Applied in the
+            kernel, so it costs nothing and bounds nothing: see ``top``.
+        drop_perfect: discard pairs with ``|r| == 1`` to within
+            :data:`PERFECT_ATOL`. These are not findings but the same
+            measurement twice — one gene exported under two names, or
+            neighbouring genes on one copy-number segment, which hold an
+            identical value in every line.
         min_n: minimum shared cell lines for a pair to count.
         block: rows per step.
         hist_bins: bins for the histogram over *all* pairs, not just kept ones.
@@ -255,7 +330,7 @@ def rank_pairs(
 
     parts: list[Candidates] = []
     held = 0
-    thresh = -1.0  # raised by the first consolidation
+    thresh = min_abs_r  # the floor; raised above it by consolidation
 
     for s in range(0, k, block):
         e = min(s + block, k)
@@ -271,7 +346,10 @@ def rank_pairs(
             idx = np.clip(((vals + 1.0) * (hist_bins / 2.0)).astype(np.int32), 0, hist_bins - 1)
             counts += np.bincount(idx, minlength=hist_bins)
 
+        # -1.0 marks "never keep": below the kernel's own floor of 0.
         absr = np.where(finite, np.abs(rb), -1.0)
+        if drop_perfect:
+            absr[absr >= 1.0 - PERFECT_ATOL] = -1.0
         if int((absr > thresh).sum()) > top:
             # Too many to materialize: take this block's best `top`.
             ii, jj = np.unravel_index(_top_k(absr.ravel(), top), absr.shape)
@@ -291,12 +369,12 @@ def rank_pairs(
             )
             held += int(ii.size)
             if held > 2 * top:
-                parts, held, thresh = _consolidate(parts, top)
+                parts, held, thresh = _consolidate(parts, top, min_abs_r)
 
         if progress is not None:
             progress(e, k)
 
-    parts, _, _ = _consolidate(parts, top)
+    parts, _, _ = _consolidate(parts, top, min_abs_r)
     if parts:
         a, b, rr, nn = parts[0]
     else:
