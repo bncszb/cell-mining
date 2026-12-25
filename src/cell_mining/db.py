@@ -28,9 +28,9 @@ from sqlalchemy import (
     Index,
     String,
     create_engine,
+    delete,
     event,
     func,
-    insert,
     select,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
@@ -41,6 +41,9 @@ from cell_mining.config import settings
 #: Rows per executemany when bulk loading. Large enough to amortize the round
 #: trip, small enough that the parameter list stays off the heap's bad side.
 BATCH = 50_000
+
+#: Columns :func:`partners` returns.
+PARTNER_SCHEMA = {"feature": pl.String, "type": pl.String, "name": pl.String, "r": pl.Float64, "n": pl.Int64}
 
 
 class Base(DeclarativeBase):
@@ -130,9 +133,14 @@ def url() -> str:
     return f"sqlite:///{settings.data_dir / 'cell_mining.db'}"
 
 
-def engine(echo: bool = False, **kwargs) -> Engine:
-    """An engine for :func:`url`, with SQLite foreign keys turned on."""
-    eng = create_engine(url(), echo=echo, **kwargs)
+def engine(where: str | None = None, echo: bool = False, **kwargs) -> Engine:
+    """An engine for ``where`` or :func:`url`, with SQLite foreign keys turned on.
+
+    SQLite leaves foreign keys off per connection unless asked, so a bare
+    ``create_engine`` silently skips every constraint in this schema. Build
+    engines here, tests included.
+    """
+    eng = create_engine(where or url(), echo=echo, **kwargs)
 
     @event.listens_for(eng, "connect")
     def _pragmas(dbapi_connection, _record):  # pragma: no cover - driver callback
@@ -156,9 +164,9 @@ def session(eng: Engine | None = None) -> Generator[Session]:
             raise
 
 
-def create(eng: Engine | None = None) -> Engine:
+def create(eng: Engine | None = None, where: str | None = None) -> Engine:
     """Create any missing tables and return the engine."""
-    eng = eng or engine()
+    eng = eng or engine(where)
     Base.metadata.create_all(eng)
     return eng
 
@@ -166,15 +174,38 @@ def create(eng: Engine | None = None) -> Engine:
 # --- loading ---------------------------------------------------------------------
 
 
-def _executemany(eng: Engine, table: str, columns: list[str], rows: list[tuple], batch: int) -> int:
+def _executemany(
+    eng: Engine,
+    table: str,
+    columns: list[str],
+    rows: list[tuple],
+    batch: int,
+    *,
+    conflict_key: str | None = None,
+) -> int:
     """Insert tuples through the driver, which the ORM path is far too slow for.
 
     SQLAlchemy defines and queries the schema; a 15-million-row load goes
     straight to the DBAPI, because building that many dicts or ORM objects costs
     more than the insert itself.
+
+    Args:
+        conflict_key: a unique column to upsert on, keeping the existing row's
+            id. Required for any table something else references by id:
+            ``INSERT OR REPLACE`` would delete the row and insert a new one with
+            a *new* id, leaving every pair that cites the old id pointing at
+            nothing. Without it, a clashing row is replaced outright, which is
+            what ``correlation`` wants — its key is the pair itself.
     """
     placeholders = ", ".join("?" * len(columns))
-    sql = f"INSERT OR REPLACE INTO {table} ({', '.join(columns)}) VALUES ({placeholders})"
+    if conflict_key:
+        updates = ", ".join(f"{c} = excluded.{c}" for c in columns if c != conflict_key)
+        sql = (
+            f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({placeholders}) "
+            f"ON CONFLICT({conflict_key}) DO UPDATE SET {updates}"
+        )
+    else:
+        sql = f"INSERT OR REPLACE INTO {table} ({', '.join(columns)}) VALUES ({placeholders})"
     raw = eng.raw_connection()
     try:
         cur = raw.cursor()
@@ -188,24 +219,24 @@ def _executemany(eng: Engine, table: str, columns: list[str], rows: list[tuple],
 
 
 def load_cell_lines(package: str, eng: Engine | None = None) -> int:
-    """Insert a package's cell lines from its samples table."""
+    """Insert or refresh a package\'s cell lines from its samples table.
+
+    Upserts on name, so re-running keeps each line\'s id and anything citing it.
+    """
     eng = eng or create()
     samples = data.samples(package)
-    rows = [
-        (name, tissue, detail, package)
-        for name, tissue, detail in zip(
+    blank = [None] * samples.height
+    rows = list(
+        zip(
             samples["Name"],
-            samples["OncoTree1"] if "OncoTree1" in samples.columns else [None] * samples.height,
-            samples["TissueType"] if "TissueType" in samples.columns else [None] * samples.height,
+            samples["OncoTree1"] if "OncoTree1" in samples.columns else blank,
+            samples["TissueType"] if "TissueType" in samples.columns else blank,
+            [package] * samples.height,
             strict=True,
         )
-    ]
-    with session(eng) as s:
-        s.execute(
-            insert(CellLine).prefix_with("OR REPLACE"),
-            [dict(zip(("name", "tissue", "tissue_detail", "package"), r, strict=True)) for r in rows],
-        )
-    return len(rows)
+    )
+    columns = ["name", "tissue", "tissue_detail", "package"]
+    return _executemany(eng, "cell_line", columns, rows, BATCH, conflict_key="name")
 
 
 def load_features(info: pl.DataFrame, package: str, eng: Engine | None = None) -> int:
@@ -234,7 +265,7 @@ def load_features(info: pl.DataFrame, package: str, eng: Engine | None = None) -
         "cytoband",
     )
     columns = ["key", "type", "gene", "name", "chromosome", "start", "end", "cytoband"]
-    return _executemany(eng, "feature", columns, list(joined.select(columns).iter_rows()), BATCH)
+    return _executemany(eng, "feature", columns, list(joined.select(columns).iter_rows()), BATCH, conflict_key="key")
 
 
 def feature_ids(eng: Engine | None = None) -> pl.DataFrame:
@@ -252,37 +283,140 @@ def load_correlations(
     pairs: pl.DataFrame,
     eng: Engine | None = None,
     *,
+    info: pl.DataFrame | None = None,
+    replace: bool = False,
     batch: int = BATCH,
 ) -> int:
-    """Insert ranked pairs, mapping feature keys to ids.
+    """Insert ranked pairs, resolving each feature to its database id.
 
-    ``pairs`` is what :func:`cell_mining.correlation.rank_pairs` returns. Only
-    ``feature_a``, ``feature_b``, ``r`` and ``n`` are stored; the rest of its
-    columns either repeat the feature table or follow from r and n.
+    Takes either form :func:`cell_mining.correlation.rank_pairs` returns:
+
+    - the wide table, whose ``feature_a`` and ``feature_b`` are keys; or
+    - the lean table, whose ``a`` and ``b`` are row numbers in ``info``, which
+      must then be passed. This is the form to use in bulk — widening 15 million
+      pairs costs gigabytes of repeated strings to build columns this discards.
+
+    Only r and n are stored with the pair. The names and types live in
+    ``feature``, and p follows from r and n.
+
+    Args:
+        replace: empty the table first. A run with a different ``min_abs_r`` or
+            feature set writes a different set of pairs, and without this the
+            leftovers from the previous one stay and silently join the results.
 
     Raises:
         KeyError: if a pair names a feature that is not loaded.
     """
     eng = eng or create()
     ids = feature_ids(eng)
-    mapped = (
-        pairs.select("feature_a", "feature_b", "r", "n")
-        .join(ids.rename({"key": "feature_a", "id": "a"}), on="feature_a", how="left")
-        .join(ids.rename({"key": "feature_b", "id": "b"}), on="feature_b", how="left")
-    )
-    missing = mapped.filter(pl.col("a").is_null() | pl.col("b").is_null())
+
+    if info is not None:
+        lookup = (
+            info.with_row_index("row").select("row", pl.col("feature").alias("key")).join(ids, on="key", how="left")
+        )
+        unknown = lookup.filter(pl.col("id").is_null())
+        if unknown.height:
+            raise KeyError(
+                f"{unknown.height} features of info are not in the database, "
+                f"e.g. {unknown.row(0, named=True)['key']}; load_features first"
+            )
+        mapped = (
+            pairs.select("a", "b", "r", "n")
+            .join(lookup.select(pl.col("row").alias("a"), pl.col("id").alias("ida")), on="a", how="left")
+            .join(lookup.select(pl.col("row").alias("b"), pl.col("id").alias("idb")), on="b", how="left")
+        )
+        culprit = "a"
+    else:
+        mapped = (
+            pairs.select("feature_a", "feature_b", "r", "n")
+            .join(ids.select(pl.col("key").alias("feature_a"), pl.col("id").alias("ida")), on="feature_a", how="left")
+            .join(ids.select(pl.col("key").alias("feature_b"), pl.col("id").alias("idb")), on="feature_b", how="left")
+        )
+        culprit = "feature_a"
+
+    missing = mapped.filter(pl.col("ida").is_null() | pl.col("idb").is_null())
     if missing.height:
         raise KeyError(
             f"{missing.height} pairs name features not in the database, "
-            f"e.g. {missing.row(0, named=True)['feature_a']}; load_features first"
+            f"e.g. {missing.row(0, named=True)[culprit]}; load_features first"
         )
 
     # One row per unordered pair: store it with the lower id first.
     ordered = mapped.select(
-        pl.min_horizontal("a", "b").alias("feature_a_id"),
-        pl.max_horizontal("a", "b").alias("feature_b_id"),
+        pl.min_horizontal("ida", "idb").alias("feature_a_id"),
+        pl.max_horizontal("ida", "idb").alias("feature_b_id"),
         "r",
         "n",
     )
+    if replace:
+        with session(eng) as s:
+            s.execute(delete(Correlation))
+
     columns = ["feature_a_id", "feature_b_id", "r", "n"]
     return _executemany(eng, "correlation", columns, list(ordered.iter_rows()), batch)
+
+
+def partners(
+    key: str,
+    eng: Engine | None = None,
+    *,
+    limit: int | None = 50,
+    min_abs_r: float | None = None,
+    types: list[str] | None = None,
+) -> pl.DataFrame:
+    """A feature's correlated partners, strongest first, in both directions.
+
+    Each pair is stored once with the lower id first, so a feature is
+    ``feature_a`` for some partners and ``feature_b`` for the rest. Querying one
+    column silently returns part of the answer — this reads both and reports the
+    *other* feature either way.
+
+    Args:
+        key: the feature to look up, e.g. ``"xsq:SLFN11"``.
+        limit: rows to return; None for all of them.
+        min_abs_r: keep only partners at least this strongly correlated.
+        types: keep only partners of these data types.
+
+    Returns:
+        ``feature``, ``type``, ``name``, ``r``, ``n``; empty if the feature is
+        unknown or has no stored pair.
+    """
+    eng = eng or create()
+    with session(eng) as s:
+        fid = s.scalar(select(Feature.id).where(Feature.key == key))
+        if fid is None:
+            return pl.DataFrame(schema=PARTNER_SCHEMA)
+
+        both = (
+            select(Correlation.feature_b_id.label("other"), Correlation.r.label("r"), Correlation.n.label("n"))
+            .where(Correlation.feature_a_id == fid)
+            .union_all(
+                select(
+                    Correlation.feature_a_id.label("other"), Correlation.r.label("r"), Correlation.n.label("n")
+                ).where(Correlation.feature_b_id == fid)
+            )
+            .subquery()
+        )
+        q = (
+            select(Feature.key, Feature.type, Feature.name, both.c.r, both.c.n)
+            .join(Feature, Feature.id == both.c.other)
+            .order_by(func.abs(both.c.r).desc())
+        )
+        if min_abs_r is not None:
+            q = q.where(func.abs(both.c.r) >= min_abs_r)
+        if types:
+            q = q.where(Feature.type.in_(types))
+        if limit is not None:
+            q = q.limit(limit)
+        rows = s.execute(q).all()
+
+    return pl.DataFrame(
+        {
+            "feature": [r[0] for r in rows],
+            "type": [r[1] for r in rows],
+            "name": [r[2] for r in rows],
+            "r": [r[3] for r in rows],
+            "n": [r[4] for r in rows],
+        },
+        schema=PARTNER_SCHEMA,
+    )

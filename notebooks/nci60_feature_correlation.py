@@ -20,12 +20,14 @@
 # dropped.
 
 # %%
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 from matplotlib.colors import ListedColormap
 
-from cell_mining import correlation, data, progress, reports
+from cell_mining import correlation, data, db, progress, reports
 from cell_mining.config import settings
 
 pl.Config(set_tbl_rows=25, set_tbl_width_chars=160, set_fmt_str_lengths=40)
@@ -43,8 +45,8 @@ FULL = settings.full
 
 SUBSET = None if FULL else 300  # features per data type for the ranking
 HEATMAP_PER_TYPE = 120  # features per data type for the heatmap
-TOP_PAIRS = 1_000_000 if FULL else 50_000  # pairs kept by the ranking
-MIN_ABS_R = 0.5  # a pair must reach |r| > this to be kept at all
+TOP_PAIRS = 20_000_000 if FULL else 50_000  # cap on pairs kept by the ranking
+MIN_ABS_R = 0.7  # a pair must reach |r| > this to be kept at all
 DROP_PERFECT = True  # discard |r| == 1: the same measurement twice, not a finding
 MIN_VALID = 50  # feature must be measured in >= this many of the 60 lines
 MIN_MINORITY = 3  # >= this many lines must differ from the feature's modal value
@@ -178,33 +180,41 @@ plt.show()
 # out. It also returns a histogram over *all* pairs, not only the kept ones.
 #
 # Two filters run inside the kernel. `MIN_ABS_R` drops anything weaker than
-# |r| = 0.5, and `DROP_PERFECT` drops |r| = 1 — pairs that are the same
+# |r| = 0.7, and `DROP_PERFECT` drops |r| = 1 — pairs that are the same
 # measurement twice, such as a gene exported under two names, or neighbouring
 # genes sharing one copy-number segment, which hold an identical value in every
-# line. **`TOP_PAIRS` still binds first on a full run**: about 0.7% of the 16.6
-# billion pairs clear 0.5, which is ~122 million, far more than fits. So the
-# kept set is the strongest `TOP_PAIRS` of them and `MIN_ABS_R` never bites;
-# only `DROP_PERFECT` changes what gets published.
+# line.
+#
+# The ranking runs `lean`: two row numbers plus r and n, no names. At the ~15.5
+# million pairs above 0.7 the repeated strings are the whole memory cost —
+# 1.8 GB against 0.13 GB for five million rows — so they are added back by
+# `correlation.widen` only for the slice that gets read.
 #
 # nbconvert buffers cell output until the render finishes, so progress is also
 # written to a file. Follow a running job with
 # `just progress nci60_feature_correlation`.
 
 # %%
-pairs, histogram = correlation.rank_pairs(
+lean, histogram = correlation.rank_pairs(
     matrix,
     info,
     top=TOP_PAIRS,
     min_abs_r=MIN_ABS_R,
     drop_perfect=DROP_PERFECT,
     min_n=MIN_N,
+    lean=True,
     progress=progress.logger("nci60_feature_correlation"),
 )
 total_pairs = int(histogram.get_column("count").sum())
 centres_all = ((histogram["r_low"] + histogram["r_high"]) / 2).to_numpy()
 above = int(histogram.filter(pl.Series(abs(centres_all) > MIN_ABS_R))["count"].sum())
-print(f"{total_pairs:,} pairs evaluated, {above:,} above |r| = {MIN_ABS_R}, {pairs.height:,} kept")
-print(f"kept |r| ranges {pairs['r'].abs().min():.4f} .. {pairs['r'].abs().max():.6f}")
+print(f"{total_pairs:,} pairs evaluated, {above:,} above |r| = {MIN_ABS_R}, {lean.height:,} kept")
+abs_r = np.abs(lean["r"].to_numpy())
+# As 1 - |r|: rounding the value itself prints 1.000000 for a pair that is not 1.
+print(f"kept |r| ranges {abs_r.min():.4f} .. {abs_r.max():.10f} (1 - max = {1 - abs_r.max():.1e})")
+
+# Everything below reads at most EXPORT_PAIRS rows, so only those are widened.
+pairs = correlation.widen(lean.head(EXPORT_PAIRS), info)
 
 # %% [markdown]
 # ### Distribution of r over all pairs
@@ -221,6 +231,50 @@ ax.set_ylabel("pairs (log scale)")
 ax.set_title(f"All {total_pairs:,} feature pairs")
 plt.tight_layout()
 plt.show()
+
+# %% [markdown]
+# ## Into the database
+#
+# Every pair kept goes to SQLite, not just the slice published as CSV: the full
+# set is far too big for the repo (~1.3 GB as the wide CSV) but answers
+# "what correlates with SLFN11" in one query. `data/` is git-ignored, so this
+# is a local artefact, rebuilt by re-running the notebook.
+#
+# Loading is skipped on a development run, where the pairs come from a few
+# hundred features per type and would poison a database you then query.
+
+# %%
+if FULL:
+    engine = db.create()
+    print(f"{db.load_cell_lines(PACKAGE, engine):,} cell lines")
+    print(f"{db.load_features(info, PACKAGE, engine):,} features")
+    # replace: this run's pairs are the whole truth, so clear the previous run's.
+    loaded = db.load_correlations(lean, engine, info=info, replace=True)
+    where = db.url()
+    on_disk = Path(where.removeprefix("sqlite:///")) if where.startswith("sqlite:///") else None
+    size = f" ({on_disk.stat().st_size / 1e9:.2f} GB)" if on_disk and on_disk.exists() else ""
+    print(f"{loaded:,} correlations -> {where}{size}")
+else:
+    print("development run: skipping the database load")
+
+# %% [markdown]
+# ### Asking it something
+#
+# The query the CSV cannot answer: a feature's strongest partners, across every
+# data type, without loading the ranking into memory.
+#
+# Use `db.partners` rather than a hand-written `WHERE feature_a_id = ...`. Each
+# pair is stored once with the lower id first, so a feature is `feature_a` for
+# some of its partners and `feature_b` for the rest; querying one column
+# returns part of the answer and looks like a complete one.
+
+# %%
+if FULL:
+    for gene in ("xsq:SLFN11", "exp:SLFN11"):
+        hits = db.partners(gene, engine, limit=8)
+        print(f"{gene}: {hits.height} of its strongest partners")
+        for row in hits.iter_rows(named=True):
+            print(f"  {row['feature']:<28} {(row['name'] or '')[:26]:<28} r = {row['r']:+.3f}")
 
 # %% [markdown]
 # ## Export for interactive filtering

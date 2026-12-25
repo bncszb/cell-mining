@@ -39,6 +39,16 @@ class PairRow:
 
 
 @dataclasses.dataclass
+class LeanPairRow:
+    """One pair as two row indices into ``info``; schema of the lean ranking."""
+
+    a: int
+    b: int
+    r: float
+    n: int
+
+
+@dataclasses.dataclass
 class InfoRow:
     """One feature of the stacked matrix; schema for ``feature_matrix`` info."""
 
@@ -50,6 +60,7 @@ class InfoRow:
 
 # Passing these as pl.DataFrame(schema=...) validates columns and dtypes.
 PAIR_SCHEMA = get_type_hints(PairRow)
+LEAN_SCHEMA = get_type_hints(LeanPairRow)
 INFO_SCHEMA = get_type_hints(InfoRow)
 
 #: How close to 1 counts as perfect, for ``rank_pairs(drop_perfect=True)``.
@@ -286,6 +297,45 @@ def _consolidate(parts: list[Candidates], top: int, floor: float) -> tuple[list[
     return [(a, b, r, n)], int(r.size), max(cutoff, floor)
 
 
+def widen(lean: pl.DataFrame, info: pl.DataFrame) -> pl.DataFrame:
+    """Expand :class:`LeanPairRow` index pairs into the full :class:`PairRow` table.
+
+    ``info`` must be the table the ranking ran against: the indices are row
+    numbers in it. The p-value is computed here rather than stored, being a
+    function of r and n alone.
+    """
+    a = lean.get_column("a").to_numpy()
+    b = lean.get_column("b").to_numpy()
+    rr = lean.get_column("r").to_numpy()
+    nn = lean.get_column("n").to_numpy()
+
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = rr * np.sqrt((nn - 2) / np.maximum(1.0 - rr**2, 1e-12))
+    p = 2 * stats.t.sf(np.abs(t), np.maximum(nn - 2, 1))
+
+    lab = info.get_column("feature").to_numpy()
+    kinds = info.get_column("type").to_numpy()
+    ids = info.get_column("id").to_numpy()
+    names = info.get_column("name").to_numpy()
+
+    return pl.DataFrame(
+        {
+            "feature_a": lab[a].tolist(),
+            "feature_b": lab[b].tolist(),
+            "type_a": kinds[a].tolist(),
+            "type_b": kinds[b].tolist(),
+            "name_a": names[a].tolist(),
+            "name_b": names[b].tolist(),
+            "r": rr.tolist(),
+            "n": nn.tolist(),
+            "p": p.tolist(),
+            "same_gene": (ids[a] == ids[b]).tolist(),
+            "cross_type": (kinds[a] != kinds[b]).tolist(),
+        },
+        schema=PAIR_SCHEMA,
+    )
+
+
 def rank_pairs(
     matrix: pl.DataFrame,
     info: pl.DataFrame,
@@ -296,6 +346,7 @@ def rank_pairs(
     min_n: int = 40,
     block: int = 128,
     hist_bins: int = 200,
+    lean: bool = False,
     progress: Callable[[int, int], None] | None = None,
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Stream every feature pair, keeping the ``top`` strongest by |r|.
@@ -317,11 +368,17 @@ def rank_pairs(
         min_n: minimum shared cell lines for a pair to count.
         block: rows per step.
         hist_bins: bins for the histogram over *all* pairs, not just kept ones.
+        lean: return :class:`LeanPairRow` — two row indices into ``info`` plus r
+            and n — rather than :class:`PairRow`. Past a few million pairs the
+            repeated names and types cost more memory than everything else
+            together, so this is the form to store; :func:`widen` puts the rest
+            back for a slice small enough to read.
         progress: called as ``progress(done, total)`` after each block.
 
     Returns:
-        (pairs, histogram): pairs follows :class:`PairRow`, strongest first;
-        histogram has columns ``r_low``, ``r_high``, ``count``.
+        (pairs, histogram): pairs follows :class:`PairRow`, or
+        :class:`LeanPairRow` when ``lean``, strongest first; histogram has
+        columns ``r_low``, ``r_high``, ``count``.
     """
     labels, xz, mf, xz2 = _prepare(matrix)
     k = len(labels)
@@ -384,30 +441,8 @@ def rank_pairs(
     order = np.argsort(-np.abs(rr), kind="stable")
     a, b, rr, nn = a[order], b[order], rr[order], nn[order]
 
-    with np.errstate(divide="ignore", invalid="ignore"):
-        t = rr * np.sqrt((nn - 2) / np.maximum(1.0 - rr**2, 1e-12))
-    p = 2 * stats.t.sf(np.abs(t), np.maximum(nn - 2, 1))
-
-    kinds = info.get_column("type").to_numpy()
-    ids = info.get_column("id").to_numpy()
-    names = info.get_column("name").to_numpy()
-    lab = np.asarray(labels)
-
-    pairs = pl.DataFrame(
-        {
-            "feature_a": lab[a].tolist(),
-            "feature_b": lab[b].tolist(),
-            "type_a": kinds[a].tolist(),
-            "type_b": kinds[b].tolist(),
-            "name_a": names[a].tolist(),
-            "name_b": names[b].tolist(),
-            "r": rr.tolist(),
-            "n": nn.tolist(),
-            "p": p.tolist(),
-            "same_gene": (ids[a] == ids[b]).tolist(),
-            "cross_type": (kinds[a] != kinds[b]).tolist(),
-        },
-        schema=PAIR_SCHEMA,
-    )
+    pairs = pl.DataFrame({"a": a, "b": b, "r": rr, "n": nn}, schema=LEAN_SCHEMA)
+    if not lean:
+        pairs = widen(pairs, info)
     histogram = pl.DataFrame({"r_low": edges[:-1], "r_high": edges[1:], "count": counts})
     return pairs, histogram
