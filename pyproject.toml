@@ -9,6 +9,7 @@ dependencies = [
     "polars>=2.2.0",
     "pydantic-settings>=2.16.4",
     "scipy>=1.18.1",
+    "sqlalchemy>=2.1.10",
 ]
 
 [project.scripts]

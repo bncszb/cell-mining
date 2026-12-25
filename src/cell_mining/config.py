@@ -34,6 +34,10 @@ class Settings(BaseSettings):
         default=REPO_ROOT / ".progress",
         description="Progress logs for long runs; follow with `just progress <name>`.",
     )
+    database_url: str | None = Field(
+        default=None,
+        description="SQLAlchemy URL; None means sqlite at <data_dir>/cell_mining.db.",
+    )
     repo: str = Field(
         default="bncszb/cell-mining",
         description="GitHub owner/name, used to build raw.githubusercontent.com URLs.",

@@ -136,3 +136,56 @@ def to_numpy(df: pl.DataFrame) -> tuple[list[str], np.ndarray]:
     labels = df.get_column(FEATURE).to_list()
     values = df.drop(FEATURE).to_numpy().astype(np.float64)
     return labels, values
+
+
+#: Annotation column names holding genomic position, per the name each uses.
+_COORD_ALIASES = {
+    "chromosome": ("Chromosome", "chr"),
+    "start": ("Start", "txStart"),
+    "end": ("End", "txEnd"),
+    "cytoband": ("Cytoband",),
+}
+
+
+#: ``his`` and ``hs4`` pack position into one string: "chr17:41447212-41466266:-".
+_PACKED_COORD = r"^(?:chr)?([^:]+):(\d+)-(\d+)"
+
+
+def coordinates(package: str, type: str) -> pl.DataFrame:
+    """Genomic position per feature: ``feature``, chromosome, start, end, cytoband.
+
+    The annotation tables disagree three ways, and this reconciles all of them so
+    positions from different types can be compared:
+
+    - the column names: ``Chromosome``/``Start`` for most, ``chr``/``txStart``
+      for ``xsq``, and a packed ``gene_coordinate`` for ``his`` and ``hs4``;
+    - the chromosome spelling: ``cop`` says ``1`` where ``xsq`` says ``chr1``,
+      so the prefix is stripped and the name kept as a string, since it runs
+      1..22 and then X, Y;
+    - ``-1`` for an unknown position, which would otherwise read as a real one.
+
+    A type with no position at all gets nulls rather than an error.
+    """
+    annot = mol_annot(package, type)
+    out: dict[str, pl.Expr] = {FEATURE: pl.col(FEATURE)}
+
+    if not any(a in annot.columns for aliases in _COORD_ALIASES.values() for a in aliases):
+        packed = next((c for c in ("gene_coordinate", "assigned_peak") if c in annot.columns), None)
+        if packed is not None:
+            groups = pl.col(packed).str.extract_groups(_PACKED_COORD)
+            out["chromosome"] = groups.struct[0]
+            out["start"] = groups.struct[1].cast(pl.Int64, strict=False)
+            out["end"] = groups.struct[2].cast(pl.Int64, strict=False)
+            out["cytoband"] = pl.lit(None, pl.String)
+            return annot.select(**out)
+
+    for name, aliases in _COORD_ALIASES.items():
+        found = next((a for a in aliases if a in annot.columns), None)
+        dtype = pl.Int64 if name in ("start", "end") else pl.String
+        out[name] = pl.col(found).cast(dtype, strict=False) if found else pl.lit(None, dtype)
+
+    return annot.select(**out).with_columns(
+        pl.col("chromosome").str.strip_prefix("chr"),
+        pl.when(pl.col("start") >= 0).then(pl.col("start")).alias("start"),
+        pl.when(pl.col("end") >= 0).then(pl.col("end")).alias("end"),
+    )
