@@ -1,14 +1,3 @@
-"""Load CellMiner / CellMinerCDB data exported by scripts/export_cellminer.R.
-
-Matrices are wide, as stored on disk: a ``feature`` column plus one column per
-cell line. :func:`to_long` reshapes; :func:`to_numpy` splits into labels and a
-numeric array.
-
-Example:
-    exp = data.mol("rcellminerData", "exp")
-    act = data.drug_activity("rcellminerData")
-"""
-
 from __future__ import annotations
 
 import json

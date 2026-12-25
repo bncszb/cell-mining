@@ -1,8 +1,3 @@
-"""Project settings, overridable with ``CELL_MINING_*`` env vars or a .env file.
-
-from cell_mining.config import settings
-"""
-
 from __future__ import annotations
 
 from pathlib import Path

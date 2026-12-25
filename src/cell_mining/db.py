@@ -1,20 +1,3 @@
-"""SQLite store for results too big to keep as CSV, queried with SQL.
-
-The correlation ranking is the reason this exists: at ``|r| > 0.7`` it is ~15.5
-million pairs, which is 1.3 GB as the wide CSV and cannot be committed. Stored
-with integer feature ids and no repeated strings it is a fraction of that, and
-SQL answers "what correlates with SLFN11" without loading the lot.
-
-The database lives at ``<data_dir>/cell_mining.db``, inside the git-ignored
-``data/``. Point ``CELL_MINING_DATABASE_URL`` elsewhere to override it.
-
-Example:
-    from cell_mining import db
-    db.create()
-    with db.session() as s:
-        f = s.scalars(select(db.Feature).where(db.Feature.key == "xsq:SLFN11")).one()
-"""
-
 from __future__ import annotations
 
 from collections.abc import Generator

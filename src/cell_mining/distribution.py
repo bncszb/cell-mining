@@ -7,7 +7,7 @@ See notebooks/nci60_feature_gaps.py for why the range is the right denominator.
 
 from __future__ import annotations
 
-import dataclasses
+from dataclasses import dataclass
 from typing import get_type_hints
 
 import numpy as np
@@ -16,7 +16,7 @@ import polars as pl
 from cell_mining import data
 
 
-@dataclasses.dataclass
+@dataclass
 class GapRow:
     """One feature's widest gap; also the result table's schema."""
 
@@ -35,7 +35,7 @@ class GapRow:
     eta2: float
 
 
-@dataclasses.dataclass
+@dataclass
 class MaskRow:
     """One feature's split, as bitmasks over the cell lines; schema for :func:`split_masks`."""
 
@@ -52,9 +52,10 @@ MASK_BITS = 64
 
 
 def expected_gap_frac(n: int, min_group: int = 5) -> float:
-    """Rough yardstick: ``H(n) / n``, the gap_frac of uniformly spread values.
+    """Rough yardstick: ``H(n - 1) / n``, the gap_frac of uniformly spread values.
 
-    For reading the measure, not for significance.
+    Harmonic because gap_frac is the widest of the n - 1 spacings, not the mean
+    ``1 / (n - 1)``. For reading the measure, not for significance.
     """
     if n < 2 * min_group:
         return float("nan")

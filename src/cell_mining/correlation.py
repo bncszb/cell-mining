@@ -1,15 +1,7 @@
-"""Pearson correlation between features, pairwise-complete.
-
-Features are stacked into one wide matrix keyed by ``type:id`` (e.g.
-``exp:SLFN11``). The full NCI-60 matrix is ~194k features, so :func:`rank_pairs`
-streams the pairs and keeps only the strongest; :func:`pearson` builds a dense
-matrix and is for subsets, such as a heatmap.
-"""
-
 from __future__ import annotations
 
-import dataclasses
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import get_type_hints
 
 import numpy as np
@@ -21,7 +13,7 @@ from scipy.spatial.distance import squareform
 from cell_mining import data
 
 
-@dataclasses.dataclass
+@dataclass
 class PairRow:
     """One correlated feature pair; also the result table's schema."""
 
@@ -38,7 +30,7 @@ class PairRow:
     cross_type: bool
 
 
-@dataclasses.dataclass
+@dataclass
 class LeanPairRow:
     """One pair as two row indices into ``info``; schema of the lean ranking."""
 
@@ -48,7 +40,7 @@ class LeanPairRow:
     n: int
 
 
-@dataclasses.dataclass
+@dataclass
 class InfoRow:
     """One feature of the stacked matrix; schema for ``feature_matrix`` info."""
 

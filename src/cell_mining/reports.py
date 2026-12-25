@@ -1,5 +1,3 @@
-"""Build docs/index.html, the landing page for the rendered HTML reports."""
-
 from __future__ import annotations
 
 import html

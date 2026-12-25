@@ -1,10 +1,3 @@
-"""Progress reporting for long runs, written to a file.
-
-Notebooks executed by nbconvert buffer cell output until the render finishes, so
-printing progress shows nothing while it matters. Writing to a file sidesteps
-that: follow it with ``just progress <name>``.
-"""
-
 from __future__ import annotations
 
 import time

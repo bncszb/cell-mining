@@ -16,8 +16,8 @@ wide layout that ``correlation`` and ``distribution`` take.
 
 from __future__ import annotations
 
-import dataclasses
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
@@ -29,7 +29,7 @@ N = 60
 Kind = Literal["correlation", "gap", "lethality"]
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclass(frozen=True)
 class Scenario:
     """One simulated feature (gap) or feature pair (correlation, lethality)."""
 
