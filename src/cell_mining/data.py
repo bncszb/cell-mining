@@ -34,7 +34,11 @@ def _pkg_dir(package: str) -> Path:
 
 def _read(path: Path) -> pl.DataFrame:
     # Feature ids must stay strings: NSC drug ids would be inferred as integers.
-    return pl.read_csv(path, schema_overrides={FEATURE: pl.String})
+    # infer_schema_length=None reads every row before deciding a dtype, which
+    # these annotation tables need: 'Chromosome' in cop_annot runs 1, 2, 3 ...
+    # for ~940 KB and then hits 'X', so inference from the first rows picks
+    # Int64 and the read fails. They are a few MB at most, so scanning is cheap.
+    return pl.read_csv(path, schema_overrides={FEATURE: pl.String}, infer_schema_length=None)
 
 
 def _read_matrix(path: Path) -> pl.DataFrame:
