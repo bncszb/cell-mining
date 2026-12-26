@@ -10,7 +10,7 @@ from scipy import stats
 from scipy.cluster import hierarchy
 from scipy.spatial.distance import squareform
 
-from cell_mining import data, matrices
+from cell_mining import matrices
 
 
 @dataclass
@@ -40,20 +40,9 @@ class LeanPairRow:
     n: int
 
 
-@dataclass
-class InfoRow:
-    """One feature of the stacked matrix; schema for ``feature_matrix`` info."""
-
-    feature: str
-    type: str
-    id: str
-    name: str
-
-
 # Passing these as pl.DataFrame(schema=...) validates columns and dtypes.
 PAIR_SCHEMA = get_type_hints(PairRow)
 LEAN_SCHEMA = get_type_hints(LeanPairRow)
-INFO_SCHEMA = get_type_hints(InfoRow)
 
 #: How close to 1 counts as perfect, for ``rank_pairs(drop_perfect=True)``.
 #:
@@ -64,118 +53,6 @@ INFO_SCHEMA = get_type_hints(InfoRow)
 #: either below 1e-13 (937 pairs, duplicate measurements) or above 1e-8 (every
 #: other pair), with nothing in between; 1e-12 sits in that empty band.
 PERFECT_ATOL = 1e-12
-
-
-def minority_at_least(values: np.ndarray, k: int) -> np.ndarray:
-    """Whether each row has at least ``k`` values differing from its commonest one.
-
-    A feature that is one value in all but a line or two carries almost no
-    information, yet correlates perfectly with any other feature that happens to
-    break at the same line: ``xsq:OR4C11`` is zero in 59 of 60 cell lines, and
-    its r against a two-valued drug column is exactly 1. Counting *distinct*
-    values does not catch this — 52 zeros plus three different values is four
-    distinct values and still three informative lines — so count the lines that
-    sit away from the modal value instead.
-
-    Args:
-        values: (features x cell lines), NaN where not measured.
-        k: how many lines must differ from the modal value.
-
-    Returns:
-        A boolean per row. Rows measured in fewer than ``k`` lines are False.
-    """
-    rows, lines = values.shape
-    n = np.isfinite(values).sum(axis=1)
-    if k <= 0:
-        return np.ones(rows, dtype=bool)
-
-    # Sorted ascending, NaN last, so the n measured values occupy [0, n).
-    xs = np.sort(values, axis=1)
-    # The modal value is a run of equal values in xs. Rejecting a row means
-    # finding a run of length >= n - k + 1, and a run that long must cover one
-    # of the k windows starting at j = 0 .. k-1 -- so k comparisons settle it,
-    # whatever n is, rather than a tally per distinct value.
-    index = np.arange(rows)
-    big_run = np.zeros(rows, dtype=bool)
-    enough = n >= k
-    for j in range(min(k, lines)):
-        far = j + n - k  # the other end of a run of length n - k + 1
-        ok = enough & (far < lines) & (far >= j)
-        hit = np.zeros(rows, dtype=bool)
-        hit[ok] = xs[index[ok], j] == xs[index[ok], far[ok]]
-        big_run |= hit
-    return enough & ~big_run
-
-
-def feature_matrix(
-    package: str,
-    types: list[str],
-    *,
-    min_valid: int = 50,
-    top_var: int | None = None,
-    min_mutated: int = 3,
-    min_minority: int = 3,
-) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Stack data types into one wide features x cell lines matrix.
-
-    Args:
-        package: exported data package, e.g. "rcellminerData".
-        types: molecular data types and/or "act" (drug activity).
-        min_valid: keep features measured in at least this many cell lines.
-        top_var: keep only the N most variable features per type; None keeps all.
-        min_mutated: for "mut", require at least this many mutated cell lines.
-        min_minority: require this many cell lines to differ from the feature's
-            modal value, for every type. The same rule as ``min_mutated``, which
-            is why "mut" is unaffected by it, generalised to the types that
-            needed it too: it drops 571 "xsq" and 606 "act" features and nothing
-            else. See :func:`minority_at_least`.
-
-    Returns:
-        (matrix, info): matrix has a ``feature`` column ("type:id") plus one
-        column per cell line; info follows :class:`InfoRow`.
-    """
-    mats, infos = [], []
-    for t in types:
-        if t == "act":
-            df = data.drug_activity(package)
-            annot = data.drug_annot(package)
-            names = dict(zip(annot[matrices.FEATURE], annot["NAME"], strict=True)) if "NAME" in annot.columns else {}
-        else:
-            df = data.mol(package, t)
-            names = {}
-
-        values = df.select(matrices.cell_lines(df)).to_numpy()
-        finite = np.isfinite(values)
-        keep = finite.sum(axis=1) >= min_valid
-        if t == "mut":
-            keep &= (np.where(finite, values, 0.0) > 0).sum(axis=1) >= min_mutated
-
-        measured = np.where(finite, values, np.nan)
-        keep &= minority_at_least(measured, min_minority)
-
-        var = np.nanvar(measured, axis=1)
-        keep &= np.isfinite(var) & (var > 0)
-        if top_var is not None and keep.sum() > top_var:
-            best = np.where(keep, var, -np.inf).argsort()[::-1][:top_var]
-            keep = np.zeros_like(keep)
-            keep[best] = True
-
-        sub = df.filter(keep)
-        ids = sub.get_column(matrices.FEATURE).to_list()
-        mats.append(sub.with_columns((pl.lit(f"{t}:") + pl.col(matrices.FEATURE)).alias(matrices.FEATURE)))
-        infos.append(
-            pl.DataFrame(
-                {
-                    "feature": [f"{t}:{i}" for i in ids],
-                    "type": [t] * len(ids),
-                    "id": ids,
-                    "name": [str(names.get(i, i)) for i in ids],
-                },
-                schema=INFO_SCHEMA,
-            )
-        )
-
-    return pl.concat(mats), pl.concat(infos)
 
 
 def _prepare(matrix: pl.DataFrame) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray]:

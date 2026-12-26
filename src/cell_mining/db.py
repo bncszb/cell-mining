@@ -17,6 +17,7 @@ from sqlalchemy import (
     delete,
     event,
     func,
+    inspect,
     select,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
@@ -246,11 +247,42 @@ def matrix_table(dataset: Dataset, type: str, lines: list[str]) -> Table:
 
 
 def matrix(dataset: Dataset, type: str, eng: Engine | None = None) -> pl.DataFrame:
-    """One type's wide matrix, as :mod:`cell_mining.ingest` loaded it."""
+    """One type's wide matrix, as :mod:`cell_mining.ingest` loaded it.
+
+    The schema is declared, not inferred: a cell line measured in no feature at
+    all reads back as Null, and stacking that against another type then fails.
+    """
+    eng = eng or create()
+    name = matrix_name(dataset, dataset.check(type))
+    columns = [c["name"] for c in inspect(eng).get_columns(name)]
+    schema = {c: (pl.String if c == "feature" else pl.Float64) for c in columns}
+    with eng.connect() as conn:
+        return pl.read_database(f"select * from {_quote(name)}", conn, schema_overrides=schema)
+
+
+def matrix_keys(dataset: Dataset, type: str, eng: Engine | None = None) -> pl.Series:
+    """One type's feature ids, without reading its values."""
     eng = eng or create()
     name = matrix_name(dataset, dataset.check(type))
     with eng.connect() as conn:
-        return pl.read_database(f'select * from "{name}"', conn)
+        return pl.read_database(
+            f"select feature from {_quote(name)}", conn, schema_overrides={"feature": pl.String}
+        ).get_column("feature")
+
+
+def has_matrix(dataset: Dataset, type: str, eng: Engine | None = None) -> bool:
+    """Whether this type's matrix has been ingested."""
+    eng = eng or create()
+    return inspect(eng).has_table(matrix_name(dataset, type))
+
+
+def feature_names(dataset: Dataset, eng: Engine | None = None) -> dict[str, str]:
+    """``key`` to readable name for the dataset's features."""
+    eng = eng or create()
+    types = list(dataset.types)
+    with session(eng) as s:
+        rows = s.execute(select(Feature.key, Feature.name).where(Feature.type.in_(types))).all()
+    return {key: name for key, name in rows if name}
 
 
 def feature_ids(eng: Engine | None = None) -> pl.DataFrame:

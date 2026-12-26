@@ -78,6 +78,20 @@ TYPE_LABELS = {
 print("full run" if FULL else f"development run, {SUBSET} features per type")
 
 # %% [markdown]
+# ## Into the store
+#
+# The exported CSVs are read once into SQLite and never again: every matrix
+# below comes from the database, so the published tables and the queries can
+# never disagree. `ensure` is idempotent, so re-running costs nothing once the
+# matrices are in.
+
+# %%
+engine = db.create()
+loaded = ingest.ensure(DATASET, engine, types=TYPES)
+print(f"ingested {sum(loaded.values()):,} rows across {len(loaded)} types" if loaded else "already in the store")
+print(f"{db.url()}")
+
+# %% [markdown]
 # ## The feature set
 #
 # `MIN_MINORITY` drops features that hold one value in all but a line or two.
@@ -91,8 +105,8 @@ print("full run" if FULL else f"development run, {SUBSET} features per type")
 # `act`.
 
 # %%
-matrix, info = correlation.feature_matrix(
-    PACKAGE, TYPES, min_valid=MIN_VALID, top_var=SUBSET, min_minority=MIN_MINORITY
+matrix, info = matrices.feature_matrix(
+    DATASET, TYPES, eng=engine, min_valid=MIN_VALID, top_var=SUBSET, min_minority=MIN_MINORITY
 )
 n_features = matrix.height
 print(f"{n_features:,} features x {len(matrices.cell_lines(matrix))} cell lines")
@@ -109,8 +123,8 @@ info.group_by("type", maintain_order=True).len("features").with_columns(
 # `1 - r`. The coloured bar on the left marks each feature's data type.
 
 # %%
-hm_matrix, hm_info = correlation.feature_matrix(
-    PACKAGE, TYPES, min_valid=MIN_VALID, top_var=HEATMAP_PER_TYPE, min_minority=MIN_MINORITY
+hm_matrix, hm_info = matrices.feature_matrix(
+    DATASET, TYPES, eng=engine, min_valid=MIN_VALID, top_var=HEATMAP_PER_TYPE, min_minority=MIN_MINORITY
 )
 hm_r, _ = correlation.pearson(hm_matrix, min_n=MIN_N)
 order = correlation.cluster_order(hm_r)
@@ -246,9 +260,6 @@ plt.show()
 
 # %%
 if FULL:
-    engine = db.create()
-    print(f"{ingest.cell_lines(DATASET, engine):,} cell lines")
-    print(f"{ingest.features(info, DATASET, engine):,} features")
     # replace: this run's pairs are the whole truth, so clear the previous run's.
     loaded = db.load_correlations(lean, engine, info=info, replace=True)
     where = db.url()

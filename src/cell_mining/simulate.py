@@ -23,7 +23,7 @@ from typing import Literal
 import numpy as np
 import polars as pl
 
-from cell_mining import correlation, matrices
+from cell_mining import matrices
 
 N = 60
 Kind = Literal["correlation", "gap", "lethality"]
@@ -103,7 +103,7 @@ def corr_degenerate(seed: int = 17) -> Scenario:
     The real pair this copies is ``xsq:OR4C11`` against ``act:127442``: 53 of
     their 54 shared lines hold one value each, LE:RPMI-8226 holds another, and
     Pearson reads 1.0. Drop that one line and neither feature varies at all.
-    Caught by :func:`cell_mining.correlation.minority_at_least`, not by a cut
+    Caught by :func:`cell_mining.matrices.minority_at_least`, not by a cut
     on |r|, since the value is a genuine 1.
     """
     a = np.zeros(N)
@@ -259,11 +259,11 @@ def from_array(features: list[str], values: np.ndarray) -> tuple[pl.DataFrame, p
     ids = [f.removeprefix("sim:") for f in features]
     info = pl.DataFrame(
         {"feature": features, "type": ["sim"] * len(features), "id": ids, "name": ids},
-        schema=correlation.INFO_SCHEMA,
+        schema=matrices.INFO_SCHEMA,
     )
     return matrix, info
 
 
 def to_matrix(scenarios: list[Scenario]) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Stack scenarios into (matrix, info), like ``correlation.feature_matrix`` returns."""
+    """Stack scenarios into (matrix, info), like ``matrices.feature_matrix`` returns."""
     return from_array([f for s in scenarios for f in s.features], np.concatenate([s.values for s in scenarios]))

@@ -41,7 +41,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 
-from cell_mining import correlation, datasets, distribution, ingest, matrices, reports
+from cell_mining import datasets, db, distribution, ingest, matrices, reports
 
 pl.Config(set_tbl_rows=30, set_tbl_width_chars=170, set_fmt_str_lengths=38)
 
@@ -61,11 +61,15 @@ N_PROFILES = 12  # features drawn in the strip plot
 TYPES = [t for t in DATASET.mol_types if t != "exo"] + ["act"]
 
 # %%
-matrix, info = correlation.feature_matrix(PACKAGE, TYPES, min_valid=MIN_VALID)
+engine = db.create()
+loaded = ingest.ensure(DATASET, engine, types=TYPES)
+print(f"ingested {sum(loaded.values()):,} rows across {len(loaded)} types" if loaded else "already in the store")
+
+matrix, info = matrices.feature_matrix(DATASET, TYPES, eng=engine, min_valid=MIN_VALID)
 print(f"{matrix.height:,} features x {len(matrices.cell_lines(matrix))} cell lines")
 
 gaps = distribution.biggest_gap(matrix, info, min_group=MIN_GROUP, min_valid=MIN_VALID)
-yardstick = distribution.expected_gap_frac(60, MIN_GROUP)
+yardstick = distribution.expected_gap_frac(DATASET.n_lines, MIN_GROUP)
 print(f"{gaps.height:,} of {matrix.height:,} features scored")
 print("(the rest have no gap at all: every permitted split is between equal values)")
 print(f"evenly spread values would give gap_frac ~ {yardstick:.3f}")

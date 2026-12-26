@@ -72,7 +72,7 @@ def biggest_gap(
     """Rank features by the widest gap in their values, relative to their range.
 
     Args:
-        matrix: wide feature matrix, as from ``correlation.feature_matrix``.
+        matrix: wide feature matrix, as from ``matrices.feature_matrix``.
         info: the matching info table (feature, type, id, name).
         min_group: smallest group either side of the gap, so an edge outlier
             is not reported as a split.

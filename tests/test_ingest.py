@@ -37,6 +37,14 @@ def fake(
         d / "drug" / "act.csv.gz",
         pl.DataFrame({"feature": ["756455"], **{c: [float(i)] for i, c in enumerate(LINES)}}),
     )
+    write_csv(
+        d / "drug" / "act_annot.csv.gz",
+        pl.DataFrame({"feature": ["756455"], "NSC": ["756455"], "NAME": ["sb-476429-a"]}),
+    )
+    write_csv(
+        d / "mol" / "exp_annot.csv.gz",
+        pl.DataFrame({"feature": ["TP53", "SLFN11"], "Chromosome": ["17", "17"], "Start": [7668402, 33678000]}),
+    )
     return export
 
 
@@ -103,3 +111,78 @@ def test_each_dataset_gets_its_own_matrix_table(
 def test_matrix_rejects_a_type_the_dataset_lacks(fake: Path) -> None:
     with pytest.raises(KeyError, match="no 'cop'"):
         db.matrix(datasets.load("fake"), "cop", db.create(where="sqlite://"))
+
+
+def test_features_carry_drug_names_and_gene_fallbacks(fake: Path) -> None:
+    """A drug gets its annotated name; a gene is its own name."""
+    d = datasets.load("fake")
+    eng = db.create(where="sqlite://")
+    ingest.matrices(d, eng)
+    assert ingest.features(d, eng) == 3
+    assert db.feature_names(d, eng) == {"exp:TP53": "TP53", "exp:SLFN11": "SLFN11", "act:756455": "sb-476429-a"}
+
+
+def test_features_need_the_matrices_first(fake: Path) -> None:
+    """Ids come from the matrix tables, so an empty store says so plainly."""
+    d = datasets.load("fake")
+    eng = db.create(where="sqlite://")
+    assert not db.has_matrix(d, "exp", eng)
+    with pytest.raises(LookupError, match="run ingest.matrices or ingest.ensure first"):
+        ingest.features(d, eng)
+
+
+def test_features_carry_the_locus_from_the_annotation(fake: Path) -> None:
+    """A later genomic-distance filter needs position without re-reading the export."""
+    d = datasets.load("fake")
+    eng = db.create(where="sqlite://")
+    ingest.ensure(d, eng)
+    with db.session(eng) as s:
+        tp53 = s.query(db.Feature).filter_by(key="exp:TP53").one()
+        assert (tp53.chromosome, tp53.start) == ("17", 7668402)
+        drug = s.query(db.Feature).filter_by(key="act:756455").one()
+        assert drug.chromosome is None  # drugs have no locus
+
+
+def test_ensure_is_idempotent(fake: Path) -> None:
+    d = datasets.load("fake")
+    eng = db.create(where="sqlite://")
+    assert ingest.ensure(d, eng) == {"exp": 2, "act": 1}
+    assert ingest.ensure(d, eng) == {}
+    assert db.matrix(d, "exp", eng).height == 2
+
+
+def test_ensure_loads_only_what_is_missing(fake: Path) -> None:
+    d = datasets.load("fake")
+    eng = db.create(where="sqlite://")
+    ingest.ensure(d, eng, types=["exp"])
+    assert ingest.ensure(d, eng) == {"act": 1}
+
+
+def test_ensure_loads_the_cell_lines_too(fake: Path) -> None:
+    d = datasets.load("fake")
+    eng = db.create(where="sqlite://")
+    ingest.ensure(d, eng, types=["exp"])
+    with db.session(eng) as s:
+        assert s.query(db.CellLine).count() == len(LINES)
+
+
+def test_a_wholly_unmeasured_cell_line_stays_float(
+    fake: Path,
+    write_manifest: Callable[..., Path],
+    write_csv: Callable[[Path, pl.DataFrame], None],
+) -> None:
+    """An all-null column reads back as Null unless the schema is declared, and
+    stacking it against another type then fails. The sarcoma panel has one."""
+    d = write_manifest(fake, "blank", len(LINES), ["exp", "mir"], [])
+    values = {c: [1.0, 2.0] for c in LINES} | {LINES[0]: [None, None]}
+    write_csv(d / "mol" / "exp.csv.gz", pl.DataFrame({"feature": ["A", "B"], **values}))
+    write_csv(d / "mol" / "mir.csv.gz", pl.DataFrame({"feature": ["M"], **{c: [3.0] for c in LINES}}))
+
+    dataset = datasets.load("blank")
+    eng = db.create(where="sqlite://")
+    ingest.matrices(dataset, eng)
+    back = db.matrix(dataset, "exp", eng)
+    assert back.schema[LINES[0]] == pl.Float64
+    assert back[LINES[0]].to_list() == [None, None]
+    # the failure this guards: concat across types
+    assert pl.concat([back, db.matrix(dataset, "mir", eng)], how="vertical").height == 3

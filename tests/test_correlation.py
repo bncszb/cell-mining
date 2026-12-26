@@ -168,13 +168,13 @@ def test_minority_rejects_the_degenerate_pair(scenarios):
     """Flat but for one line: r = 1, and only this rule catches it."""
     values = scenarios["corr_degenerate"].values
     assert np.corrcoef(values)[0, 1] == 1.0
-    assert not correlation.minority_at_least(values, 3).any()
-    assert correlation.minority_at_least(values, 1).all()
+    assert not matrices.minority_at_least(values, 3).any()
+    assert matrices.minority_at_least(values, 1).all()
 
 
 def test_minority_keeps_real_signal(scenarios):
     for name in ("corr_strong_pos", "corr_strong_neg", "corr_moderate", "corr_none", "corr_duplicate"):
-        assert correlation.minority_at_least(scenarios[name].values, 5).all(), name
+        assert matrices.minority_at_least(scenarios[name].values, 5).all(), name
 
 
 def test_minority_counts_lines_not_distinct_values():
@@ -182,15 +182,15 @@ def test_minority_counts_lines_not_distinct_values():
     row = np.zeros((1, simulate.N))
     row[0, :3] = [1.0, 2.0, 3.0]
     assert len(np.unique(row)) == 4
-    assert correlation.minority_at_least(row, 3)[0]
-    assert not correlation.minority_at_least(row, 4)[0]
+    assert matrices.minority_at_least(row, 3)[0]
+    assert not matrices.minority_at_least(row, 4)[0]
 
 
 def test_minority_ignores_unmeasured_lines():
     row = np.full((1, simulate.N), np.nan)
     row[0, :10] = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1]
-    assert correlation.minority_at_least(row, 3)[0]
-    assert not correlation.minority_at_least(row, 4)[0]
+    assert matrices.minority_at_least(row, 3)[0]
+    assert not matrices.minority_at_least(row, 4)[0]
 
 
 @pytest.mark.parametrize("k", [0, 1, 2, 3, 5, 15])
@@ -199,9 +199,9 @@ def test_minority_matches_brute_force(k):
     for _ in range(40):
         values = rng.integers(0, 3, (5, int(rng.integers(1, 14)))).astype(float)
         values[rng.random(values.shape) < 0.25] = np.nan
-        np.testing.assert_array_equal(correlation.minority_at_least(values, k), brute_minority(values, k))
+        np.testing.assert_array_equal(matrices.minority_at_least(values, k), brute_minority(values, k))
 
 
 def test_minority_handles_fewer_lines_than_k():
-    assert not correlation.minority_at_least(np.zeros((1, 2)), 5)[0]
-    assert correlation.minority_at_least(np.zeros((1, 2)), 0)[0]
+    assert not matrices.minority_at_least(np.zeros((1, 2)), 5)[0]
+    assert matrices.minority_at_least(np.zeros((1, 2)), 0)[0]

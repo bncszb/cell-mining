@@ -135,35 +135,86 @@ def cell_lines(dataset: Dataset, eng: Engine | None = None) -> int:
     return db.insert_rows(eng, "cell_line", columns, rows, db.BATCH, conflict_key="name")
 
 
-def features(info: pl.DataFrame, dataset: Dataset, eng: Engine | None = None) -> int:
-    """Load features from a :func:`cell_mining.correlation.feature_matrix` info table.
+#: Columns of the ``feature`` table, in insert order.
+FEATURE_COLUMNS = ["key", "type", "gene", "name", "chromosome", "start", "end", "cytoband"]
 
-    Genomic position is joined on from each type's annotation, so a later
-    distance filter has it without re-reading the exports.
+
+def names(dataset: Dataset, type: str) -> dict[str, str]:
+    """Readable name per feature id, where the annotation carries one.
+
+    Only drugs do: an NSC id says nothing, where a molecular feature's id is
+    already its gene symbol.
+    """
+    if type not in dataset.drug_types:
+        return {}
+    annot = read_annot(dataset, type)
+    if "NAME" not in annot.columns:
+        return {}
+    return {k: v for k, v in zip(annot[FEATURE], annot["NAME"], strict=True) if v}
+
+
+def _feature_rows(dataset: Dataset, type: str, eng: Engine) -> pl.DataFrame:
+    """One type's rows for the ``feature`` table, keyed ``type:id``."""
+    named = names(dataset, type)
+    out = pl.DataFrame({"gene": db.matrix_keys(dataset, type, eng)}).with_columns(
+        key=pl.lit(f"{type}:") + pl.col("gene"),
+        type=pl.lit(type),
+        # Falls back to the id: a molecular feature's id is its gene symbol, and
+        # a drug with no annotated name has only its NSC.
+        name=pl.col("gene").replace_strict(named, default=None).fill_null(pl.col("gene")),
+    )
+    if type in dataset.drug_types:  # drugs have no locus
+        return out.with_columns(
+            chromosome=pl.lit(None, pl.String),
+            start=pl.lit(None, pl.Int64),
+            end=pl.lit(None, pl.Int64),
+            cytoband=pl.lit(None, pl.String),
+        )
+    return out.join(coordinates(dataset, type), left_on="gene", right_on=FEATURE, how="left")
+
+
+def features(dataset: Dataset, eng: Engine | None = None, *, types: list[str] | None = None) -> int:
+    """Load every ingested feature, with its name and locus.
+
+    Reads ids from the matrix tables, so :func:`matrices` runs first. Upserts on
+    key, keeping each feature's id and anything citing it.
     """
     eng = eng or db.create()
-    coords = pl.concat(
-        [
-            coordinates(dataset, t).with_columns(type=pl.lit(t))
-            for t in info.get_column("type").unique().to_list()
-            if t not in dataset.drug_types  # drugs have no locus
-        ],
-        how="vertical",
-    )
-    joined = info.join(coords, left_on=["id", "type"], right_on=[FEATURE, "type"], how="left").select(
-        pl.col("feature").alias("key"),
-        "type",
-        pl.col("id").alias("gene"),
-        "name",
-        "chromosome",
-        "start",
-        "end",
-        "cytoband",
-    )
-    columns = ["key", "type", "gene", "name", "chromosome", "start", "end", "cytoband"]
+    wanted = list(types or dataset.types)
+    present = [t for t in wanted if db.has_matrix(dataset, t, eng)]
+    if not present:
+        raise LookupError(f"no matrix in the store for {', '.join(wanted)}; run ingest.matrices or ingest.ensure first")
+    rows = pl.concat([_feature_rows(dataset, t, eng) for t in present], how="vertical")
     return db.insert_rows(
-        eng, "feature", columns, list(joined.select(columns).iter_rows()), db.BATCH, conflict_key="key"
+        eng,
+        "feature",
+        FEATURE_COLUMNS,
+        list(rows.select(FEATURE_COLUMNS).iter_rows()),
+        db.BATCH,
+        conflict_key="key",
     )
+
+
+def ensure(
+    dataset: Dataset,
+    eng: Engine | None = None,
+    *,
+    types: list[str] | None = None,
+) -> dict[str, int]:
+    """Load whatever is not in the store yet. Returns rows loaded per type.
+
+    Idempotent, so a notebook can call it every run: a type already ingested is
+    skipped, and an empty result means there was nothing to do.
+    """
+    eng = eng or db.create()
+    wanted = list(types or dataset.types)
+    missing = [t for t in wanted if not db.has_matrix(dataset, t, eng)]
+    if not missing:
+        return {}
+    cell_lines(dataset, eng)
+    loaded = matrices(dataset, eng, types=missing)
+    features(dataset, eng, types=missing)
+    return loaded
 
 
 def matrices(
