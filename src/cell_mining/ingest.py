@@ -117,7 +117,8 @@ def coordinates(dataset: Dataset, type: str) -> pl.DataFrame:
 def cell_lines(dataset: Dataset, eng: Engine | None = None) -> int:
     """Load the dataset's cell lines from its samples table.
 
-    Upserts on name, so re-running keeps each line's id and anything citing it.
+    Upserts on (package, name), so re-running keeps each line's id and anything
+    citing it, and another dataset's panel is left alone.
     """
     eng = eng or db.create()
     samples = read_samples(dataset)
@@ -132,11 +133,11 @@ def cell_lines(dataset: Dataset, eng: Engine | None = None) -> int:
         )
     )
     columns = ["name", "tissue", "tissue_detail", "package"]
-    return db.insert_rows(eng, "cell_line", columns, rows, db.BATCH, conflict_key="name")
+    return db.insert_rows(eng, "cell_line", columns, rows, db.BATCH, conflict_key=("package", "name"))
 
 
 #: Columns of the ``feature`` table, in insert order.
-FEATURE_COLUMNS = ["key", "type", "gene", "name", "chromosome", "start", "end", "cytoband"]
+FEATURE_COLUMNS = ["package", "key", "type", "gene", "name", "chromosome", "start", "end", "cytoband"]
 
 
 def names(dataset: Dataset, type: str) -> dict[str, str]:
@@ -157,6 +158,7 @@ def _feature_rows(dataset: Dataset, type: str, eng: Engine) -> pl.DataFrame:
     """One type's rows for the ``feature`` table, keyed ``type:id``."""
     named = names(dataset, type)
     out = pl.DataFrame({"gene": db.matrix_keys(dataset, type, eng)}).with_columns(
+        package=pl.lit(dataset.package),
         key=pl.lit(f"{type}:") + pl.col("gene"),
         type=pl.lit(type),
         # Falls back to the id: a molecular feature's id is its gene symbol, and
@@ -177,7 +179,7 @@ def features(dataset: Dataset, eng: Engine | None = None, *, types: list[str] | 
     """Load every ingested feature, with its name and locus.
 
     Reads ids from the matrix tables, so :func:`matrices` runs first. Upserts on
-    key, keeping each feature's id and anything citing it.
+    (package, key), keeping each feature's id and anything citing it.
     """
     eng = eng or db.create()
     wanted = list(types or dataset.types)
@@ -191,7 +193,7 @@ def features(dataset: Dataset, eng: Engine | None = None, *, types: list[str] | 
         FEATURE_COLUMNS,
         list(rows.select(FEATURE_COLUMNS).iter_rows()),
         db.BATCH,
-        conflict_key="key",
+        conflict_key=("package", "key"),
     )
 
 

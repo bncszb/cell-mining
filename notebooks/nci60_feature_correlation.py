@@ -261,7 +261,7 @@ plt.show()
 # %%
 if FULL:
     # replace: this run's pairs are the whole truth, so clear the previous run's.
-    loaded = db.load_correlations(lean, engine, info=info, replace=True)
+    loaded = db.load_correlations(lean, DATASET, engine, info=info, replace=True)
     where = db.url()
     on_disk = Path(where.removeprefix("sqlite:///")) if where.startswith("sqlite:///") else None
     size = f" ({on_disk.stat().st_size / 1e9:.2f} GB)" if on_disk and on_disk.exists() else ""
@@ -283,7 +283,7 @@ else:
 # %%
 if FULL:
     for gene in ("xsq:SLFN11", "exp:SLFN11"):
-        hits = db.partners(gene, engine, limit=8)
+        hits = db.partners(DATASET, gene, engine, limit=8)
         print(f"{gene}: {hits.height} of its strongest partners")
         for row in hits.iter_rows(named=True):
             print(f"  {row['feature']:<28} {(row['name'] or '')[:26]:<28} r = {row['r']:+.3f}")

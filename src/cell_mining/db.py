@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Generator, Sequence
 from contextlib import contextmanager
 
 import polars as pl
@@ -13,6 +13,7 @@ from sqlalchemy import (
     MetaData,
     String,
     Table,
+    UniqueConstraint,
     create_engine,
     delete,
     event,
@@ -38,12 +39,17 @@ class Base(DeclarativeBase):
 
 
 class CellLine(Base):
-    """One of the panel's cell lines, e.g. ``BR:MCF7``."""
+    """One of a panel's cell lines, e.g. ``BR:MCF7``.
+
+    Unique per package, not globally: the same line appears in more than one
+    dataset, measured differently each time.
+    """
 
     __tablename__ = "cell_line"
+    __table_args__ = (UniqueConstraint("package", "name"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String, unique=True, index=True)
+    name: Mapped[str] = mapped_column(String, index=True)
     tissue: Mapped[str | None] = mapped_column(String, index=True)
     tissue_detail: Mapped[str | None]
     package: Mapped[str] = mapped_column(String, index=True)
@@ -58,12 +64,17 @@ class Feature(Base):
     Genomic coordinates are carried because neighbouring features correlate by
     construction — adjacent genes share a copy-number segment — so telling a
     finding from an artifact needs to know how far apart two features sit.
+
+    ``key`` is unique per package, not globally: two datasets both measure
+    ``exp:TP53`` and they are different features, over different cell lines.
     """
 
     __tablename__ = "feature"
+    __table_args__ = (UniqueConstraint("package", "key"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    key: Mapped[str] = mapped_column(String, unique=True, index=True)
+    package: Mapped[str] = mapped_column(String, index=True)
+    key: Mapped[str] = mapped_column(String, index=True)
     type: Mapped[str] = mapped_column(String, index=True)
     gene: Mapped[str] = mapped_column(String, index=True)
     name: Mapped[str | None]
@@ -151,9 +162,30 @@ def session(eng: Engine | None = None) -> Generator[Session]:
             raise
 
 
+def check_schema(eng: Engine) -> None:
+    """Raise if an existing table is missing a declared column.
+
+    ``create_all`` only creates what is absent, so a store written before a
+    column was added keeps its old shape and fails at the insert with a bare
+    "no such column". There are no migrations here: the store is derived from
+    the export, so the fix is to rebuild it.
+    """
+    insp = inspect(eng)
+    for name, table in Base.metadata.tables.items():
+        if not insp.has_table(name):
+            continue
+        missing = {c.name for c in table.columns} - {c["name"] for c in insp.get_columns(name)}
+        if missing:
+            raise RuntimeError(
+                f"{name} in {eng.url} is missing {', '.join(sorted(missing))}: it predates the current schema. "
+                f"Delete the store and re-run ingest."
+            )
+
+
 def create(eng: Engine | None = None, where: str | None = None) -> Engine:
-    """Create any missing tables and return the engine."""
+    """Create any missing tables, check the rest still match, and return the engine."""
     eng = eng or engine(where)
+    check_schema(eng)
     Base.metadata.create_all(eng)
     return eng
 
@@ -174,7 +206,7 @@ def insert_rows(
     rows: list[tuple],
     batch: int = BATCH,
     *,
-    conflict_key: str | None = None,
+    conflict_key: str | Sequence[str] | None = None,
 ) -> int:
     """Insert tuples through the driver, which the ORM path is far too slow for.
 
@@ -183,8 +215,8 @@ def insert_rows(
     more than the insert itself.
 
     Args:
-        conflict_key: a unique column to upsert on, keeping the existing row's
-            id. Required for any table something else references by id:
+        conflict_key: the unique column, or columns, to upsert on, keeping the
+            existing row's id. Required for any table something else cites by id:
             ``INSERT OR REPLACE`` would delete the row and insert a new one with
             a *new* id, leaving every pair that cites the old id pointing at
             nothing. Without it, a clashing row is replaced outright, which is
@@ -195,10 +227,12 @@ def insert_rows(
     placeholders = ", ".join("?" * len(columns))
     names = ", ".join(_quote(c) for c in columns)
     if conflict_key:
-        updates = ", ".join(f"{_quote(c)} = excluded.{_quote(c)}" for c in columns if c != conflict_key)
+        keys = [conflict_key] if isinstance(conflict_key, str) else list(conflict_key)
+        updates = ", ".join(f"{_quote(c)} = excluded.{_quote(c)}" for c in columns if c not in keys)
+        target = ", ".join(_quote(k) for k in keys)
         sql = (
             f"INSERT INTO {_quote(table)} ({names}) VALUES ({placeholders}) "
-            f"ON CONFLICT({_quote(conflict_key)}) DO UPDATE SET {updates}"
+            f"ON CONFLICT({target}) DO UPDATE SET {updates}"
         )
     else:
         sql = f"INSERT OR REPLACE INTO {_quote(table)} ({names}) VALUES ({placeholders})"
@@ -279,17 +313,20 @@ def has_matrix(dataset: Dataset, type: str, eng: Engine | None = None) -> bool:
 def feature_names(dataset: Dataset, eng: Engine | None = None) -> dict[str, str]:
     """``key`` to readable name for the dataset's features."""
     eng = eng or create()
-    types = list(dataset.types)
     with session(eng) as s:
-        rows = s.execute(select(Feature.key, Feature.name).where(Feature.type.in_(types))).all()
+        rows = s.execute(select(Feature.key, Feature.name).where(Feature.package == dataset.package)).all()
     return {key: name for key, name in rows if name}
 
 
-def feature_ids(eng: Engine | None = None) -> pl.DataFrame:
-    """``key`` to ``id`` for every stored feature, for joining before a load."""
+def feature_ids(dataset: Dataset, eng: Engine | None = None) -> pl.DataFrame:
+    """``key`` to ``id`` for one dataset's features, for joining before a load.
+
+    Scoped to the dataset because ``key`` is only unique within one: joining on
+    a key across packages would map a pair onto another panel's feature.
+    """
     eng = eng or create()
     with session(eng) as s:
-        rows = s.execute(select(Feature.key, Feature.id)).all()
+        rows = s.execute(select(Feature.key, Feature.id).where(Feature.package == dataset.package)).all()
     return pl.DataFrame(
         {"key": [r[0] for r in rows], "id": [r[1] for r in rows]},
         schema={"key": pl.String, "id": pl.Int64},
@@ -298,6 +335,7 @@ def feature_ids(eng: Engine | None = None) -> pl.DataFrame:
 
 def load_correlations(
     pairs: pl.DataFrame,
+    dataset: Dataset,
     eng: Engine | None = None,
     *,
     info: pl.DataFrame | None = None,
@@ -317,7 +355,7 @@ def load_correlations(
     ``feature``, and p follows from r and n.
 
     Args:
-        replace: empty the table first. A run with a different ``min_abs_r`` or
+        replace: drop this dataset's stored pairs first. A run with a different ``min_abs_r`` or
             feature set writes a different set of pairs, and without this the
             leftovers from the previous one stay and silently join the results.
 
@@ -325,7 +363,7 @@ def load_correlations(
         KeyError: if a pair names a feature that is not loaded.
     """
     eng = eng or create()
-    ids = feature_ids(eng)
+    ids = feature_ids(dataset, eng)
 
     if info is not None:
         lookup = (
@@ -335,7 +373,7 @@ def load_correlations(
         if unknown.height:
             raise KeyError(
                 f"{unknown.height} features of info are not in the database, "
-                f"e.g. {unknown.row(0, named=True)['key']}; load_features first"
+                f"e.g. {unknown.row(0, named=True)['key']}; run ingest.features first"
             )
         mapped = (
             pairs.select("a", "b", "r", "n")
@@ -355,7 +393,7 @@ def load_correlations(
     if missing.height:
         raise KeyError(
             f"{missing.height} pairs name features not in the database, "
-            f"e.g. {missing.row(0, named=True)[culprit]}; load_features first"
+            f"e.g. {missing.row(0, named=True)[culprit]}; run ingest.features first"
         )
 
     # One row per unordered pair: store it with the lower id first.
@@ -366,14 +404,18 @@ def load_correlations(
         "n",
     )
     if replace:
+        # This dataset's pairs only: another package's ranking lives in the same
+        # table and is not what this run supersedes.
+        mine = select(Feature.id).where(Feature.package == dataset.package).scalar_subquery()
         with session(eng) as s:
-            s.execute(delete(Correlation))
+            s.execute(delete(Correlation).where(Correlation.feature_a_id.in_(mine)))
 
     columns = ["feature_a_id", "feature_b_id", "r", "n"]
     return insert_rows(eng, "correlation", columns, list(ordered.iter_rows()), batch)
 
 
 def partners(
+    dataset: Dataset,
     key: str,
     eng: Engine | None = None,
     *,
@@ -389,6 +431,8 @@ def partners(
     *other* feature either way.
 
     Args:
+        dataset: the package to look the key up in, and the only one whose
+            partners are returned.
         key: the feature to look up, e.g. ``"xsq:SLFN11"``.
         limit: rows to return; None for all of them.
         min_abs_r: keep only partners at least this strongly correlated.
@@ -400,7 +444,7 @@ def partners(
     """
     eng = eng or create()
     with session(eng) as s:
-        fid = s.scalar(select(Feature.id).where(Feature.key == key))
+        fid = s.scalar(select(Feature.id).where(Feature.package == dataset.package, Feature.key == key))
         if fid is None:
             return pl.DataFrame(schema=PARTNER_SCHEMA)
 
@@ -417,6 +461,7 @@ def partners(
         q = (
             select(Feature.key, Feature.type, Feature.name, both.c.r, both.c.n)
             .join(Feature, Feature.id == both.c.other)
+            .where(Feature.package == dataset.package)
             .order_by(func.abs(both.c.r).desc())
         )
         if min_abs_r is not None:

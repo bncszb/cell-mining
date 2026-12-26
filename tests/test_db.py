@@ -6,12 +6,14 @@ scenarios, so the suite still never needs the git-ignored ``data/``.
 
 from __future__ import annotations
 
+import dataclasses
+
 import polars as pl
 import pytest
 from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import aliased
 
-from cell_mining import correlation, db, simulate
+from cell_mining import correlation, db, ingest, simulate
 
 
 @pytest.fixture
@@ -24,12 +26,18 @@ def engine():
 
 
 @pytest.fixture
-def loaded(engine):
+def sim():
+    """The simulated scenarios as a dataset, so they store like a real export."""
+    return simulate.dataset()
+
+
+@pytest.fixture
+def loaded(engine, sim):
     """An engine whose feature table holds every simulated correlation feature."""
     matrix, info = simulate.to_matrix(simulate.correlation_scenarios())
     with db.session(engine) as s:
         s.add_all(
-            db.Feature(key=row["feature"], type=row["type"], gene=row["id"], name=row["name"])
+            db.Feature(package=sim.package, key=row["feature"], type=row["type"], gene=row["id"], name=row["name"])
             for row in info.iter_rows(named=True)
         )
     return engine, matrix, info
@@ -46,17 +54,17 @@ def test_correlation_has_no_rowid(engine):
     assert "WITHOUT ROWID" in ddl.upper()
 
 
-def test_feature_ids_roundtrip(loaded):
+def test_feature_ids_roundtrip(loaded, sim):
     engine, _, info = loaded
-    ids = db.feature_ids(engine)
+    ids = db.feature_ids(sim, engine)
     assert sorted(ids.get_column("key").to_list()) == sorted(info.get_column("feature").to_list())
     assert ids.get_column("id").n_unique() == ids.height
 
 
-def test_load_correlations_maps_keys_to_ids(loaded):
+def test_load_correlations_maps_keys_to_ids(loaded, sim):
     engine, matrix, info = loaded
     pairs, _ = correlation.rank_pairs(matrix, info, top=1000, min_n=10)
-    assert db.load_correlations(pairs, engine) == pairs.height
+    assert db.load_correlations(pairs, sim, engine) == pairs.height
 
     with db.session(engine) as s:
         assert s.scalar(select(func.count()).select_from(db.Correlation)) == pairs.height
@@ -74,16 +82,16 @@ def test_load_correlations_maps_keys_to_ids(loaded):
     assert pytest.approx(0.9, abs=1e-6) in [abs(x) for x in stored]
 
 
-def test_pair_is_stored_once_with_the_lower_id_first(loaded):
+def test_pair_is_stored_once_with_the_lower_id_first(loaded, sim):
     """Either input order gives the same row, so a pair cannot be stored twice."""
     engine, _, _ = loaded
-    ids = db.feature_ids(engine)
+    ids = db.feature_ids(sim, engine)
     a, b = simulate.by_name()["corr_moderate"].features
     forward = pl.DataFrame({"feature_a": [a], "feature_b": [b], "r": [0.5], "n": [60]})
     reversed_ = pl.DataFrame({"feature_a": [b], "feature_b": [a], "r": [0.5], "n": [60]})
 
-    db.load_correlations(forward, engine)
-    db.load_correlations(reversed_, engine)
+    db.load_correlations(forward, sim, engine)
+    db.load_correlations(reversed_, sim, engine)
 
     with db.session(engine) as s:
         rows = s.execute(select(db.Correlation.feature_a_id, db.Correlation.feature_b_id)).all()
@@ -92,19 +100,19 @@ def test_pair_is_stored_once_with_the_lower_id_first(loaded):
     assert set(rows[0]) == set(ids.filter(pl.col("key").is_in([a, b])).get_column("id").to_list())
 
 
-def test_load_correlations_rejects_unknown_features(loaded):
+def test_load_correlations_rejects_unknown_features(loaded, sim):
     engine, _, _ = loaded
     pairs = pl.DataFrame({"feature_a": ["sim:corr_none_a"], "feature_b": ["sim:nope"], "r": [0.9], "n": [60]})
     with pytest.raises(KeyError, match="not in the database"):
-        db.load_correlations(pairs, engine)
+        db.load_correlations(pairs, sim, engine)
     with db.session(engine) as s:
         assert s.scalar(select(func.count()).select_from(db.Correlation)) == 0
 
 
-def test_relationships_resolve_to_features(loaded):
+def test_relationships_resolve_to_features(loaded, sim):
     engine, matrix, info = loaded
     pairs, _ = correlation.rank_pairs(matrix, info, top=5, min_n=10)
-    db.load_correlations(pairs, engine)
+    db.load_correlations(pairs, sim, engine)
     with db.session(engine) as s:
         row = s.scalars(select(db.Correlation).order_by(func.abs(db.Correlation.r).desc()).limit(1)).one()
         assert row.feature_a.key.startswith("sim:")
@@ -112,31 +120,33 @@ def test_relationships_resolve_to_features(loaded):
         assert row.feature_a.id < row.feature_b.id
 
 
-def test_cell_line_names_are_unique(engine):
+def test_cell_line_names_are_unique_per_package(engine):
+    """The same line is in more than one panel, and is a different row each time."""
     from sqlalchemy.exc import IntegrityError
 
     with db.session(engine) as s:
         s.add(db.CellLine(name="BR:MCF7", tissue="Breast", package="p"))
+        s.add(db.CellLine(name="BR:MCF7", tissue="Breast", package="q"))
     with pytest.raises(IntegrityError), db.session(engine) as s:
         s.add(db.CellLine(name="BR:MCF7", tissue="Breast", package="p"))
 
 
-def test_partners_reads_both_directions(loaded):
+def test_partners_reads_both_directions(loaded, sim):
     """A feature is feature_a for some pairs and feature_b for the rest."""
     engine, matrix, info = loaded
     pairs, _ = correlation.rank_pairs(matrix, info, top=1000, min_n=10)
-    db.load_correlations(pairs, engine)
+    db.load_correlations(pairs, sim, engine)
 
     # A feature in the middle of the id range, so it lands on both sides: the
     # first feature loaded is feature_a for every pair it is in.
     key = "sim:corr_moderate_a"
-    fid = db.feature_ids(engine).filter(pl.col("key") == key).get_column("id").item()
+    fid = db.feature_ids(sim, engine).filter(pl.col("key") == key).get_column("id").item()
     with db.session(engine) as s:
         as_a = s.scalar(select(func.count()).select_from(db.Correlation).where(db.Correlation.feature_a_id == fid))
         as_b = s.scalar(select(func.count()).select_from(db.Correlation).where(db.Correlation.feature_b_id == fid))
     assert as_a and as_b, "the fixture should put this feature on both sides"
 
-    got = db.partners(key, engine, limit=None)
+    got = db.partners(sim, key, engine, limit=None)
     assert got.height == as_a + as_b
     assert got.height > max(as_a, as_b), "one direction alone would under-report"
     assert key not in got.get_column("feature").to_list()
@@ -149,29 +159,29 @@ def test_partners_reads_both_directions(loaded):
     assert planted.get_column("r").item() == pytest.approx(0.5, abs=1e-6)
 
 
-def test_partners_filters(loaded):
+def test_partners_filters(loaded, sim):
     engine, matrix, info = loaded
     pairs, _ = correlation.rank_pairs(matrix, info, top=1000, min_n=10)
-    db.load_correlations(pairs, engine)
-    strong = db.partners("sim:corr_moderate_a", engine, limit=None, min_abs_r=0.5)
+    db.load_correlations(pairs, sim, engine)
+    strong = db.partners(sim, "sim:corr_moderate_a", engine, limit=None, min_abs_r=0.5)
     assert strong.height
     assert (strong.get_column("r").abs() >= 0.5).all()
-    assert db.partners("sim:corr_moderate_a", engine, limit=2, min_abs_r=0.0).height == 2
-    assert db.partners("sim:corr_moderate_a", engine, types=["nope"]).height == 0
+    assert db.partners(sim, "sim:corr_moderate_a", engine, limit=2, min_abs_r=0.0).height == 2
+    assert db.partners(sim, "sim:corr_moderate_a", engine, types=["nope"]).height == 0
 
 
-def test_partners_of_an_unknown_feature_is_empty(engine):
-    got = db.partners("sim:nope", engine)
+def test_partners_of_an_unknown_feature_is_empty(engine, sim):
+    got = db.partners(sim, "sim:nope", engine)
     assert got.height == 0
     assert got.columns == list(db.PARTNER_SCHEMA)
 
 
-def test_load_correlations_accepts_the_lean_form(loaded):
+def test_load_correlations_accepts_the_lean_form(loaded, sim):
     """The lean path must store exactly what the wide path does."""
     engine, matrix, info = loaded
     lean, _ = correlation.rank_pairs(matrix, info, top=1000, min_n=10, lean=True)
     assert lean.columns == list(correlation.LEAN_SCHEMA)
-    assert db.load_correlations(lean, engine, info=info) == lean.height
+    assert db.load_correlations(lean, sim, engine, info=info) == lean.height
 
     wide = correlation.widen(lean, info)
     expected = {
@@ -194,18 +204,20 @@ def test_load_correlations_accepts_the_lean_form(loaded):
         assert expected[(min(ka, kb), max(ka, kb))] == pytest.approx(r)
 
 
-def test_lean_load_rejects_info_that_is_not_loaded(engine):
+def test_lean_load_rejects_info_that_is_not_loaded(engine, sim):
     matrix, info = simulate.to_matrix(simulate.correlation_scenarios())
     lean, _ = correlation.rank_pairs(matrix, info, top=10, min_n=10, lean=True)
     with pytest.raises(KeyError, match="not in the database"):
-        db.load_correlations(lean, engine, info=info)
+        db.load_correlations(lean, sim, engine, info=info)
 
 
-def _load_sim_features(eng, info: pl.DataFrame) -> None:
+def _load_sim_features(eng, info: pl.DataFrame, package: str = "sim") -> None:
     """Features straight from an info table, skipping the on-disk annotations."""
-    columns = ["key", "type", "gene", "name", "chromosome", "start", "end", "cytoband"]
-    rows = [(r["feature"], r["type"], r["id"], r["name"], None, None, None, None) for r in info.iter_rows(named=True)]
-    db.insert_rows(eng, "feature", columns, rows, 1000, conflict_key="key")
+    rows = [
+        (package, r["feature"], r["type"], r["id"], r["name"], None, None, None, None)
+        for r in info.iter_rows(named=True)
+    ]
+    db.insert_rows(eng, "feature", ingest.FEATURE_COLUMNS, rows, 1000, conflict_key=("package", "key"))
 
 
 def test_foreign_keys_are_enforced(engine):
@@ -219,19 +231,19 @@ def test_foreign_keys_are_enforced(engine):
         raw.close()
 
 
-def test_reloading_features_keeps_ids_and_correlations(engine):
+def test_reloading_features_keeps_ids_and_correlations(engine, sim):
     """Upsert, not replace: REPLACE would renumber features and orphan every pair."""
     matrix, info = simulate.to_matrix(simulate.correlation_scenarios())
     _load_sim_features(engine, info)
-    before = db.feature_ids(engine).sort("key")
+    before = db.feature_ids(sim, engine).sort("key")
 
     lean, _ = correlation.rank_pairs(matrix, info, top=100, min_n=10, lean=True)
-    db.load_correlations(lean, engine, info=info)
-    strongest = db.partners("sim:corr_strong_pos_a", engine, limit=1)
+    db.load_correlations(lean, sim, engine, info=info)
+    strongest = db.partners(sim, "sim:corr_strong_pos_a", engine, limit=1)
 
     _load_sim_features(engine, info)
 
-    assert db.feature_ids(engine).sort("key").equals(before), "feature ids must survive a re-load"
+    assert db.feature_ids(sim, engine).sort("key").equals(before), "feature ids must survive a re-load"
     with db.session(s_eng := engine) as s:
         assert s.scalar(select(func.count()).select_from(db.Correlation)) == lean.height
         assert (
@@ -243,10 +255,10 @@ def test_reloading_features_keeps_ids_and_correlations(engine):
             )
             == 0
         ), "no pair may point at a feature that is gone"
-    assert db.partners("sim:corr_strong_pos_a", s_eng, limit=1).equals(strongest)
+    assert db.partners(sim, "sim:corr_strong_pos_a", s_eng, limit=1).equals(strongest)
 
 
-def test_replace_clears_the_previous_run(engine):
+def test_replace_clears_the_previous_run(engine, sim):
     """Two runs with different thresholds must not pool their pairs."""
     matrix, info = simulate.to_matrix(simulate.correlation_scenarios())
     _load_sim_features(engine, info)
@@ -255,12 +267,12 @@ def test_replace_clears_the_previous_run(engine):
     strong, _ = correlation.rank_pairs(matrix, info, top=100, min_abs_r=0.8, min_n=10, lean=True)
     assert strong.height < weak.height
 
-    db.load_correlations(weak, engine, info=info)
-    db.load_correlations(strong, engine, info=info, replace=True)
+    db.load_correlations(weak, sim, engine, info=info)
+    db.load_correlations(strong, sim, engine, info=info, replace=True)
     with db.session(engine) as s:
         assert s.scalar(select(func.count()).select_from(db.Correlation)) == strong.height
 
-    db.load_correlations(weak, engine, info=info)  # without replace, the rest comes back
+    db.load_correlations(weak, sim, engine, info=info)  # without replace, the rest comes back
     with db.session(engine) as s:
         assert s.scalar(select(func.count()).select_from(db.Correlation)) == weak.height
 
@@ -268,16 +280,57 @@ def test_replace_clears_the_previous_run(engine):
 def test_reloading_cell_lines_keeps_ids(engine):
     rows = [("BR:MCF7", "Breast", "breast", "p"), ("LE:K-562", "Blood", "leukemia", "p")]
     columns = ["name", "tissue", "tissue_detail", "package"]
-    db.insert_rows(engine, "cell_line", columns, rows, 10, conflict_key="name")
+    db.insert_rows(engine, "cell_line", columns, rows, 10, conflict_key=("package", "name"))
     with db.session(engine) as s:
         first = s.execute(select(db.CellLine.name, db.CellLine.id).order_by(db.CellLine.name)).all()
 
     # Same lines, one with corrected metadata.
     db.insert_rows(
-        engine, "cell_line", columns, [("BR:MCF7", "Breast", "mammary", "p"), rows[1]], 10, conflict_key="name"
+        engine,
+        "cell_line",
+        columns,
+        [("BR:MCF7", "Breast", "mammary", "p"), rows[1]],
+        10,
+        conflict_key=("package", "name"),
     )
     with db.session(engine) as s:
         again = s.execute(select(db.CellLine.name, db.CellLine.id).order_by(db.CellLine.name)).all()
         updated = s.scalar(select(db.CellLine.tissue_detail).where(db.CellLine.name == "BR:MCF7"))
     assert again == first
     assert updated == "mammary", "an upsert should still refresh the columns"
+
+
+def test_a_load_leaves_another_dataset_alone(engine, sim):
+    """replace clears this dataset's pairs, not the whole table."""
+    matrix, info = simulate.to_matrix(simulate.correlation_scenarios())
+    other = dataclasses.replace(sim, package="other")
+    _load_sim_features(engine, info, sim.package)
+    _load_sim_features(engine, info, other.package)
+
+    lean, _ = correlation.rank_pairs(matrix, info, top=100, min_n=10, lean=True)
+    db.load_correlations(lean, sim, engine, info=info)
+    db.load_correlations(lean, other, engine, info=info)
+    with db.session(s := engine) as sess:
+        assert sess.scalar(select(func.count()).select_from(db.Correlation)) == 2 * lean.height
+
+    strong, _ = correlation.rank_pairs(matrix, info, top=100, min_abs_r=0.8, min_n=10, lean=True)
+    db.load_correlations(strong, other, engine, info=info, replace=True)
+    with db.session(s) as sess:
+        assert sess.scalar(select(func.count()).select_from(db.Correlation)) == lean.height + strong.height
+
+    # Each panel answers for itself, and the key resolves in the right one.
+    key = "sim:corr_strong_pos_a"
+    assert db.partners(sim, key, engine, limit=None).height > 0
+    mine = db.feature_ids(sim, engine).filter(pl.col("key") == key).get_column("id").item()
+    theirs = db.feature_ids(other, engine).filter(pl.col("key") == key).get_column("id").item()
+    assert mine != theirs
+
+
+def test_create_rejects_a_store_that_predates_the_schema(engine):
+    """An old store must say so, not fail later on a bare "no such column"."""
+    with engine.connect() as c:
+        c.exec_driver_sql("DROP TABLE feature")
+        c.exec_driver_sql("CREATE TABLE feature (id INTEGER PRIMARY KEY, key TEXT, type TEXT, gene TEXT)")
+        c.commit()
+    with pytest.raises(RuntimeError, match="missing .*package"):
+        db.create(engine)

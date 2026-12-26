@@ -24,6 +24,7 @@ import numpy as np
 import polars as pl
 
 from cell_mining import matrices
+from cell_mining.datasets import Dataset
 
 N = 60
 Kind = Literal["correlation", "gap", "lethality"]
@@ -243,6 +244,11 @@ def catalog() -> list[Scenario]:
 
 def by_name() -> dict[str, Scenario]:
     return {s.name: s for s in catalog()}
+
+
+def dataset() -> Dataset:
+    """The scenarios as a dataset, so they can be stored like a real export."""
+    return Dataset(package="sim", version="0", n_lines=N, mol_types=("sim",), drug_types=())
 
 
 def cell_line_names(n: int = N) -> list[str]:

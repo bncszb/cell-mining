@@ -108,6 +108,32 @@ def test_each_dataset_gets_its_own_matrix_table(
     assert db.matrix(b, "exp", eng).height == 1
 
 
+def test_two_datasets_share_a_key_without_colliding(
+    fake: Path,
+    write_manifest: Callable[..., Path],
+    write_csv: Callable[[Path, pl.DataFrame], None],
+) -> None:
+    """``exp:TP53`` is a different feature in each panel, and so is ``BR:MCF7``."""
+    other = write_manifest(fake, "other", len(LINES), ["exp"], [])
+    write_csv(other / "mol" / "exp.csv.gz", pl.DataFrame({"feature": ["TP53"], **{c: [1.0] for c in LINES}}))
+    write_csv(other / "mol" / "exp_annot.csv.gz", pl.DataFrame({"feature": ["TP53"], "Chromosome": ["17"]}))
+    write_csv(other / "samples.csv.gz", pl.DataFrame({"Name": LINES, "OncoTree1": ["Other"] * len(LINES)}))
+    a, b = datasets.load("fake"), datasets.load("other")
+
+    eng = db.create(where="sqlite://")
+    ingest.ensure(a, eng, types=["exp"])
+    ingest.ensure(b, eng, types=["exp"])
+
+    ids_a = db.feature_ids(a, eng)
+    ids_b = db.feature_ids(b, eng)
+    assert sorted(ids_a.get_column("key")) == ["exp:SLFN11", "exp:TP53"]
+    assert ids_b.get_column("key").to_list() == ["exp:TP53"]
+    assert set(ids_a.get_column("id")).isdisjoint(ids_b.get_column("id"))
+
+    with db.session(eng) as s:
+        assert s.query(db.CellLine).filter_by(name="BR:MCF7").count() == 2
+
+
 def test_matrix_rejects_a_type_the_dataset_lacks(fake: Path) -> None:
     with pytest.raises(KeyError, match="no 'cop'"):
         db.matrix(datasets.load("fake"), "cop", db.create(where="sqlite://"))
