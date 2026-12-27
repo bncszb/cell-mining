@@ -1,9 +1,10 @@
-// Enlarges a panel into an interactive scatter: hover a point for the cell
-// line behind it, and read off what the low group is made of.
+// Draws every panel on the page, small in the grid and interactive when one
+// is opened: hover a point for the cell line behind it, and read off what the
+// low group is made of.
 //
-// The page works without this. Each panel is a static SVG enlarged by a CSS
-// checkbox; the script intercepts the click and draws instead, so with
-// scripting off the plain enlargement is still there.
+// Both come from the same inlined values, so a panel costs no file. The
+// thumbnails are drawn when they first come into view, which inside a closed
+// <details> means not until it is opened.
 (function () {
   "use strict";
 
@@ -70,6 +71,65 @@
       .join(", ");
   }
 
+  const threshold = (ds) =>
+    ds.threshold === undefined || ds.threshold === "" ? null : Number(ds.threshold);
+
+  // The plottable points of one pair, or null if either feature is absent or
+  // nothing is measured in both.
+  function points(xKey, yKey, thr) {
+    const xv = DATA.series[xKey], yv = DATA.series[yKey];
+    if (!xv || !yv) return null;
+    const pts = [];
+    for (let i = 0; i < xv.length; i++) {
+      if (xv[i] === null || yv[i] === null) continue;
+      pts.push({ i: i, x: xv[i], y: yv[i], low: thr !== null && xv[i] < thr });
+    }
+    return pts.length ? pts : null;
+  }
+
+  function extent(values) {
+    let lo = Math.min(...values), hi = Math.max(...values);
+    if (lo === hi) { lo -= 0.5; hi += 0.5; }
+    const pad = (hi - lo) * 0.06;
+    return [lo - pad, hi + pad];
+  }
+
+  // The grid panel: the shape of the pair and nothing else -- no axes, no
+  // ticks, no labels. Whatever it suggests is checked by opening it.
+  const THUMB = { w: 170, h: 146, pad: 7 };
+
+  function sketch(host) {
+    const thr = threshold(host.dataset);
+    const pts = points(host.dataset.x, host.dataset.y, thr);
+    if (!pts) return;
+    const { w, h, pad } = THUMB;
+    const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+    const [x0, x1] = extent(thr === null ? xs : xs.concat([thr]));
+    const [y0, y1] = extent(ys);
+    const sx = (v) => pad + ((v - x0) / (x1 - x0)) * (w - 2 * pad);
+    const sy = (v) => h - pad - ((v - y0) / (y1 - y0)) * (h - 2 * pad);
+
+    const svg = el("svg", {
+      viewBox: `0 0 ${w} ${h}`, class: "cm-thumb", "aria-hidden": "true",
+    });
+    svg.appendChild(el("rect", { class: "cm-frame", x: 0.5, y: 0.5, width: w - 1, height: h - 1, rx: 3 }));
+    if (thr !== null) {
+      svg.appendChild(el("line", { class: "cm-threshold", x1: sx(thr), x2: sx(thr), y1: pad, y2: h - pad }));
+    }
+    for (const p of pts) {
+      const cx = sx(p.x), cy = sy(p.y);
+      svg.appendChild(
+        p.low
+          ? el("polygon", {
+              class: "cm-mark low",
+              points: `${cx},${cy - 3.4} ${cx + 3.1},${cy + 2.3} ${cx - 3.1},${cy + 2.3}`,
+            })
+          : el("circle", { class: "cm-mark", cx: cx, cy: cy, r: 3 })
+      );
+    }
+    host.prepend(svg);
+  }
+
   let overlay, svg, tip, caption, heading;
 
   function build() {
@@ -100,16 +160,9 @@
     document.body.classList.remove("cm-open");
   }
 
-  function draw(xKey, yKey, threshold) {
-    const xv = DATA.series[xKey], yv = DATA.series[yKey];
-    if (!xv || !yv) return false;
-
-    const pts = [];
-    for (let i = 0; i < xv.length; i++) {
-      if (xv[i] === null || yv[i] === null) continue;
-      pts.push({ i: i, x: xv[i], y: yv[i], low: threshold !== null && xv[i] < threshold });
-    }
-    if (!pts.length) return false;
+  function draw(xKey, yKey, thr) {
+    const pts = points(xKey, yKey, thr);
+    if (!pts) return false;
 
     const box = overlay.querySelector(".cm-plot");
     box.textContent = "";
@@ -119,14 +172,8 @@
     svg.appendChild(el("title", {}, `${yKey} against ${xKey}`));
 
     const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
-    const ext = (a) => {
-      let lo = Math.min(...a), hi = Math.max(...a);
-      if (lo === hi) { lo -= 0.5; hi += 0.5; }
-      const pad = (hi - lo) * 0.06;
-      return [lo - pad, hi + pad];
-    };
-    const [x0, x1] = ext(threshold === null ? xs : xs.concat([threshold]));
-    const [y0, y1] = ext(ys);
+    const [x0, x1] = extent(thr === null ? xs : xs.concat([thr]));
+    const [y0, y1] = extent(ys);
     const sx = (v) => PAD.l + ((v - x0) / (x1 - x0)) * (w - PAD.l - PAD.r);
     const sy = (v) => h - PAD.b - ((v - y0) / (y1 - y0)) * (h - PAD.t - PAD.b);
 
@@ -138,8 +185,8 @@
       svg.appendChild(el("line", { class: "cm-grid", x1: PAD.l, x2: w - PAD.r, y1: sy(t), y2: sy(t) }));
       svg.appendChild(el("text", { class: "cm-tick", x: PAD.l - 9, y: sy(t) + 4, "text-anchor": "end" }, fmt(t)));
     }
-    if (threshold !== null) {
-      svg.appendChild(el("line", { class: "cm-threshold", x1: sx(threshold), x2: sx(threshold), y1: PAD.t, y2: h - PAD.b }));
+    if (thr !== null) {
+      svg.appendChild(el("line", { class: "cm-threshold", x1: sx(thr), x2: sx(thr), y1: PAD.t, y2: h - PAD.b }));
     }
     svg.appendChild(el("text", { class: "cm-axis", x: (PAD.l + w - PAD.r) / 2, y: h - 12, "text-anchor": "middle" }, xKey));
     svg.appendChild(el("text", {
@@ -199,13 +246,27 @@
   }
 
   build();
+
+  const panels = document.querySelectorAll(".cm-panel");
+  if (window.IntersectionObserver) {
+    // A panel inside a closed <details> is display:none, so it never
+    // intersects and nothing is drawn until the block is opened.
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        io.unobserve(entry.target);
+        sketch(entry.target);
+      }
+    }, { rootMargin: "150px" });
+    panels.forEach((node) => io.observe(node));
+  } else {
+    panels.forEach(sketch);
+  }
+
   document.addEventListener("click", (e) => {
-    const label = e.target.closest(".panels label");
-    if (!label) return;
-    const { x, y, threshold } = label.dataset;
-    const thr = threshold === undefined || threshold === "" ? null : Number(threshold);
-    if (!draw(x, y, thr)) return; // fall back to the CSS enlargement
-    e.preventDefault();
+    const host = e.target.closest(".cm-panel");
+    if (!host) return;
+    if (!draw(host.dataset.x, host.dataset.y, threshold(host.dataset))) return;
     overlay.hidden = false;
     document.body.classList.add("cm-open");
   });

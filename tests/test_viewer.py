@@ -81,12 +81,12 @@ def test_the_script_is_inlined_from_its_own_file() -> None:
     assert viewer.SCRIPT.count("\n") > 50
 
 
-def test_the_style_names_the_same_colours_as_the_panels() -> None:
-    """The enlargement must not recolour the groups the static panel coloured."""
-    from cell_mining.reports import plots
+def test_the_style_names_the_same_colours_as_the_grid() -> None:
+    """The enlargement must not recolour the groups the thumbnail coloured."""
+    from cell_mining.reports import style
 
-    assert plots.LOW in viewer.STYLE
-    assert plots.HIGH in viewer.STYLE
+    assert style.LOW in viewer.STYLE and style.LOW in style.PANELS
+    assert style.HIGH in viewer.STYLE and style.HIGH in style.PANELS
 
 
 def test_numpy_floats_survive_the_json(matrix: pl.DataFrame, engine: Engine) -> None:

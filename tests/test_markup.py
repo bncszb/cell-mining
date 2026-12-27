@@ -25,11 +25,11 @@ def test_details_keeps_the_body_inside() -> None:
     assert markup.details("h", "").startswith("<details><summary>")
 
 
-def test_zoomable_wires_the_label_to_the_checkbox() -> None:
-    """Lose the matching for/id and clicking the figure does nothing."""
-    out = markup.zoomable("<img>", "z-1")
-    assert "id='z-1'" in out and "for='z-1'" in out
-    assert out.index("<input") < out.index("<label"), "the CSS sibling selector needs this order"
+def test_a_panel_names_what_the_script_should_plot() -> None:
+    out = markup.panel("exp:B", "r = +0.90", {"x": "swa:A", "y": "exp:B", "threshold": "1.5"})
+    assert 'data-x="swa:A"' in out and 'data-y="exp:B"' in out
+    assert 'data-threshold="1.5"' in out
+    assert out.startswith("<button type='button' class='cm-panel'")
 
 
 def test_a_table_escapes_cells_and_aligns_numbers() -> None:
@@ -47,12 +47,12 @@ def test_a_table_shows_a_null_as_blank() -> None:
     assert "None" not in out
 
 
-def test_an_img_escapes_its_alt_and_src() -> None:
-    """Alt text is required: a reader needs it, and a key can hold an ampersand."""
-    out = markup.img("figures/a&b.svg", 'two & "three"')
-    assert 'alt="two &amp; &quot;three&quot;"' in out
-    assert 'src="figures/a&amp;b.svg"' in out
-    assert 'loading="lazy"' in out, "a page carries hundreds of these"
+def test_a_panel_escapes_its_caption_and_its_data() -> None:
+    """A feature key can hold an ampersand or a quote, and these go in attributes."""
+    out = markup.panel('a & "b"', "r & n", {"x": 'q"uote'})
+    assert 'data-x="q&quot;uote"' in out
+    assert "<b>a &amp; &quot;b&quot;</b>" in out
+    assert "<span>r &amp; n</span>" in out
 
 
 def test_a_grid_holds_every_cell() -> None:

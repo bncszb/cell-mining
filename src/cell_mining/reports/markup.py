@@ -14,20 +14,21 @@ def anchor(key: str, prefix: str = "f") -> str:
     return f"{prefix}-" + re.sub(r"[^a-z0-9]+", "-", key.lower()).strip("-")
 
 
-def img(src: str, alt: str) -> str:
-    """An ``<img>`` pointing at a file under ``docs/``. Alt text is required."""
-    return f'<img alt="{html.escape(alt)}" src="{html.escape(src)}" loading="lazy">'
+def panel(feature: str, caption: str, data: dict[str, str]) -> str:
+    """A placeholder a script draws a scatter into, and opens enlarged on click.
 
-
-def zoomable(tag: str, id: str, data: dict[str, str] | None = None) -> str:
-    """Wrap an ``<img>`` so clicking it fills the viewport; see :data:`style.ZOOM`.
+    A button rather than an image: the values are already inlined for the
+    enlarged view, so drawing from them costs no second copy and no file. The
+    caption is what stands there until it is drawn, and if scripting is off.
 
     Args:
-        data: ``data-*`` attributes for the label, which is what a script
-            listens on. Without a script the CSS enlargement is what happens.
+        data: ``data-*`` attributes naming what to plot.
     """
-    attrs = "".join(f' data-{k}="{html.escape(str(v))}"' for k, v in (data or {}).items())
-    return f"<input type='checkbox' class='zoom' id='{id}'><label for='{id}'{attrs}>{tag}</label>"
+    attrs = "".join(f' data-{k}="{html.escape(str(v))}"' for k, v in data.items())
+    return (
+        f"<button type='button' class='cm-panel'{attrs}>"
+        f"<b>{html.escape(feature)}</b><span>{html.escape(caption)}</span></button>"
+    )
 
 
 def grid(cells: Iterable[str]) -> str:

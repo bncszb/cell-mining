@@ -6,7 +6,6 @@ fixture fills, which is what proves the page needs no export to rebuild.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import matplotlib
@@ -77,49 +76,43 @@ def test_binary_types_are_dropped_before_ranking() -> None:
 
 
 def test_a_feature_with_no_partners_says_so_and_stays_shut() -> None:
-    out = gap_partners.block(
-        pl.DataFrame(), 3, ROW, partners(), expanded=False, min_abs_r=0.5, figures=None, plotted=set()
-    )
+    out = gap_partners.block(pl.DataFrame(), 3, ROW, partners(), expanded=False, min_abs_r=0.5, plotted=set())
     assert "no partners stored" in out
     assert " open>" not in out
     assert "<table" not in out
 
 
-def test_a_feature_block_carries_its_table_and_one_panel_per_partner(tmp_path: Path) -> None:
+def test_a_feature_block_carries_its_table_and_one_panel_per_partner() -> None:
     matrix, _ = simulate.to_matrix(simulate.correlation_scenarios())
     row = ROW | {"feature": "sim:corr_strong_pos_a"}
     keys = ("sim:corr_moderate_a", "sim:corr_moderate_b")
-    out = gap_partners.block(
-        matrix, 1, row, partners(*keys), expanded=True, min_abs_r=0.5, figures=tmp_path, plotted=set()
-    )
+    out = gap_partners.block(matrix, 1, row, partners(*keys), expanded=True, min_abs_r=0.5, plotted=set())
 
     assert out.count("<details") == 1, "everything for a feature is one block"
     assert out.startswith("<details id='f-sim-corr-strong-pos-a' open>")
     assert "<table" in out
-    assert out.count("class='zoom'") == len(keys), "each panel enlarges on its own, not all together"
-    assert sorted(p.name for p in tmp_path.glob("*.svg")) == [
-        "f-sim-corr-strong-pos-a--f-sim-corr-moderate-a.svg",
-        "f-sim-corr-strong-pos-a--f-sim-corr-moderate-b.svg",
-    ]
-    assert "data:image" not in out, "panels are files beside the page, not inlined"
+    assert out.count("class='cm-panel'") == len(keys), "one panel per partner"
+    for key in keys:
+        assert f'data-y="{key}"' in out
+    assert "<img" not in out and "data:image" not in out, "panels are drawn, not shipped"
 
 
-def test_each_panel_gets_its_own_checkbox_id(tmp_path: Path) -> None:
-    """One shared id would make every panel open at once."""
+def test_a_block_collects_the_features_its_panels_need() -> None:
+    """The page carries values for exactly what it draws, so the set the block
+    fills is what decides the payload's size."""
     matrix, _ = simulate.to_matrix(simulate.correlation_scenarios())
     row = ROW | {"feature": "sim:corr_strong_pos_a"}
-    out = gap_partners.block(
+    plotted: set[str] = set()
+    gap_partners.block(
         matrix,
         1,
         row,
-        partners("sim:corr_moderate_a", "sim:corr_moderate_b"),
+        partners("sim:corr_moderate_a", "act:999"),
         expanded=True,
         min_abs_r=0.5,
-        figures=tmp_path,
-        plotted=set(),
+        plotted=plotted,
     )
-    ids = re.findall(r"<input type='checkbox' class='zoom' id='([^']+)'", out)
-    assert len(ids) == len(set(ids)) == 2
+    assert plotted == {"sim:corr_strong_pos_a", "sim:corr_moderate_a"}, "act:999 is not in the matrix"
 
 
 def test_partners_outside_the_matrix_are_counted_not_dropped_silently(tmp_path: Path) -> None:
@@ -132,7 +125,6 @@ def test_partners_outside_the_matrix_are_counted_not_dropped_silently(tmp_path: 
         partners("sim:corr_moderate_a", "act:999"),
         expanded=False,
         min_abs_r=0.5,
-        figures=tmp_path,
         plotted=set(),
     )
     assert "1 not plotted" in out
@@ -147,11 +139,11 @@ def test_the_summary_line_reads_as_one_sentence() -> None:
     assert "<b>1</b> partner at" in gap_partners.summary(1, ROW, 1, 0.5), "singular"
 
 
-def test_the_page_style_wires_the_zoom() -> None:
-    """Lose either selector and clicking a figure does nothing."""
-    assert ".zoom:checked + label" in gap_partners.STYLE
-    assert "position: fixed" in gap_partners.STYLE
-    assert "cursor: zoom-in" in gap_partners.STYLE
+def test_the_page_style_covers_both_sizes_of_panel() -> None:
+    """Both are drawn by the script, so both need their rules on the page."""
+    assert ".cm-panel" in gap_partners.STYLE, "the grid"
+    assert ".cm-thumb" in gap_partners.STYLE, "what is drawn into it"
+    assert ".cm-viewer" in gap_partners.STYLE, "the enlargement"
 
 
 def test_the_index_reads_a_lead_paragraph_that_has_a_class(docs_dir: Path) -> None:
@@ -214,5 +206,6 @@ def test_the_page_builds_from_the_store_alone(store, docs_dir: Path) -> None:
     assert out == docs_dir / "gap_partners.html"
     page = out.read_text()
     assert "<details" in page
-    assert list((docs_dir / gap_partners.FIGURES).glob("*.svg"))
-    assert not (settings.data_dir).exists()  # nothing reached for the export
+    assert "class='cm-panel'" in page
+    assert not list(docs_dir.rglob("*.svg")), "nothing is written beside the page"
+    assert not settings.data_dir.exists(), "nothing reached for the export"

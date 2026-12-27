@@ -9,7 +9,6 @@ rules instead of a fight with a transformed ancestor.
 from __future__ import annotations
 
 import html
-import shutil
 from pathlib import Path
 
 import polars as pl
@@ -18,12 +17,12 @@ from sqlalchemy import Engine
 from cell_mining import db, distribution, matrices
 from cell_mining.config import settings
 from cell_mining.datasets import Dataset
-from cell_mining.reports import markup, plots, style, viewer
+from cell_mining.reports import markup, style, viewer
 
 #: Page stem in ``docs/``; :mod:`~cell_mining.reports.index` cards it by this.
 NAME = "gap_partners"
 
-STYLE = style.BASE + style.DETAILS + style.TABLE + style.PANELS + style.ZOOM + viewer.STYLE
+STYLE = style.BASE + style.DETAILS + style.TABLE + style.PANELS + viewer.STYLE
 
 #: Where the panels are written, under ``docs/``. Emptied on every build, so a
 #: feature that drops out of the ranking leaves nothing behind.
@@ -65,16 +64,12 @@ def block(
     *,
     expanded: bool,
     min_abs_r: float,
-    figures: Path | None,
     plotted: set[str],
 ) -> str:
     """One feature: the collapsed headline, its partner table and its panels.
 
     Args:
-        figures: directory to write the panels to, or None to leave them out.
-            Each is its own file, so each enlarges on its own. Passed rather
-            than defaulted: a caller should say which it wants.
-        plotted: collects the features a panel draws, so the viewer carries
+        plotted: collects the features a panel draws, so the page carries
             their values and nothing else.
     """
     key = row["feature"]
@@ -83,28 +78,23 @@ def block(
         return markup.details(head, "", id=markup.anchor(key))
 
     body = markup.table(partners, numeric=("r", "n"), headers=PARTNER_HEADERS)
-    if figures is not None:
-        cells = []
-        for p in partners.iter_rows(named=True):
-            fig = plots.panel(matrix, key, p, threshold=row["threshold"])
-            if fig is None:  # the matrix is filtered and the stored pairs are not
-                continue
-            name = f"{markup.anchor(key)}--{markup.anchor(p['feature'])}.svg"
-            plots.save(fig, figures / name)
-            alt = f"{key} against {p['feature']}, r = {p['r']:+.2f}"
-            plotted.update((key, p["feature"]))
-            cells.append(
-                markup.zoomable(
-                    markup.img(f"{FIGURES}/{name}", alt),
-                    markup.anchor(name, "z"),
-                    {"x": key, "y": p["feature"], "threshold": row["threshold"]},
-                )
+    have = set(matrix.get_column(matrices.FEATURE))
+    cells = []
+    for p in partners.iter_rows(named=True):
+        if key not in have or p["feature"] not in have:
+            continue  # the matrix is filtered and the stored pairs are not
+        plotted.update((key, p["feature"]))
+        cells.append(
+            markup.panel(
+                p["feature"],
+                f"r = {p['r']:+.2f}   n = {p['n']}",
+                {"x": key, "y": p["feature"], "threshold": row["threshold"]},
             )
-        if cells:
-            body += markup.grid(cells)
-        if len(cells) < partners.height:
-            missing = partners.height - len(cells)
-            body += f"<p class='meta'>{missing} not plotted: outside this page's types.</p>"
+        )
+    if cells:
+        body += markup.grid(cells)
+    if len(cells) < partners.height:
+        body += f"<p class='meta'>{partners.height - len(cells)} not plotted: outside this page's types.</p>"
     return markup.details(head, body, id=markup.anchor(key), expanded=expanded)
 
 
@@ -128,10 +118,6 @@ def build_page(
     """
     types = list(types or [t for t in dataset.mol_types if t != "exo"] + list(dataset.drug_types[:1]))
 
-    figures = docs_dir / FIGURES
-    shutil.rmtree(figures, ignore_errors=True)
-    figures.mkdir(parents=True)
-
     matrix, info = matrices.feature_matrix(dataset, types, eng=eng, min_valid=min_valid)
     gaps = distribution.biggest_gap(matrix, info, min_group=min_group, min_valid=min_valid)
     scored = continuous(gaps, dataset, min_unique)
@@ -148,7 +134,6 @@ def build_page(
                 hits,
                 expanded=with_partners == 0,
                 min_abs_r=min_abs_r,
-                figures=figures,
                 plotted=plotted,
             )
         )

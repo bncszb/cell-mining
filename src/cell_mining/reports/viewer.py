@@ -1,9 +1,9 @@
-"""The interactive enlargement: its data, its script and its styling.
+"""The panels: their data, the script that draws them and its styling.
 
-A panel in the grid is a static SVG, which the page enlarges with a CSS
-checkbox on its own. This adds what a picture cannot carry: which cell line
-each point is, what tissue it comes from, and how the correlation holds up
-*within* each side of the split.
+Every panel is drawn from these values -- small in the grid, and enlarged
+when one is clicked, where there is room for what a thumbnail cannot carry:
+which cell line each point is, what tissue it comes from, and how the
+correlation holds up *within* each side of the split.
 
 The data is inlined rather than fetched, so the page still works opened from
 disk -- ``fetch`` is blocked on ``file://``, which is why the gap explorer has
@@ -21,7 +21,7 @@ from sqlalchemy import Engine, select
 
 from cell_mining import db, matrices
 from cell_mining.datasets import Dataset
-from cell_mining.reports import plots
+from cell_mining.reports import style
 
 #: Rounding for the inlined values. Four figures is far beyond what a scatter
 #: can show and roughly halves the payload.
@@ -70,7 +70,7 @@ STYLE = """
     box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
   }
   .cm-tip span { color: var(--muted); font-variant-numeric: tabular-nums; }
-""".replace("HIGH", plots.HIGH).replace("LOW", plots.LOW)
+""".replace("HIGH", style.HIGH).replace("LOW", style.LOW)
 
 
 def tissues(dataset: Dataset, eng: Engine, lines: list[str]) -> list[str | None]:

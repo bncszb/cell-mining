@@ -6,6 +6,10 @@ to stay self-contained, so nothing here is fetched.
 
 from __future__ import annotations
 
+#: The two sides of a feature's split, wherever they are drawn. Paired with a
+#: marker shape as well, so the groups never differ by colour alone.
+LOW, HIGH = "#e8710a", "#1f6feb"
+
 #: Colour tokens and the page frame. Light and dark are both declared; the
 #: figures carry a white background of their own, so they read in either.
 BASE = """
@@ -62,16 +66,6 @@ TABLE = """
   td.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 1.2rem; }
 """
 
-#: Panels side by side, as many as fit. Each is its own figure, so each
-#: enlarges on its own.
-PANELS = """
-  .panels {
-    display: grid; gap: .4rem; margin: .9rem 0 .2rem;
-    grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
-  }
-  .panels > label { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: .15rem; }
-"""
-
 #: The landing page: one card per report, over a narrower column than a report
 #: itself reads in.
 CARDS = """
@@ -94,20 +88,25 @@ CARDS = """
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 """
 
-#: Click a figure to fill the viewport, click again to put it back. The hidden
-#: checkbox is the state and the label is the target, so this needs no script.
-#: It relies on ``position: fixed`` meaning the viewport, which an ancestor with
-#: a ``transform`` would quietly break -- there is none in a page we write.
-ZOOM = """
-  .zoom { position: absolute; opacity: 0; width: 0; height: 0; }
-  .zoom + label { display: block; cursor: zoom-in; }
-  .zoom + label img { display: block; width: 100%; height: auto; background: #fff; }
-  .zoom:checked + label {
-    position: fixed; inset: 0; z-index: 50; cursor: zoom-out; padding: 1vh 1vw;
-    display: flex; align-items: center; justify-content: center; background: rgba(12, 12, 14, .9);
+#: Panels side by side, as many as fit. Each is a button a script draws a
+#: scatter into, so a panel costs no file and no second copy of its values;
+#: the caption is what shows before it is drawn, or if scripting is off.
+PANELS = """
+  .panels {
+    display: grid; gap: .4rem; margin: .9rem 0 .2rem;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
   }
-  .zoom:checked + label img {
-    width: auto; max-width: 98vw; max-height: 98vh;
-    border-radius: 6px; padding: .5rem; box-shadow: 0 10px 50px rgba(0, 0, 0, .55);
+  .cm-panel {
+    display: grid; gap: .1rem; width: 100%; padding: .35rem .4rem .45rem;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 5px;
+    font: inherit; color: var(--ink); text-align: center; cursor: zoom-in;
   }
-"""
+  .cm-panel:hover, .cm-panel:focus-visible { border-color: var(--accent); }
+  .cm-panel b { font-size: .72rem; font-weight: 600; overflow-wrap: anywhere; }
+  .cm-panel span { font-size: .68rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cm-thumb { display: block; width: 100%; height: auto; }
+  .cm-thumb .cm-mark { fill: HIGH; }
+  .cm-thumb .cm-mark.low { fill: LOW; }
+  .cm-thumb .cm-threshold { stroke: #9a9a94; stroke-width: 1; stroke-dasharray: 3 3; }
+  .cm-thumb .cm-frame { fill: none; stroke: var(--line); }
+""".replace("HIGH", HIGH).replace("LOW", LOW)
