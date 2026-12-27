@@ -100,7 +100,7 @@ def feature_matrix(
     dataset: Dataset,
     types: list[str] | None = None,
     *,
-    eng: Engine | None = None,
+    eng: Engine,
     min_valid: int = 50,
     top_var: int | None = None,
     min_mutated: int = 3,
@@ -124,7 +124,6 @@ def feature_matrix(
         (matrix, info): matrix has a ``feature`` column ("type:id") plus one
         column per cell line; info follows :class:`InfoRow`.
     """
-    eng = eng or db.create()
     names = db.feature_names(dataset, eng)
     mats, infos = [], []
     for t in types or dataset.types:

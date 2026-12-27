@@ -168,9 +168,8 @@ def engine(where: str | None = None, echo: bool = False, **kwargs) -> Engine:
 
 
 @contextmanager
-def session(eng: Engine | None = None) -> Generator[Session]:
+def session(eng: Engine) -> Generator[Session]:
     """A session that commits on success and rolls back on failure."""
-    eng = eng or engine()
     with Session(eng) as s:
         try:
             yield s
@@ -211,10 +210,10 @@ def create(eng: Engine | None = None, where: str | None = None) -> Engine:
 # --- datasets --------------------------------------------------------------------
 
 
-def record_dataset(dataset: Dataset, eng: Engine | None = None) -> None:
+def record_dataset(dataset: Dataset, eng: Engine) -> None:
     """Record what the manifest said, so :func:`dataset` can read it back."""
     insert_rows(
-        eng or engine(),
+        eng,
         DatasetRow.__tablename__,
         ["package", "version", "n_lines", "mol_types", "drug_types"],
         [
@@ -341,13 +340,12 @@ def matrix_table(dataset: Dataset, type: str, lines: list[str]) -> Table:
     )
 
 
-def matrix(dataset: Dataset, type: str, eng: Engine | None = None) -> pl.DataFrame:
+def matrix(dataset: Dataset, type: str, eng: Engine) -> pl.DataFrame:
     """One type's wide matrix, as :mod:`cell_mining.ingest` loaded it.
 
     The schema is declared, not inferred: a cell line measured in no feature at
     all reads back as Null, and stacking that against another type then fails.
     """
-    eng = eng or create()
     name = matrix_name(dataset, dataset.check(type))
     columns = [c["name"] for c in inspect(eng).get_columns(name)]
     schema = {c: (pl.String if c == "feature" else pl.Float64) for c in columns}
@@ -355,9 +353,8 @@ def matrix(dataset: Dataset, type: str, eng: Engine | None = None) -> pl.DataFra
         return pl.read_database(f"select * from {_quote(name)}", conn, schema_overrides=schema)
 
 
-def matrix_keys(dataset: Dataset, type: str, eng: Engine | None = None) -> pl.Series:
+def matrix_keys(dataset: Dataset, type: str, eng: Engine) -> pl.Series:
     """One type's feature ids, without reading its values."""
-    eng = eng or create()
     name = matrix_name(dataset, dataset.check(type))
     with eng.connect() as conn:
         return pl.read_database(
@@ -365,27 +362,24 @@ def matrix_keys(dataset: Dataset, type: str, eng: Engine | None = None) -> pl.Se
         ).get_column("feature")
 
 
-def has_matrix(dataset: Dataset, type: str, eng: Engine | None = None) -> bool:
+def has_matrix(dataset: Dataset, type: str, eng: Engine) -> bool:
     """Whether this type's matrix has been ingested."""
-    eng = eng or create()
     return inspect(eng).has_table(matrix_name(dataset, type))
 
 
-def feature_names(dataset: Dataset, eng: Engine | None = None) -> dict[str, str]:
+def feature_names(dataset: Dataset, eng: Engine) -> dict[str, str]:
     """``key`` to readable name for the dataset's features."""
-    eng = eng or create()
     with session(eng) as s:
         rows = s.execute(select(Feature.key, Feature.name).where(Feature.package == dataset.package)).all()
     return {key: name for key, name in rows if name}
 
 
-def feature_ids(dataset: Dataset, eng: Engine | None = None) -> pl.DataFrame:
+def feature_ids(dataset: Dataset, eng: Engine) -> pl.DataFrame:
     """``key`` to ``id`` for one dataset's features, for joining before a load.
 
     Scoped to the dataset because ``key`` is only unique within one: joining on
     a key across packages would map a pair onto another panel's feature.
     """
-    eng = eng or create()
     with session(eng) as s:
         rows = s.execute(select(Feature.key, Feature.id).where(Feature.package == dataset.package)).all()
     return pl.DataFrame(
@@ -397,7 +391,7 @@ def feature_ids(dataset: Dataset, eng: Engine | None = None) -> pl.DataFrame:
 def load_correlations(
     pairs: pl.DataFrame,
     dataset: Dataset,
-    eng: Engine | None = None,
+    eng: Engine,
     *,
     info: pl.DataFrame | None = None,
     replace: bool = False,
@@ -423,7 +417,6 @@ def load_correlations(
     Raises:
         KeyError: if a pair names a feature that is not loaded.
     """
-    eng = eng or create()
     ids = feature_ids(dataset, eng)
 
     if info is not None:
@@ -478,7 +471,7 @@ def load_correlations(
 def partners(
     dataset: Dataset,
     key: str,
-    eng: Engine | None = None,
+    eng: Engine,
     *,
     limit: int | None = 50,
     min_abs_r: float | None = None,
@@ -503,7 +496,6 @@ def partners(
         ``feature``, ``type``, ``name``, ``r``, ``n``; empty if the feature is
         unknown or has no stored pair.
     """
-    eng = eng or create()
     with session(eng) as s:
         fid = s.scalar(select(Feature.id).where(Feature.package == dataset.package, Feature.key == key))
         if fid is None:

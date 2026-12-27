@@ -114,13 +114,12 @@ def coordinates(dataset: Dataset, type: str) -> pl.DataFrame:
     )
 
 
-def cell_lines(dataset: Dataset, eng: Engine | None = None) -> int:
+def cell_lines(dataset: Dataset, eng: Engine) -> int:
     """Load the dataset's cell lines from its samples table.
 
     Upserts on (package, name), so re-running keeps each line's id and anything
     citing it, and another dataset's panel is left alone.
     """
-    eng = eng or db.create()
     samples = read_samples(dataset)
     blank = [None] * samples.height
     rows = list(
@@ -175,13 +174,12 @@ def _feature_rows(dataset: Dataset, type: str, eng: Engine) -> pl.DataFrame:
     return out.join(coordinates(dataset, type), left_on="gene", right_on=FEATURE, how="left")
 
 
-def features(dataset: Dataset, eng: Engine | None = None, *, types: list[str] | None = None) -> int:
+def features(dataset: Dataset, eng: Engine, *, types: list[str] | None = None) -> int:
     """Load every ingested feature, with its name and locus.
 
     Reads ids from the matrix tables, so :func:`matrices` runs first. Upserts on
     (package, key), keeping each feature's id and anything citing it.
     """
-    eng = eng or db.create()
     wanted = list(types or dataset.types)
     present = [t for t in wanted if db.has_matrix(dataset, t, eng)]
     if not present:
@@ -199,7 +197,7 @@ def features(dataset: Dataset, eng: Engine | None = None, *, types: list[str] | 
 
 def ensure(
     dataset: Dataset,
-    eng: Engine | None = None,
+    eng: Engine,
     *,
     types: list[str] | None = None,
 ) -> dict[str, int]:
@@ -208,7 +206,6 @@ def ensure(
     Idempotent, so a notebook can call it every run: a type already ingested is
     skipped, and an empty result means there was nothing to do.
     """
-    eng = eng or db.create()
     # Before the short circuit: a store ingested before the manifest was
     # recorded still needs the row, and the upsert is one cheap statement.
     db.record_dataset(dataset, eng)
@@ -224,7 +221,7 @@ def ensure(
 
 def matrices(
     dataset: Dataset,
-    eng: Engine | None = None,
+    eng: Engine,
     *,
     types: list[str] | None = None,
 ) -> dict[str, int]:
@@ -233,7 +230,6 @@ def matrices(
     Args:
         types: which types to load; None for every type the dataset has.
     """
-    eng = eng or db.create()
     loaded = {}
     for type in types or dataset.types:
         df = read_matrix(dataset, type)
