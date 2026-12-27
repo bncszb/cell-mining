@@ -65,14 +65,15 @@ def block(
     *,
     expanded: bool,
     min_abs_r: float,
-    figures: Path | None = None,
-    plotted: set[str] | None = None,
+    figures: Path | None,
+    plotted: set[str],
 ) -> str:
     """One feature: the collapsed headline, its partner table and its panels.
 
     Args:
-        figures: directory to write the panels to; None to leave them out.
-            Each is its own file, so each enlarges on its own.
+        figures: directory to write the panels to, or None to leave them out.
+            Each is its own file, so each enlarges on its own. Passed rather
+            than defaulted: a caller should say which it wants.
         plotted: collects the features a panel draws, so the viewer carries
             their values and nothing else.
     """
@@ -91,8 +92,7 @@ def block(
             name = f"{markup.anchor(key)}--{markup.anchor(p['feature'])}.svg"
             plots.save(fig, figures / name)
             alt = f"{key} against {p['feature']}, r = {p['r']:+.2f}"
-            if plotted is not None:
-                plotted.update((key, p["feature"]))
+            plotted.update((key, p["feature"]))
             cells.append(
                 markup.zoomable(
                     markup.img(f"{FIGURES}/{name}", alt),
@@ -109,9 +109,10 @@ def block(
 
 
 def build_page(
-    dataset: Dataset | None = None,
+    dataset: Dataset,
+    eng: Engine,
+    docs_dir: Path,
     *,
-    eng: Engine | None = None,
     top_gaps: int = 100,
     top_partners: int = 10,
     types: list[str] | None = None,
@@ -125,11 +126,9 @@ def build_page(
     Everything is read from the store, ``data/`` included: hand someone the
     database and they can rebuild this page without the export.
     """
-    eng = eng or db.create()
-    dataset = dataset or db.dataset(eng=eng)
     types = list(types or [t for t in dataset.mol_types if t != "exo"] + list(dataset.drug_types[:1]))
 
-    figures = settings.docs_dir / FIGURES
+    figures = docs_dir / FIGURES
     shutil.rmtree(figures, ignore_errors=True)
     figures.mkdir(parents=True)
 
@@ -165,8 +164,8 @@ def build_page(
         types=types,
         min_abs_r=min_abs_r,
     )
-    settings.docs_dir.mkdir(parents=True, exist_ok=True)
-    out = settings.docs_dir / f"{NAME}.html"
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    out = docs_dir / f"{NAME}.html"
     tail = viewer.tag(viewer.payload(matrix, plotted, dataset, eng))
     out.write_text(markup.document(f"{dataset.package}: widest gaps and their partners", STYLE, body, tail))
     return out
@@ -218,4 +217,7 @@ def _body(
 
 
 if __name__ == "__main__":
-    print(build_page())
+    # The dependencies are built here and wired in, so build_page reaches for
+    # nothing of its own and a caller can hand it another store or directory.
+    engine = db.create()
+    print(build_page(db.dataset(settings.dataset, engine), engine, settings.docs_dir))

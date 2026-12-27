@@ -230,19 +230,14 @@ def record_dataset(dataset: Dataset, eng: Engine | None = None) -> None:
     )
 
 
-def dataset(package: str | None = None, eng: Engine | None = None) -> Dataset:
-    """The dataset a package was ingested as, read from the store.
-
-    Args:
-        package: the ingested package; None for ``settings.dataset``.
-    """
-    package = package or settings.dataset
+def dataset(package: str, eng: Engine) -> Dataset:
+    """The dataset a package was ingested as, read from the store."""
     with session(eng) as s:
         row = s.get(DatasetRow, package)
         if row is None:
             held = s.scalars(select(DatasetRow.package)).all()
             raise LookupError(
-                f"{package!r} is not in {eng.url if eng else url()}"
+                f"{package!r} is not in {eng.url}"
                 f"{f'; it holds {", ".join(held)}' if held else ', which holds no dataset'}. "
                 f"Run ingest first: python -c 'from cell_mining import datasets, ingest; "
                 f"ingest.ensure(datasets.load({package!r}))'"

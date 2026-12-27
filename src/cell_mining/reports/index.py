@@ -7,7 +7,6 @@ import re
 from datetime import date
 from pathlib import Path
 
-from cell_mining.config import settings
 from cell_mining.reports import markup, style
 from cell_mining.reports.export import DATA_SUBDIR, datasette_url, raw_url
 
@@ -62,9 +61,8 @@ def _tables_for(stem: str, tables: dict[str, Path]) -> list[Path]:
     return [tables.pop(n) for n in sorted(owned)]
 
 
-def build_index(docs_dir: Path | None = None) -> Path:
+def build_index(docs_dir: Path) -> Path:
     """Write docs/index.html linking every other HTML report in docs/."""
-    docs_dir = docs_dir or settings.docs_dir
     reports = sorted(p for p in docs_dir.glob("*.html") if p.name != "index.html")
 
     tables = {p.stem: p for p in (docs_dir / DATA_SUBDIR).glob("*.csv")}

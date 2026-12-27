@@ -77,7 +77,9 @@ def test_binary_types_are_dropped_before_ranking() -> None:
 
 
 def test_a_feature_with_no_partners_says_so_and_stays_shut() -> None:
-    out = gap_partners.block(pl.DataFrame(), 3, ROW, partners(), expanded=False, min_abs_r=0.5)
+    out = gap_partners.block(
+        pl.DataFrame(), 3, ROW, partners(), expanded=False, min_abs_r=0.5, figures=None, plotted=set()
+    )
     assert "no partners stored" in out
     assert " open>" not in out
     assert "<table" not in out
@@ -87,7 +89,9 @@ def test_a_feature_block_carries_its_table_and_one_panel_per_partner(tmp_path: P
     matrix, _ = simulate.to_matrix(simulate.correlation_scenarios())
     row = ROW | {"feature": "sim:corr_strong_pos_a"}
     keys = ("sim:corr_moderate_a", "sim:corr_moderate_b")
-    out = gap_partners.block(matrix, 1, row, partners(*keys), expanded=True, min_abs_r=0.5, figures=tmp_path)
+    out = gap_partners.block(
+        matrix, 1, row, partners(*keys), expanded=True, min_abs_r=0.5, figures=tmp_path, plotted=set()
+    )
 
     assert out.count("<details") == 1, "everything for a feature is one block"
     assert out.startswith("<details id='f-sim-corr-strong-pos-a' open>")
@@ -112,6 +116,7 @@ def test_each_panel_gets_its_own_checkbox_id(tmp_path: Path) -> None:
         expanded=True,
         min_abs_r=0.5,
         figures=tmp_path,
+        plotted=set(),
     )
     ids = re.findall(r"<input type='checkbox' class='zoom' id='([^']+)'", out)
     assert len(ids) == len(set(ids)) == 2
@@ -121,7 +126,14 @@ def test_partners_outside_the_matrix_are_counted_not_dropped_silently(tmp_path: 
     matrix, _ = simulate.to_matrix(simulate.correlation_scenarios())
     row = ROW | {"feature": "sim:corr_strong_pos_a"}
     out = gap_partners.block(
-        matrix, 1, row, partners("sim:corr_moderate_a", "act:999"), expanded=False, min_abs_r=0.5, figures=tmp_path
+        matrix,
+        1,
+        row,
+        partners("sim:corr_moderate_a", "act:999"),
+        expanded=False,
+        min_abs_r=0.5,
+        figures=tmp_path,
+        plotted=set(),
     )
     assert "1 not plotted" in out
 
@@ -164,7 +176,6 @@ def store(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     from cell_mining import correlation, db, matrices
 
     monkeypatch.setattr(settings, "data_dir", tmp_path / "empty")
-    monkeypatch.setattr(settings, "dataset", "sim")
 
     dataset = simulate.dataset()
     # Both sets: the gap scenarios give the page something to rank, the
@@ -198,7 +209,7 @@ def store(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
 def test_the_page_builds_from_the_store_alone(store, docs_dir: Path) -> None:
     """The store is the source of truth: hand someone the database and the
     page rebuilds, with no export on disk to read a manifest out of."""
-    out = gap_partners.build_page(eng=store, top_gaps=5, top_partners=3)
+    out = gap_partners.build_page(simulate.dataset(), store, docs_dir, top_gaps=5, top_partners=3)
 
     assert out == docs_dir / "gap_partners.html"
     page = out.read_text()
