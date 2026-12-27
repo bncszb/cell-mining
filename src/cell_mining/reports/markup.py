@@ -42,19 +42,38 @@ def details(summary: str, body: str, *, id: str | None = None, expanded: bool = 
     return f"<details{attrs}><summary>{summary}</summary>{body}</details>"
 
 
-def table(df: pl.DataFrame, *, numeric: Iterable[str] = (), headers: dict[str, str] | None = None) -> str:
+def link(text: str, href: str) -> str:
+    """An external link, opened where it is rather than over the page."""
+    return f'<a href="{html.escape(href)}" target="_blank" rel="noopener">{html.escape(text)}</a>'
+
+
+def table(
+    df: pl.DataFrame,
+    *,
+    numeric: Iterable[str] = (),
+    headers: dict[str, str] | None = None,
+    linked: tuple[str, str] | None = None,
+) -> str:
     """A plain table, styled by the page rather than by a frame's own repr.
 
     Args:
         numeric: columns to right-align; floats in them are shown signed.
         headers: column name to the label to show instead.
+        linked: ``(text column, href column)``. The text becomes a link and the
+            href column is not shown; a null href leaves the text plain.
     """
     headers, numeric = headers or {}, set(numeric)
-    head = "".join(f"<th>{html.escape(headers.get(c, c))}</th>" for c in df.columns)
+    text_col, href_col = linked or ("", "")
+    shown = [c for c in df.columns if c != href_col or not linked]
+    head = "".join(f"<th>{html.escape(headers.get(c, c))}</th>" for c in shown)
     rows = []
     for row in df.iter_rows(named=True):
         cells = []
-        for name, value in row.items():
+        for name in shown:
+            value = row[name]
+            if linked and name == text_col and row[href_col]:
+                cells.append(f"<td>{link(str(value), row[href_col])}</td>")
+                continue
             num = name in numeric
             if value is None:
                 text = ""

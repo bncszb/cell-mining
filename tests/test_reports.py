@@ -132,7 +132,7 @@ def test_partners_outside_the_matrix_are_counted_not_dropped_silently(tmp_path: 
 
 def test_the_summary_line_reads_as_one_sentence() -> None:
     line = gap_partners.summary(2, ROW, 4, 0.5)
-    assert "2. <code>exp:TP53</code>" in line
+    assert "2. <code>" in line and ">exp:TP53</a></code>" in line, "the key is a link to the gene"
     assert "gap_frac 0.421" in line and "eta2 0.931" in line
     assert "9 low / 50 high of 59 measured" in line
     assert "<b>4</b> partners at |r| &ge; 0.5" in line

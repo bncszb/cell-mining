@@ -17,7 +17,7 @@ from sqlalchemy import Engine
 from cell_mining import db, distribution, matrices
 from cell_mining.config import settings
 from cell_mining.datasets import Dataset
-from cell_mining.reports import markup, style, viewer
+from cell_mining.reports import links, markup, style, viewer
 
 #: Page stem in ``docs/``; :mod:`~cell_mining.reports.index` cards it by this.
 NAME = "gap_partners"
@@ -25,9 +25,6 @@ NAME = "gap_partners"
 STYLE = style.BASE + style.DETAILS + style.TABLE + style.PANELS + viewer.STYLE
 
 #: Where the panels are written, under ``docs/``. Emptied on every build, so a
-#: feature that drops out of the ranking leaves nothing behind.
-FIGURES = "figures/gap_partners"
-
 PARTNER_HEADERS = {"feature": "partner"}
 
 
@@ -48,8 +45,11 @@ def summary(rank: int, row: dict, n_partners: int, min_abs_r: float) -> str:
         if n_partners
         else "<span class='none'>no partners stored</span>"
     )
+    key = row["feature"]
+    url = links.for_key(key)
+    shown = markup.link(key, url) if url else html.escape(key)
     return (
-        f"<b>{rank}. <code>{html.escape(row['feature'])}</code></b> "
+        f"<b>{rank}. <code>{shown}</code></b> "
         f"<span class='name'>{html.escape(row['name'] or '')}</span> "
         f"<span class='n'>&middot; gap_frac {row['gap_frac']:.3f} &middot; eta2 {row['eta2']:.3f} "
         f"&middot; {row['n_low']} low / {row['n_high']} high of {row['n_valid']} measured</span> &middot; {found}"
@@ -77,7 +77,12 @@ def block(
     if not partners.height:
         return markup.details(head, "", id=markup.anchor(key))
 
-    body = markup.table(partners, numeric=("r", "n"), headers=PARTNER_HEADERS)
+    body = markup.table(
+        partners.with_columns(pl.col("feature").map_elements(links.for_key, return_dtype=pl.String).alias("url")),
+        numeric=("r", "n"),
+        headers=PARTNER_HEADERS,
+        linked=("feature", "url"),
+    )
     have = set(matrix.get_column(matrices.FEATURE))
     cells = []
     for p in partners.iter_rows(named=True):
@@ -189,6 +194,9 @@ def _body(
       single far point can carry r on its own just as easily. Neither shows up in r. Points are coloured
       and shaped by the feature's own low/high split and the dashed line is its threshold, so a partner
       separating at the same place is agreeing about the same cell lines.</p>
+    <p><b>Every feature key is a link</b> to what it is: a gene goes to GeneCards, a drug to its NSC
+      record at NCI DTP, an miRNA to miRBase. Phenotypes (<code>mda</code>), assays (<code>sur</code>)
+      and variant positions (<code>exo</code>) name no record anywhere, so they stay plain.</p>
     <p><b>Click any panel</b> for the interactive version: hover a point for the cell line behind it and
       its tissue, and read r again <i>within</i> each side of the split. A split that is really one
       lineage shows there &mdash; the low group turns out to be the melanoma panel, say &mdash; and a
