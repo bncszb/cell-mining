@@ -40,9 +40,10 @@ report name:
     uv run jupyter nbconvert --execute --to html --output-dir docs "$tmp/{{ name }}.ipynb"
     uv run python -m cell_mining.reports
 
-# Regenerate the notebooks that cell_mining.reports.notebook writes
-gen-notebooks:
-    uv run python -m cell_mining.reports.notebook
+# Build docs/gap_partners.html straight from the store (no notebook, no kernel)
+gap-partners:
+    uv run python -m cell_mining.reports.gap_partners
+    uv run python -m cell_mining.reports
 
 # Follow a running report's progress, e.g. `just progress nci60_feature_correlation`
 progress name:
@@ -52,11 +53,12 @@ progress name:
 report-full name:
     CELL_MINING_FULL=1 just report {{ name }}
 
-# Render every notebook in notebooks/ to docs/
+# Render every notebook in notebooks/ to docs/, then the pages built directly
 reports:
     #!/usr/bin/env bash
     set -euo pipefail
     for f in notebooks/*.py; do just report "$(basename "$f" .py)"; done
+    just gap-partners
 
 # --- CellMinerCDB Shiny app ---------------------------------------------------
 

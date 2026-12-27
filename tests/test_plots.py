@@ -1,4 +1,4 @@
-"""The diagnostic panels, and the HTML that carries them into a notebook."""
+"""The diagnostic scatter panels."""
 
 from __future__ import annotations
 
@@ -9,7 +9,8 @@ import pytest
 
 matplotlib.use("Agg")  # before pyplot is imported, so no test opens a window
 
-from cell_mining import matrices, plots, simulate
+from cell_mining import matrices, simulate
+from cell_mining.reports import plots
 
 
 @pytest.fixture
@@ -58,18 +59,3 @@ def test_the_threshold_splits_the_points_and_is_drawn(matrix: pl.DataFrame) -> N
     assert len(drawn) == 2, "one scatter per group"
     assert min(drawn) > 0, "the median should leave both groups populated"
     assert sum(drawn) == int(np.isfinite(x).sum()), "every measured line is drawn exactly once"
-
-
-def test_figure_img_carries_alt_text_and_a_data_uri(matrix: pl.DataFrame) -> None:
-    """nbconvert warns about an image with no alt text, and a reader needs one."""
-    fig, _ = plots.partner_scatters(matrix, "sim:corr_strong_pos_a", partners("sim:corr_moderate_a"))
-    assert fig is not None
-    img = plots.figure_img(fig, 'two & "three"')
-    assert img.startswith('<img alt="two &amp; &quot;three&quot;" src="data:image/png;base64,')
-    assert img.endswith('">')
-
-
-def test_collapsible_keeps_the_body_inside() -> None:
-    """A details split across two outputs loses its body; this one cannot."""
-    assert plots.collapsible("s", "<p>b</p>") == "<details><summary>s</summary><p>b</p></details>"
-    assert plots.collapsible("s", "", expanded=True).startswith("<details open>")

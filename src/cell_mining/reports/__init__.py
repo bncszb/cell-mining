@@ -2,7 +2,10 @@
 
 Import the module you need; nothing is re-exported here.
 
-- :mod:`~cell_mining.reports.export` writes the tables and payloads a page reads.
-- :mod:`~cell_mining.reports.index` writes the landing page linking them.
-- :mod:`~cell_mining.reports.notebook` writes a notebook for one to be rendered from.
+- :mod:`~cell_mining.reports.style` and :mod:`~cell_mining.reports.markup`: the
+  CSS and the HTML pieces a page is assembled from.
+- :mod:`~cell_mining.reports.plots`: matplotlib figures for those pages.
+- :mod:`~cell_mining.reports.export`: the tables and payloads a page reads.
+- :mod:`~cell_mining.reports.index`: the landing page linking them.
+- :mod:`~cell_mining.reports.gap_partners`: the widest-gap page.
 """

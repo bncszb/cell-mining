@@ -1,0 +1,176 @@
+"""``docs/gap_partners.html``: the widest-gap features, each with its partners.
+
+Built straight to HTML rather than rendered from a notebook. The page is read,
+not re-run, so a kernel, the echoed source and nbconvert's output wrappers all
+cost without paying: owning the markup is what makes click-to-enlarge a few CSS
+rules instead of a fight with a transformed ancestor.
+"""
+
+from __future__ import annotations
+
+import html
+from pathlib import Path
+
+import polars as pl
+from sqlalchemy import Engine
+
+from cell_mining import db, distribution, ingest, matrices
+from cell_mining.config import settings
+from cell_mining.datasets import Dataset
+from cell_mining.reports import markup, plots, style
+
+#: Page stem in ``docs/``; :mod:`~cell_mining.reports.index` cards it by this.
+NAME = "gap_partners"
+
+STYLE = style.BASE + style.DETAILS + style.TABLE + style.ZOOM
+
+PARTNER_HEADERS = {"feature": "partner"}
+
+
+def continuous(gaps: pl.DataFrame, dataset: Dataset, min_unique: int) -> pl.DataFrame:
+    """Drop what is binary by construction: its gap is its whole range.
+
+    The types are taken from the frame, not from the dataset: a frame carrying
+    a type the dataset does not declare would otherwise pass straight through.
+    """
+    binary = [t for t in gaps.get_column("type").unique() if dataset.is_binary(t)]
+    return gaps.filter(~pl.col("type").is_in(binary), pl.col("n_unique") >= min_unique)
+
+
+def summary(rank: int, row: dict, n_partners: int, min_abs_r: float) -> str:
+    """The one line shown while a feature's block is collapsed."""
+    found = (
+        f"<b>{n_partners}</b> partner{'' if n_partners == 1 else 's'} at |r| &ge; {min_abs_r}"
+        if n_partners
+        else "<span class='none'>no partners stored</span>"
+    )
+    return (
+        f"<b>{rank}. <code>{html.escape(row['feature'])}</code></b> "
+        f"<span class='name'>{html.escape(row['name'] or '')}</span> "
+        f"<span class='n'>&middot; gap_frac {row['gap_frac']:.3f} &middot; eta2 {row['eta2']:.3f} "
+        f"&middot; {row['n_low']} low / {row['n_high']} high of {row['n_valid']} measured</span> &middot; {found}"
+    )
+
+
+def block(
+    matrix: pl.DataFrame,
+    rank: int,
+    row: dict,
+    partners: pl.DataFrame,
+    *,
+    expanded: bool,
+    min_abs_r: float,
+    dpi: int,
+) -> str:
+    """One feature: the collapsed headline, its partner table and its panels."""
+    key = row["feature"]
+    head = summary(rank, row, partners.height, min_abs_r)
+    if not partners.height:
+        return markup.details(head, "", id=markup.anchor(key))
+
+    body = markup.table(partners, numeric=("r", "n"), headers=PARTNER_HEADERS)
+    fig, plotted = plots.partner_scatters(matrix, key, partners, threshold=row["threshold"])
+    if fig is not None:
+        alt = f"{key} against each of its {len(plotted)} strongest partners"
+        body += markup.zoomable(markup.figure_img(fig, alt, dpi=dpi), markup.anchor(key, "z"))
+    if len(plotted) < partners.height:
+        body += f"<p class='meta'>{partners.height - len(plotted)} not plotted: outside this page's types.</p>"
+    return markup.details(head, body, id=markup.anchor(key), expanded=expanded)
+
+
+def build_page(
+    dataset: Dataset | None = None,
+    *,
+    eng: Engine | None = None,
+    top_gaps: int = 100,
+    top_partners: int = 10,
+    types: list[str] | None = None,
+    min_valid: int = 30,
+    min_group: int = 5,
+    min_unique: int = 10,
+    min_abs_r: float = 0.5,
+    dpi: int = 150,
+) -> Path:
+    """Write the page and return its path.
+
+    Args:
+        dpi: the figures are shown at the page's width and enlarged on click,
+            so this sets how sharp the enlarged view is, and most of the weight.
+    """
+    from cell_mining import datasets  # local: datasets.load reads the export
+
+    dataset = dataset or datasets.load()
+    eng = eng or db.create()
+    types = list(types or [t for t in dataset.mol_types if t != "exo"] + list(dataset.drug_types[:1]))
+    ingest.ensure(dataset, eng, types=types)
+
+    matrix, info = matrices.feature_matrix(dataset, types, eng=eng, min_valid=min_valid)
+    gaps = distribution.biggest_gap(matrix, info, min_group=min_group, min_valid=min_valid)
+    scored = continuous(gaps, dataset, min_unique)
+    top = scored.head(top_gaps)
+
+    blocks, with_partners = [], 0
+    for rank, row in enumerate(top.iter_rows(named=True), start=1):
+        hits = db.partners(dataset, row["feature"], eng, limit=top_partners, min_abs_r=min_abs_r)
+        blocks.append(block(matrix, rank, row, hits, expanded=with_partners == 0, min_abs_r=min_abs_r, dpi=dpi))
+        with_partners += bool(hits.height)
+
+    body = _body(
+        dataset,
+        blocks,
+        n_scored=scored.height,
+        n_shown=top.height,
+        with_partners=with_partners,
+        yardstick=distribution.expected_gap_frac(dataset.n_lines, min_group),
+        types=types,
+        min_abs_r=min_abs_r,
+    )
+    settings.docs_dir.mkdir(parents=True, exist_ok=True)
+    out = settings.docs_dir / f"{NAME}.html"
+    out.write_text(markup.document(f"{dataset.package}: widest gaps and their partners", STYLE, body))
+    return out
+
+
+def _body(
+    dataset: Dataset,
+    blocks: list[str],
+    *,
+    n_scored: int,
+    n_shown: int,
+    with_partners: int,
+    yardstick: float,
+    types: list[str],
+    min_abs_r: float,
+) -> str:
+    """The page's own content. The h1 and first paragraph are what the index cards."""
+    return f"""    <header>
+      <h1>{html.escape(dataset.package)}: the widest gaps and what correlates with them</h1>
+      <p class="lead">The {n_shown} features that split the cell line panel most sharply, each with the
+        partners it correlates with most strongly &mdash; so a split that is a real program can be told
+        from one feature's quirk.</p>
+      <p class="meta">{n_scored:,} continuous features scored over {dataset.n_lines} cell lines
+        &middot; {with_partners} of {n_shown} have a stored partner at |r| &ge; {min_abs_r}
+        &middot; evenly spread values would give gap_frac ~ {yardstick:.3f}
+        &middot; types: {html.escape(", ".join(types))}</p>
+    </header>
+
+    <p><b>gap_frac</b> is the widest empty stretch in a feature's values over its full range, so it asks
+      whether the feature splits the panel in two; <b>eta2</b> is how much of its variance that split
+      accounts for, so it asks how cleanly. Features that are binary by construction are left out: their
+      gap is their whole range and says nothing.</p>
+    <p><b>The panels are the point.</b> A feature is in this list for having two groups, so another
+      feature that splits the same cell lines scores r ~ 0.9 without covarying <i>within</i> either group
+      &mdash; which draws as two clumps with empty space between them rather than one sloped cloud. A
+      single far point can carry r on its own just as easily. Neither shows up in r. Points are coloured
+      and shaped by the feature's own low/high split and the dashed line is its threshold, so a partner
+      separating at the same place is agreeing about the same cell lines. Click a figure to enlarge it.</p>
+
+    <h2>The features</h2>
+{chr(10).join("    " + b for b in blocks)}
+
+    <footer>{html.escape(dataset.package)} {html.escape(dataset.version)} &middot; generated by
+      <code>cell_mining.reports.gap_partners</code></footer>"""
+
+
+if __name__ == "__main__":
+    print(build_page())

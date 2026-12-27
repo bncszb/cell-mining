@@ -1,29 +1,35 @@
-"""The report package: exported tables, and the notebooks it generates.
+"""Exported tables, the landing page, and the widest-gap page.
 
-The generated notebook is checked by compiling it, not by running it: running
-would need the real store. Compiling catches what a template actually gets
-wrong, which is quoting and escaping.
+The page is checked a block at a time rather than by building one: a real
+build reads the git-ignored ``data/``.
 """
 
 from __future__ import annotations
 
-import shutil
-import subprocess
 from pathlib import Path
 
+import matplotlib
 import polars as pl
 import pytest
 
+matplotlib.use("Agg")
+
 from cell_mining import simulate
 from cell_mining.config import settings
-from cell_mining.reports import notebook
+from cell_mining.reports import gap_partners
 from cell_mining.reports.export import export_table
+from cell_mining.reports.index import build_index
 
-
-@pytest.fixture
-def notebooks_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.setattr(settings, "notebooks_dir", tmp_path / "notebooks")
-    return tmp_path / "notebooks"
+ROW = {
+    "feature": "exp:TP53",
+    "name": "TP53",
+    "threshold": 0.0,
+    "gap_frac": 0.4211,
+    "eta2": 0.9312,
+    "n_low": 9,
+    "n_high": 50,
+    "n_valid": 59,
+}
 
 
 @pytest.fixture
@@ -32,61 +38,93 @@ def docs_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path / "docs"
 
 
+def partners(*keys: str) -> pl.DataFrame:
+    return pl.DataFrame(
+        {
+            "feature": list(keys),
+            "type": [k.split(":")[0] for k in keys],
+            "name": [k.split(":")[1] for k in keys],
+            "r": [0.9] * len(keys),
+            "n": [59] * len(keys),
+        }
+    )
+
+
 def test_export_table_rounds_to_significant_figures(docs_dir: Path) -> None:
     """Decimal places would flatten a tiny p-value to zero."""
-    df = pl.DataFrame({"r": [0.123456789], "p": [1.6e-37]})
-    out = export_table(df, "t", round_to=4)
-    assert out == docs_dir / "data" / "t.csv"
+    out = export_table(pl.DataFrame({"r": [0.123456789], "p": [1.6e-37]}), "t", round_to=4)
     back = pl.read_csv(out)
     assert back["r"].item() == pytest.approx(0.1235)
     assert back["p"].item() == pytest.approx(1.6e-37)
 
 
-def test_generated_notebook_is_valid_python(notebooks_dir: Path) -> None:
-    out = notebook.gap_partners(simulate.dataset(), top_gaps=3, top_partners=2)
-    assert out == notebooks_dir / "gap_partners.py"
-    compile(out.read_text(), str(out), "exec")
+def test_the_index_cards_a_page_by_its_heading_and_lead(docs_dir: Path) -> None:
+    """A hand-built page must stay summarizable or it lands on the index blank."""
+    docs_dir.mkdir(parents=True)
+    (docs_dir / "a_page.html").write_text("<h1>A title</h1><p>A lead paragraph, long enough to be picked.</p>")
+    body = build_index(docs_dir).read_text()
+    assert "A title" in body and "A lead paragraph" in body
 
 
-def test_generated_notebook_carries_its_parameters(notebooks_dir: Path) -> None:
-    out = notebook.gap_partners(simulate.dataset(), top_gaps=7, top_partners=4, min_abs_r=0.65)
-    source = out.read_text()
-    assert "TOP_GAPS = 7" in source
-    assert "TOP_PARTNERS = 4" in source
-    assert "MIN_ABS_R = 0.65" in source
-    assert 'datasets.load("sim")' in source
+def test_binary_types_are_dropped_before_ranking() -> None:
+    """A mutation call's gap is its whole range, so it would fill the list."""
+    gaps = pl.DataFrame(
+        {"feature": ["mut:A", "sim:B", "sim:C"], "type": ["mut", "sim", "sim"], "n_unique": [40, 40, 3]}
+    )
+    kept = gap_partners.continuous(gaps, simulate.dataset(), min_unique=10)
+    assert kept.get_column("feature").to_list() == ["sim:B"], "mut by type, sim:C by cardinality"
 
 
-def test_generated_notebook_needs_no_reformatting(notebooks_dir: Path) -> None:
-    """``just check`` formats notebooks/ too, so a generated one must land formatted.
-
-    Otherwise every generation shows up as a diff the next check undoes.
-    """
-    if shutil.which("ruff") is None:
-        pytest.skip("ruff is not on PATH")
-    out = notebook.gap_partners(simulate.dataset())
-    assert 'TYPES = ["sim"]' in out.read_text(), "repr would write single quotes here"
-    for args in (["check"], ["format", "--check"]):
-        done = subprocess.run(["ruff", *args, str(out)], check=False, capture_output=True, text=True)
-        assert done.returncode == 0, f"ruff {args[0]}:\n{done.stdout}{done.stderr}"
+def test_a_feature_with_no_partners_says_so_and_stays_shut() -> None:
+    out = gap_partners.block(pl.DataFrame(), 3, ROW, partners(), expanded=False, min_abs_r=0.5, dpi=60)
+    assert "no partners stored" in out
+    assert " open>" not in out
+    assert "<table" not in out
 
 
-def test_generated_notebook_opens_with_a_percent_cell(notebooks_dir: Path) -> None:
-    """jupytext reads the percent format; a stray leading line breaks the parse."""
-    source = notebook.gap_partners(simulate.dataset()).read_text()
-    assert source.startswith("# %% [markdown]\n")
-    assert source.endswith("\n")
+def test_a_feature_block_carries_its_table_and_figure() -> None:
+    matrix, _ = simulate.to_matrix(simulate.correlation_scenarios())
+    row = ROW | {"feature": "sim:corr_strong_pos_a"}
+    out = gap_partners.block(matrix, 1, row, partners("sim:corr_moderate_a"), expanded=True, min_abs_r=0.5, dpi=60)
+    assert out.count("<details") == 1, "everything for a feature is one block"
+    assert out.startswith("<details id='f-sim-corr-strong-pos-a' open>")
+    assert "<table" in out
+    assert "data:image/png;base64," in out
+    assert "class='zoom'" in out, "the figure should be clickable"
 
 
-def test_write_can_refuse_to_clobber(notebooks_dir: Path) -> None:
-    """A generated notebook someone has since edited by hand is worth keeping."""
-    notebook.write("n", "# %%\n1\n")
-    notebook.write("n", "# %%\n2\n")  # overwrite is the default
-    assert (notebooks_dir / "n.py").read_text() == "# %%\n2\n"
-    with pytest.raises(FileExistsError, match="overwrite=True"):
-        notebook.write("n", "# %%\n3\n", overwrite=False)
-    assert (notebooks_dir / "n.py").read_text() == "# %%\n2\n"
+def test_partners_outside_the_matrix_are_counted_not_dropped_silently() -> None:
+    matrix, _ = simulate.to_matrix(simulate.correlation_scenarios())
+    row = ROW | {"feature": "sim:corr_strong_pos_a"}
+    out = gap_partners.block(
+        matrix, 1, row, partners("sim:corr_moderate_a", "act:999"), expanded=False, min_abs_r=0.5, dpi=60
+    )
+    assert "1 not plotted" in out
 
 
-def test_write_adds_the_trailing_newline(notebooks_dir: Path) -> None:
-    assert notebook.write("n", "# %%\n1").read_text() == "# %%\n1\n"
+def test_the_summary_line_reads_as_one_sentence() -> None:
+    line = gap_partners.summary(2, ROW, 4, 0.5)
+    assert "2. <code>exp:TP53</code>" in line
+    assert "gap_frac 0.421" in line and "eta2 0.931" in line
+    assert "9 low / 50 high of 59 measured" in line
+    assert "<b>4</b> partners at |r| &ge; 0.5" in line
+    assert "<b>1</b> partner at" in gap_partners.summary(1, ROW, 1, 0.5), "singular"
+
+
+def test_the_page_style_wires_the_zoom() -> None:
+    """Lose either selector and clicking a figure does nothing."""
+    assert ".zoom:checked + label" in gap_partners.STYLE
+    assert "position: fixed" in gap_partners.STYLE
+    assert "cursor: zoom-in" in gap_partners.STYLE
+
+
+def test_the_index_reads_a_lead_paragraph_that_has_a_class(docs_dir: Path) -> None:
+    """Pages written here style their lead, so the summarizer must allow attributes."""
+    docs_dir.mkdir(parents=True)
+    (docs_dir / "p.html").write_text(
+        '<h1>T</h1><p class="lead">The styled lead, which is what the card should show.</p>'
+        "<p>A later paragraph that should not win.</p>"
+    )
+    body = build_index(docs_dir).read_text()
+    assert "The styled lead" in body
+    assert "should not win" not in body

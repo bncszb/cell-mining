@@ -1,14 +1,10 @@
-"""Figures, and the HTML that carries them into a notebook's output.
+"""Matplotlib figures for the pages. Getting one into HTML is :mod:`markup`.
 
-Needs matplotlib, which is a dev dependency: notebooks and tests import this,
+Needs matplotlib, which is a dev dependency: only reports and tests import it,
 nothing in the analysis path does.
 """
 
 from __future__ import annotations
-
-import base64
-import html
-import io
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -24,29 +20,6 @@ LOW_MARKER, HIGH_MARKER = "^", "o"
 
 #: Inches per scatter panel. Small enough to scan a row of them at a glance.
 PANEL = 1.65
-
-
-def png_src(fig: Figure, *, dpi: int = 110) -> str:
-    """A figure as a ``data:`` URI, closing it so a long loop leaks nothing."""
-    buf = io.BytesIO()
-    fig.savefig(buf, format="png", dpi=dpi, bbox_inches="tight")
-    fig.clear()
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
-
-
-def figure_img(fig: Figure, alt: str, *, dpi: int = 110) -> str:
-    """A figure as an ``<img>``, with alt text nbconvert would otherwise warn about."""
-    return f'<img alt="{html.escape(alt)}" src="{png_src(fig, dpi=dpi)}">'
-
-
-def collapsible(summary: str, body: str, *, expanded: bool = False) -> str:
-    """One ``<details>`` block.
-
-    Everything shown must be in a single string: nbconvert closes any tag an
-    output leaves open, so a ``<details>`` split across two ``display`` calls
-    ends up empty with its body outside.
-    """
-    return f"<details{' open' if expanded else ''}><summary>{summary}</summary>{body}</details>"
 
 
 def partner_scatters(

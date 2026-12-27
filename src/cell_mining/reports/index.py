@@ -16,7 +16,7 @@ TAGLINE = "Analyses of CellMiner / CellMinerCDB cancer cell line pharmacogenomic
 
 _TAGS = re.compile(r"<[^>]+>")
 _H1 = re.compile(r"<h1[^>]*>(.*?)</h1>", re.DOTALL | re.IGNORECASE)
-_P = re.compile(r"<p>(.*?)</p>", re.DOTALL | re.IGNORECASE)
+_P = re.compile(r"<p[^>]*>(.*?)</p>", re.DOTALL | re.IGNORECASE)  # a lead paragraph carries a class
 
 
 def _text(fragment: str) -> str:

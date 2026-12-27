@@ -1,0 +1,86 @@
+"""CSS shared by the pages this package writes.
+
+One stylesheet per page, inlined: ``docs/`` is served as static files and has
+to stay self-contained, so nothing here is fetched.
+"""
+
+from __future__ import annotations
+
+#: Colour tokens and the page frame. Light and dark are both declared; the
+#: figures carry a white background of their own, so they read in either.
+BASE = """
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfbfa; --panel: #ffffff; --ink: #1a1a18; --muted: #6b6b66;
+    --line: #e4e4df; --accent: #1f6feb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16171a; --panel: #1e2024; --ink: #f0f0ee; --muted: #9a9a94;
+      --line: #2d3036; --accent: #6aa3ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 3.5rem 1.5rem 6rem; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 60rem; margin: 0 auto; }
+  h1 { margin: 0 0 .5rem; font-size: 1.9rem; letter-spacing: -.02em; }
+  h2 { margin: 2.5rem 0 .8rem; font-size: 1.15rem; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+  p { margin: 0 0 .9rem; }
+  a { color: var(--accent); }
+  .lead { color: var(--muted); }
+  .meta { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  code { font-size: .9em; background: var(--panel); border: 1px solid var(--line);
+         border-radius: 4px; padding: .08rem .3rem; }
+  footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
+           color: var(--muted); font-size: .85rem; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+"""
+
+#: A collapsed block per item, with its own id so it can be linked to.
+DETAILS = """
+  details {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
+    margin: 0 0 .6rem; padding: .55rem .9rem;
+  }
+  details[open] { padding-bottom: 1rem; }
+  summary { cursor: pointer; list-style-position: outside; font-size: .94rem; }
+  summary::marker { color: var(--muted); }
+  summary:hover { color: var(--accent); }
+  summary .name { color: var(--muted); }
+  summary .n { font-variant-numeric: tabular-nums; }
+  summary .none { color: var(--muted); font-style: italic; }
+"""
+
+TABLE = """
+  table { border-collapse: collapse; width: 100%; margin: .9rem 0; font-size: .85rem; }
+  th, td { text-align: left; padding: .28rem .6rem .28rem 0; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 1.2rem; }
+"""
+
+#: Click a figure to fill the viewport, click again to put it back. The hidden
+#: checkbox is the state and the label is the target, so this needs no script.
+#: It relies on ``position: fixed`` meaning the viewport, which an ancestor with
+#: a ``transform`` would quietly break -- there is none in a page we write.
+ZOOM = """
+  .zoom { position: absolute; opacity: 0; width: 0; height: 0; }
+  .zoom + label { display: block; cursor: zoom-in; }
+  .zoom + label img { display: block; width: 100%; height: auto; border-radius: 4px; background: #fff; }
+  .zoom + label::after {
+    content: "click to enlarge"; display: block; text-align: right;
+    font-size: .75rem; color: var(--muted);
+  }
+  .zoom:checked + label {
+    position: fixed; inset: 0; z-index: 50; cursor: zoom-out; padding: 2vh 2vw;
+    display: flex; align-items: center; justify-content: center; background: rgba(12, 12, 14, .9);
+  }
+  .zoom:checked + label img {
+    width: auto; max-width: 97vw; max-height: 96vh;
+    box-shadow: 0 10px 50px rgba(0, 0, 0, .55);
+  }
+  .zoom:checked + label::after { display: none; }
+"""
