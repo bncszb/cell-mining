@@ -66,10 +66,10 @@ TABLE = """
 #: enlarges on its own.
 PANELS = """
   .panels {
-    display: grid; gap: .55rem; margin: .9rem 0 .2rem;
-    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    display: grid; gap: .4rem; margin: .9rem 0 .2rem;
+    grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
   }
-  .panels > label { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: .25rem; }
+  .panels > label { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: .15rem; }
 """
 
 #: Click a figure to fill the viewport, click again to put it back. The hidden
@@ -81,11 +81,11 @@ ZOOM = """
   .zoom + label { display: block; cursor: zoom-in; }
   .zoom + label img { display: block; width: 100%; height: auto; background: #fff; }
   .zoom:checked + label {
-    position: fixed; inset: 0; z-index: 50; cursor: zoom-out; padding: 2vh 2vw;
+    position: fixed; inset: 0; z-index: 50; cursor: zoom-out; padding: 1vh 1vw;
     display: flex; align-items: center; justify-content: center; background: rgba(12, 12, 14, .9);
   }
   .zoom:checked + label img {
-    width: auto; max-width: 92vw; max-height: 92vh;
-    border-radius: 6px; padding: .6rem; box-shadow: 0 10px 50px rgba(0, 0, 0, .55);
+    width: auto; max-width: 98vw; max-height: 98vh;
+    border-radius: 6px; padding: .5rem; box-shadow: 0 10px 50px rgba(0, 0, 0, .55);
   }
 """

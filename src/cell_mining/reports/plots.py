@@ -21,8 +21,12 @@ LOW, HIGH = "#e8710a", "#1f6feb"
 LOW_MARKER, HIGH_MARKER = "^", "o"
 
 #: Inches a panel is drawn at. It is written as SVG and scales losslessly, so
-#: this sets proportions and text size rather than how sharp it can get.
-PANEL = 2.6
+#: this does not set how sharp it can get -- it sets how large the text is
+#: *relative to* the plot, and that is fixed for both views, because one file
+#: is both the thumbnail and the enlargement. Small enough that the title still
+#: reads in the grid; the enlargement then has generous labels, which is the
+#: right way round.
+PANEL = 1.9
 
 
 def save(fig: Figure, path: Path) -> Path:
@@ -86,13 +90,16 @@ def panel(
     fig, ax = plt.subplots(figsize=(size, size * 0.86))
     for mask, colour, marker in ((low, LOW, LOW_MARKER), (~low, HIGH, HIGH_MARKER)):
         keep = both & mask
-        ax.scatter(x[keep], y[keep], s=17, c=colour, marker=marker, linewidths=0, alpha=0.85)
+        ax.scatter(x[keep], y[keep], s=13, c=colour, marker=marker, linewidths=0, alpha=0.85)
     if threshold is not None:
         ax.axvline(threshold, color="#9a9a94", lw=0.9, ls="--", zorder=0)
 
-    ax.set_title(f"{partner['feature']}\nr = {partner['r']:+.2f}   n = {partner['n']}", fontsize=9, linespacing=1.35)
-    ax.set_xlabel(feature, fontsize=8.5)
-    ax.tick_params(labelsize=7.5, length=2.5, pad=1.5)
+    ax.set_title(f"{partner['feature']}\nr = {partner['r']:+.2f}   n = {partner['n']}", fontsize=8, linespacing=1.3)
+    ax.set_xlabel(feature, fontsize=7.5)
+    # Tick count is chosen for the drawn size, which is small here, so it is
+    # pinned: the default leaves two y ticks, which reads as no scale at all.
+    ax.locator_params(axis="both", nbins=4)
+    ax.tick_params(labelsize=6.5, length=2.5, pad=1.5)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     fig.tight_layout()
