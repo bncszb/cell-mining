@@ -21,9 +21,9 @@
 
 # %%
 import polars as pl
-from IPython.display import Markdown, display
+from IPython.display import HTML, display
 
-from cell_mining import datasets, db, distribution, ingest, matrices
+from cell_mining import datasets, db, distribution, ingest, matrices, plots
 
 pl.Config(set_tbl_rows=10, set_tbl_width_chars=170, set_fmt_str_lengths=38)
 
@@ -86,18 +86,42 @@ top.select("feature", "name", "n_valid", "n_low", "n_high", "gap_frac", "eta2")
 # stretch is. A feature with no partners above `MIN_ABS_R` is not thereby an
 # artifact -- the correlation run may simply not have reached it -- but a gap
 # with no support anywhere is the first thing to doubt.
+#
+# Each feature is a collapsed block: click it for the partner table and a small
+# scatter per partner. **The panels are the point.** Two features that split the
+# panel in the same place correlate strongly without covarying within either
+# group, which is two clouds with empty space between them rather than one
+# sloped cloud; and a single far point can carry r on its own. Neither shows up
+# in r, and both are common here, because a feature is in this list precisely
+# for having two groups. Points are coloured and shaped by the feature's own
+# low/high split, and the dashed line is its threshold -- a partner separating
+# at the same line is agreeing about the same cell lines.
 
 # %%
+shown = 0  # the first block with partners is left open; the rest are collapsed
 for rank, row in enumerate(top.iter_rows(named=True), start=1):
     key = row["feature"]
     hits = db.partners(DATASET, key, engine, limit=TOP_PARTNERS, min_abs_r=MIN_ABS_R)
-    display(
-        Markdown(
-            f"### {rank}. `{key}` &mdash; {row['name']}\n\n"
-            f"gap_frac {row['gap_frac']:.3f}, eta2 {row['eta2']:.3f}, "
-            f"{row['n_low']} low / {row['n_high']} high of {row['n_valid']} measured &mdash; "
-            + (f"{hits.height} partner(s) at |r| >= {MIN_ABS_R}" if hits.height else "no partners stored")
+    headline = (
+        f"<b>{rank}. <code>{key}</code></b> &mdash; {row['name']} "
+        f"&middot; gap_frac {row['gap_frac']:.3f} &middot; eta2 {row['eta2']:.3f} "
+        f"&middot; {row['n_low']} low / {row['n_high']} high of {row['n_valid']} measured "
+        + (
+            f"&middot; <b>{hits.height} partner(s)</b> at |r| &ge; {MIN_ABS_R}"
+            if hits.height
+            else "&middot; no partners stored"
         )
     )
-    if hits.height:
-        display(hits)
+    if not hits.height:
+        display(HTML(plots.collapsible(headline, "<p>Nothing stored at this threshold.</p>")))
+        continue
+
+    fig, plotted = plots.partner_scatters(matrix, key, hits, threshold=row["threshold"])
+    body = hits._repr_html_()
+    if fig is not None:
+        body += plots.figure_img(fig, f"{key} against each of its {len(plotted)} strongest partners")
+    if len(plotted) < hits.height:
+        skipped = hits.height - len(plotted)
+        body += f"<p><small>{skipped} partner(s) not plotted: outside this matrix's TYPES.</small></p>"
+    display(HTML(plots.collapsible(headline, body, expanded=shown == 0)))
+    shown += 1
