@@ -72,6 +72,28 @@ PANELS = """
   .panels > label { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: .15rem; }
 """
 
+#: The landing page: one card per report, over a narrower column than a report
+#: itself reads in.
+CARDS = """
+  main { max-width: 46rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  li.card {
+    padding: 1.25rem 1.4rem; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; transition: border-color .15s ease;
+  }
+  li.card:hover { border-color: var(--accent); }
+  li.card h2 { margin: 0 0 .4rem; font-size: 1.1rem; }
+  li.card h2 a { color: var(--accent); text-decoration: none; }
+  li.card h2 a:hover { text-decoration: underline; }
+  li.card p { margin: 0 0 .7rem; color: var(--muted); font-size: .94rem; }
+  .empty p { color: var(--muted); }
+  .data {
+    margin: .9rem 0 0; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .88rem;
+  }
+  .meta a { color: var(--muted); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+"""
+
 #: Click a figure to fill the viewport, click again to put it back. The hidden
 #: checkbox is the state and the label is the target, so this needs no script.
 #: It relies on ``position: fixed`` meaning the viewport, which an ancestor with

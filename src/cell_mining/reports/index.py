@@ -8,10 +8,12 @@ from datetime import date
 from pathlib import Path
 
 from cell_mining.config import settings
+from cell_mining.reports import markup, style
 from cell_mining.reports.export import DATA_SUBDIR, datasette_url, raw_url
 
 TITLE = "cell-mining"
 TAGLINE = "Analyses of CellMiner / CellMinerCDB cancer cell line pharmacogenomics."
+STYLE = style.BASE + style.CARDS
 
 
 _TAGS = re.compile(r"<[^>]+>")
@@ -90,98 +92,15 @@ def build_index(docs_dir: Path | None = None) -> Path:
     )
     plural = "" if len(reports) == 1 else "s"
 
-    out = docs_dir / "index.html"
-    out.write_text(f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(TITLE)}</title>
-<style>
-  :root {{
-    color-scheme: light dark;
-    --bg: #fbfbfa;
-    --panel: #ffffff;
-    --ink: #1a1a18;
-    --muted: #6b6b66;
-    --line: #e4e4df;
-    --accent: #1f6feb;
-  }}
-  @media (prefers-color-scheme: dark) {{
-    :root {{
-      --bg: #16171a;
-      --panel: #1e2024;
-      --ink: #f0f0ee;
-      --muted: #9a9a94;
-      --line: #2d3036;
-      --accent: #6aa3ff;
-    }}
-  }}
-  * {{ box-sizing: border-box; }}
-  body {{
-    margin: 0;
-    padding: 4rem 1.5rem 6rem;
-    background: var(--bg);
-    color: var(--ink);
-    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  }}
-  main {{ max-width: 46rem; margin: 0 auto; }}
-  header {{
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 1.5rem;
-    margin-bottom: 2rem;
-  }}
-  h1 {{ margin: 0 0 .4rem; font-size: 1.9rem; letter-spacing: -.02em; }}
-  header p {{ margin: 0; color: var(--muted); }}
-  ul {{ list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }}
-  li.card p {{ margin: 0 0 .7rem; color: var(--muted); font-size: .94rem; }}
-  a:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px; }}
-  .meta {{ font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }}
-  .meta a {{ color: var(--muted); }}
-  .data {{
-    margin: .9rem 0 0;
-    padding-top: .8rem;
-    border-top: 1px solid var(--line);
-    font-size: .88rem;
-  }}
-  .data a {{ color: var(--accent); }}
-  li.card {{
-    padding: 1.25rem 1.4rem;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    transition: border-color .15s ease;
-  }}
-  li.card:hover {{ border-color: var(--accent); }}
-  li.card h2 {{ margin: 0 0 .4rem; font-size: 1.1rem; }}
-  li.card h2 a {{ color: var(--accent); text-decoration: none; }}
-  li.card h2 a:hover {{ text-decoration: underline; }}
-  .empty p {{ color: var(--muted); }}
-  code {{
-    font-size: .88em;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: .1rem .35rem;
-  }}
-  footer {{ margin-top: 3rem; color: var(--muted); font-size: .85rem; }}
-  @media (prefers-reduced-motion: reduce) {{
-    li.card {{ transition: none; }}
-  }}
-</style>
-</head>
-<body>
-  <main>
-    <header>
+    page = f"""    <header>
       <h1>{html.escape(TITLE)}</h1>
-      <p>{html.escape(TAGLINE)}</p>
+      <p class="lead">{html.escape(TAGLINE)}</p>
     </header>
     <ul>
 {body}
     </ul>
-    <footer>{len(reports)} report{plural} &middot; generated from notebooks/</footer>
-  </main>
-</body>
-</html>
-""")
+    <footer>{len(reports)} report{plural} &middot; rebuilt by <code>just reports</code></footer>"""
+
+    out = docs_dir / "index.html"
+    out.write_text(markup.document(TITLE, STYLE, page))
     return out

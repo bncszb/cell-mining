@@ -41,29 +41,6 @@ def to_numpy(df: pl.DataFrame) -> tuple[list[str], np.ndarray]:
     return labels, values
 
 
-def to_long(
-    df: pl.DataFrame,
-    *,
-    drop_nulls: bool = True,
-    categorical: bool = False,
-) -> pl.DataFrame:
-    """Reshape a wide matrix to ``feature``, ``cell_line``, ``value``.
-
-    Args:
-        drop_nulls: drop unmeasured combinations, which are otherwise null rows.
-        categorical: store label columns as Categorical, ~halving memory.
-    """
-    out = df.unpivot(index=FEATURE, variable_name="cell_line", value_name="value")
-    if drop_nulls:
-        out = out.drop_nulls("value")
-    if categorical:
-        out = out.with_columns(
-            pl.col(FEATURE).cast(pl.Categorical),
-            pl.col("cell_line").cast(pl.Categorical),
-        )
-    return out
-
-
 @dataclass
 class InfoRow:
     """One feature of the stacked matrix; schema for ``feature_matrix`` info."""
