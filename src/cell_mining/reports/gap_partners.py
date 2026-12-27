@@ -18,12 +18,12 @@ from sqlalchemy import Engine
 from cell_mining import db, distribution, ingest, matrices
 from cell_mining.config import settings
 from cell_mining.datasets import Dataset
-from cell_mining.reports import markup, plots, style
+from cell_mining.reports import markup, plots, style, viewer
 
 #: Page stem in ``docs/``; :mod:`~cell_mining.reports.index` cards it by this.
 NAME = "gap_partners"
 
-STYLE = style.BASE + style.DETAILS + style.TABLE + style.PANELS + style.ZOOM
+STYLE = style.BASE + style.DETAILS + style.TABLE + style.PANELS + style.ZOOM + viewer.STYLE
 
 #: Where the panels are written, under ``docs/``. Emptied on every build, so a
 #: feature that drops out of the ranking leaves nothing behind.
@@ -66,12 +66,15 @@ def block(
     expanded: bool,
     min_abs_r: float,
     figures: Path | None = None,
+    plotted: set[str] | None = None,
 ) -> str:
     """One feature: the collapsed headline, its partner table and its panels.
 
     Args:
         figures: directory to write the panels to; None to leave them out.
             Each is its own file, so each enlarges on its own.
+        plotted: collects the features a panel draws, so the viewer carries
+            their values and nothing else.
     """
     key = row["feature"]
     head = summary(rank, row, partners.height, min_abs_r)
@@ -88,7 +91,15 @@ def block(
             name = f"{markup.anchor(key)}--{markup.anchor(p['feature'])}.svg"
             plots.save(fig, figures / name)
             alt = f"{key} against {p['feature']}, r = {p['r']:+.2f}"
-            cells.append(markup.zoomable(markup.img(f"{FIGURES}/{name}", alt), markup.anchor(name, "z")))
+            if plotted is not None:
+                plotted.update((key, p["feature"]))
+            cells.append(
+                markup.zoomable(
+                    markup.img(f"{FIGURES}/{name}", alt),
+                    markup.anchor(name, "z"),
+                    {"x": key, "y": p["feature"], "threshold": row["threshold"]},
+                )
+            )
         if cells:
             body += markup.grid(cells)
         if len(cells) < partners.height:
@@ -126,10 +137,21 @@ def build_page(
     scored = continuous(gaps, dataset, min_unique)
     top = scored.head(top_gaps)
 
-    blocks, with_partners = [], 0
+    blocks, with_partners, plotted = [], 0, set()
     for rank, row in enumerate(top.iter_rows(named=True), start=1):
         hits = db.partners(dataset, row["feature"], eng, limit=top_partners, min_abs_r=min_abs_r)
-        blocks.append(block(matrix, rank, row, hits, expanded=with_partners == 0, min_abs_r=min_abs_r, figures=figures))
+        blocks.append(
+            block(
+                matrix,
+                rank,
+                row,
+                hits,
+                expanded=with_partners == 0,
+                min_abs_r=min_abs_r,
+                figures=figures,
+                plotted=plotted,
+            )
+        )
         with_partners += bool(hits.height)
 
     body = _body(
@@ -144,7 +166,8 @@ def build_page(
     )
     settings.docs_dir.mkdir(parents=True, exist_ok=True)
     out = settings.docs_dir / f"{NAME}.html"
-    out.write_text(markup.document(f"{dataset.package}: widest gaps and their partners", STYLE, body))
+    tail = viewer.tag(viewer.payload(matrix, plotted, dataset, eng))
+    out.write_text(markup.document(f"{dataset.package}: widest gaps and their partners", STYLE, body, tail))
     return out
 
 
@@ -180,7 +203,11 @@ def _body(
       &mdash; which draws as two clumps with empty space between them rather than one sloped cloud. A
       single far point can carry r on its own just as easily. Neither shows up in r. Points are coloured
       and shaped by the feature's own low/high split and the dashed line is its threshold, so a partner
-      separating at the same place is agreeing about the same cell lines. Click any panel to enlarge it.</p>
+      separating at the same place is agreeing about the same cell lines.</p>
+    <p><b>Click any panel</b> for the interactive version: hover a point for the cell line behind it and
+      its tissue, and read r again <i>within</i> each side of the split. A split that is really one
+      lineage shows there &mdash; the low group turns out to be the melanoma panel, say &mdash; and a
+      correlation that is only the two groups being apart collapses within each of them.</p>
 
     <h2>The features</h2>
 {chr(10).join("    " + b for b in blocks)}

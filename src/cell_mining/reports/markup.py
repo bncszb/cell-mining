@@ -19,9 +19,15 @@ def img(src: str, alt: str) -> str:
     return f'<img alt="{html.escape(alt)}" src="{html.escape(src)}" loading="lazy">'
 
 
-def zoomable(tag: str, id: str) -> str:
-    """Wrap an ``<img>`` so clicking it fills the viewport; see :data:`style.ZOOM`."""
-    return f"<input type='checkbox' class='zoom' id='{id}'><label for='{id}'>{tag}</label>"
+def zoomable(tag: str, id: str, data: dict[str, str] | None = None) -> str:
+    """Wrap an ``<img>`` so clicking it fills the viewport; see :data:`style.ZOOM`.
+
+    Args:
+        data: ``data-*`` attributes for the label, which is what a script
+            listens on. Without a script the CSS enlargement is what happens.
+    """
+    attrs = "".join(f' data-{k}="{html.escape(str(v))}"' for k, v in (data or {}).items())
+    return f"<input type='checkbox' class='zoom' id='{id}'><label for='{id}'{attrs}>{tag}</label>"
 
 
 def grid(cells: Iterable[str]) -> str:
@@ -60,8 +66,12 @@ def table(df: pl.DataFrame, *, numeric: Iterable[str] = (), headers: dict[str, s
     return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table>"
 
 
-def document(title: str, style: str, body: str) -> str:
-    """A whole self-contained page: the stylesheet is inlined, nothing is fetched."""
+def document(title: str, style: str, body: str, tail: str = "") -> str:
+    """A whole self-contained page: everything is inlined, nothing is fetched.
+
+    Args:
+        tail: markup for the end of the body, where a script belongs.
+    """
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,6 +84,7 @@ def document(title: str, style: str, body: str) -> str:
   <main>
 {body}
   </main>
+{tail}
 </body>
 </html>
 """
