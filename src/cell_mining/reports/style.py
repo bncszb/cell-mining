@@ -57,6 +57,17 @@ DETAILS = """
   summary .name { color: var(--muted); }
   summary .n { font-variant-numeric: tabular-nums; }
   summary .none { color: var(--muted); font-style: italic; }
+
+  /* A feature with nothing to show: the same row without the disclosure. The
+     padding matches details', not summary's -- a marker is drawn outside the
+     text, so it takes no room to leave out. */
+  .flat {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
+    margin: 0 0 .6rem; padding: .55rem .9rem; font-size: .94rem;
+  }
+  .flat .name { color: var(--muted); }
+  .flat .n { font-variant-numeric: tabular-nums; }
+  .flat .none { color: var(--muted); font-style: italic; }
 """
 
 TABLE = """

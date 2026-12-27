@@ -32,6 +32,12 @@ def test_a_panel_names_what_the_script_should_plot() -> None:
     assert out.startswith("<button type='button' class='cm-panel'")
 
 
+def test_a_flat_block_has_nothing_to_disclose() -> None:
+    out = markup.flat("<b>3. exp:TP53</b>", id="f-exp-tp53")
+    assert out == "<div class='flat' id='f-exp-tp53'><b>3. exp:TP53</b></div>"
+    assert "details" not in out and "summary" not in out
+
+
 def test_a_table_escapes_cells_and_aligns_numbers() -> None:
     df = pl.DataFrame({"feature": ["exp:A&B"], "r": [0.9], "n": [59]})
     out = markup.table(df, numeric=("r", "n"), headers={"feature": "partner"})

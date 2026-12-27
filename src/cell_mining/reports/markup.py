@@ -42,6 +42,16 @@ def details(summary: str, body: str, *, id: str | None = None, expanded: bool = 
     return f"<details{attrs}><summary>{summary}</summary>{body}</details>"
 
 
+def flat(summary: str, *, id: str | None = None) -> str:
+    """A block with nothing inside, so it reads like the rest but cannot open.
+
+    A ``<details>`` holding nothing still offers a marker and a cursor, and
+    clicking it does nothing: the row has to say up front that it is all there
+    is.
+    """
+    return f"<div class='flat'{f" id='{id}'" if id else ''}>{summary}</div>"
+
+
 def link(text: str, href: str) -> str:
     """An external link, opened where it is rather than over the page."""
     return f'<a href="{html.escape(href)}" target="_blank" rel="noopener">{html.escape(text)}</a>'

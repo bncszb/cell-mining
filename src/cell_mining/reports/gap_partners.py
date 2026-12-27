@@ -75,7 +75,7 @@ def block(
     key = row["feature"]
     head = summary(rank, row, partners.height, min_abs_r)
     if not partners.height:
-        return markup.details(head, "", id=markup.anchor(key))
+        return markup.flat(head, id=markup.anchor(key))
 
     body = markup.table(
         partners.with_columns(pl.col("feature").map_elements(links.for_key, return_dtype=pl.String).alias("url")),

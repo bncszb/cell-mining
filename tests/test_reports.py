@@ -75,10 +75,13 @@ def test_binary_types_are_dropped_before_ranking() -> None:
     assert kept.get_column("feature").to_list() == ["sim:B"], "mut by type, sim:C by cardinality"
 
 
-def test_a_feature_with_no_partners_says_so_and_stays_shut() -> None:
+def test_a_feature_with_no_partners_cannot_be_opened_at_all() -> None:
+    """An empty <details> still offers a marker and a cursor and then does
+    nothing when clicked, so there is no disclosure to offer."""
     out = gap_partners.block(pl.DataFrame(), 3, ROW, partners(), expanded=False, min_abs_r=0.5, plotted=set())
     assert "no partners stored" in out
-    assert " open>" not in out
+    assert "<details" not in out and "<summary" not in out
+    assert out.startswith("<div class='flat'")
     assert "<table" not in out
 
 
