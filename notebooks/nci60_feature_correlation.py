@@ -27,8 +27,9 @@ import numpy as np
 import polars as pl
 from matplotlib.colors import ListedColormap
 
-from cell_mining import correlation, datasets, db, ingest, matrices, progress, reports
+from cell_mining import correlation, datasets, db, ingest, matrices, progress
 from cell_mining.config import settings
+from cell_mining.reports.export import datasette_url, export_table
 
 pl.Config(set_tbl_rows=25, set_tbl_width_chars=160, set_fmt_str_lengths=40)
 
@@ -301,9 +302,9 @@ if FULL:
 # %%
 if FULL:
     export = pairs.head(EXPORT_PAIRS)
-    path = reports.export_table(export, "nci60_feature_correlation_pairs")
+    path = export_table(export, "nci60_feature_correlation_pairs")
     print(f"{export.height:,} rows -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
-    print(reports.datasette_url("nci60_feature_correlation_pairs"))
+    print(datasette_url("nci60_feature_correlation_pairs"))
 else:
     print("development run: skipping export (set CELL_MINING_FULL=1 to publish)")
 

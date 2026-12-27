@@ -25,6 +25,6 @@ Analysis of CellMiner / CellMinerCDB cancer cell line data in Python.
 - Dataframes are **polars**, not pandas. Matrices are wide (a `feature` column plus one column per cell line) and declare their schema on read rather than relying on dtype inference. Result tables are built from a dataclass via `get_type_hints`, which validates columns and dtypes.
 - Bulk inserts go through the DBAPI (`db.insert_rows`), not the ORM: building millions of dicts costs more than the insert. SQLAlchemy still defines and queries the schema, and polars materializes results via `pl.read_database` rather than transposing rows by hand.
 - Quote every SQL identifier. Cell line names are column names in the matrix tables and they hold `:` and `-` (`BR:MCF7`, `A-673`), which an unquoted statement will not parse.
-- Never write `__all__`; let ruff decide what a module exports. Keep docstrings short: a summary line plus a sentence or two.
+- Never write `__all__`, and do not re-export from a package's `__init__.py` either: a name should be imported from the module that defines it, so a reader can see where it comes from. Let ruff decide what a module exports. Keep docstrings short: a summary line plus a sentence or two.
 - `just check` runs ruff and ty over `src/`, `notebooks/` and `tests/`, and `just test` runs pytest; run both before finishing a change.
 - macOS R package builds need `DEVELOPER_DIR=/Library/Developer/CommandLineTools R_MAKEVARS_USER=$PWD/scripts/Makevars.macos` (Xcode/SDK linker mismatch and Homebrew GCC path issue).

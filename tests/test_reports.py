@@ -14,9 +14,10 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from cell_mining import reports, simulate
+from cell_mining import simulate
 from cell_mining.config import settings
 from cell_mining.reports import notebook
+from cell_mining.reports.export import export_table
 
 
 @pytest.fixture
@@ -34,7 +35,7 @@ def docs_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_export_table_rounds_to_significant_figures(docs_dir: Path) -> None:
     """Decimal places would flatten a tiny p-value to zero."""
     df = pl.DataFrame({"r": [0.123456789], "p": [1.6e-37]})
-    out = reports.export_table(df, "t", round_to=4)
+    out = export_table(df, "t", round_to=4)
     assert out == docs_dir / "data" / "t.csv"
     back = pl.read_csv(out)
     assert back["r"].item() == pytest.approx(0.1235)

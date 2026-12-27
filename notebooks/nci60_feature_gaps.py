@@ -41,7 +41,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 
-from cell_mining import datasets, db, distribution, ingest, matrices, reports
+from cell_mining import datasets, db, distribution, ingest, matrices
+from cell_mining.reports.export import datasette_url, export_json, export_table
 
 pl.Config(set_tbl_rows=30, set_tbl_width_chars=170, set_fmt_str_lengths=38)
 
@@ -175,9 +176,9 @@ plt.show()
 
 # %%
 scored = continuous.filter(pl.col("gap_frac") >= yardstick)
-path = reports.export_table(scored.drop("id", "span", "gap"), "nci60_feature_gaps")
+path = export_table(scored.drop("id", "span", "gap"), "nci60_feature_gaps")
 print(f"{scored.height:,} rows -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
-print(reports.datasette_url("nci60_feature_gaps"))
+print(datasette_url("nci60_feature_gaps"))
 
 # %% [markdown]
 # ### Splits, for the gap explorer
@@ -219,7 +220,7 @@ payload = {
     .with_columns(pl.col("gap_frac", "eta2").round(4))
     .rows(),
 }
-path = reports.export_json(payload, "nci60_gap_explorer")
+path = export_json(payload, "nci60_gap_explorer")
 print(f"{scored.height:,} features -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
 print(f"the page opens at gap_frac >= {EXPLORER_DEFAULT_GAP:.3f}, floor {yardstick:.3f}")
 
