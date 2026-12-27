@@ -78,7 +78,7 @@ def test_binary_types_are_dropped_before_ranking() -> None:
 def test_a_feature_with_no_partners_cannot_be_opened_at_all() -> None:
     """An empty <details> still offers a marker and a cursor and then does
     nothing when clicked, so there is no disclosure to offer."""
-    out = gap_partners.block(pl.DataFrame(), 3, ROW, partners(), expanded=False, min_abs_r=0.5, plotted=set())
+    out = gap_partners.block(pl.DataFrame(), 3, ROW, partners(), min_abs_r=0.7, plotted=set())
     assert "no partners stored" in out
     assert "<details" not in out and "<summary" not in out
     assert out.startswith("<div class='flat'")
@@ -89,7 +89,7 @@ def test_a_feature_block_carries_its_table_and_one_panel_per_partner() -> None:
     matrix, _ = simulate.to_matrix(simulate.correlation_scenarios())
     row = ROW | {"feature": "sim:corr_strong_pos_a"}
     keys = ("sim:corr_moderate_a", "sim:corr_moderate_b")
-    out = gap_partners.block(matrix, 1, row, partners(*keys), expanded=True, min_abs_r=0.5, plotted=set())
+    out = gap_partners.block(matrix, 1, row, partners(*keys), min_abs_r=0.7, plotted=set())
 
     assert out.count("<details") == 1, "everything for a feature is one block"
     assert out.startswith("<details id='f-sim-corr-strong-pos-a' open>")
@@ -111,8 +111,7 @@ def test_a_block_collects_the_features_its_panels_need() -> None:
         1,
         row,
         partners("sim:corr_moderate_a", "act:999"),
-        expanded=True,
-        min_abs_r=0.5,
+        min_abs_r=0.7,
         plotted=plotted,
     )
     assert plotted == {"sim:corr_strong_pos_a", "sim:corr_moderate_a"}, "act:999 is not in the matrix"
@@ -126,19 +125,18 @@ def test_partners_outside_the_matrix_are_counted_not_dropped_silently(tmp_path: 
         1,
         row,
         partners("sim:corr_moderate_a", "act:999"),
-        expanded=False,
-        min_abs_r=0.5,
+        min_abs_r=0.7,
         plotted=set(),
     )
     assert "1 not plotted" in out
 
 
 def test_the_summary_line_reads_as_one_sentence() -> None:
-    line = gap_partners.summary(2, ROW, 4, 0.5)
+    line = gap_partners.summary(2, ROW, 4, 0.7)
     assert "2. <code>" in line and ">exp:TP53</a></code>" in line, "the key is a link to the gene"
     assert "gap_frac 0.421" in line and "eta2 0.931" in line
     assert "9 low / 50 high of 59 measured" in line
-    assert "<b>4</b> partners at |r| &ge; 0.5" in line
+    assert "<b>4</b> partners at |r| &ge; 0.7" in line
     assert "<b>1</b> partner at" in gap_partners.summary(1, ROW, 1, 0.5), "singular"
 
 
@@ -212,3 +210,16 @@ def test_the_page_builds_from_the_store_alone(store, docs_dir: Path) -> None:
     assert "class='cm-panel'" in page
     assert not list(docs_dir.rglob("*.svg")), "nothing is written beside the page"
     assert not settings.data_dir.exists(), "nothing reached for the export"
+
+
+def test_the_page_reports_the_floor_the_store_has_not_the_one_asked_for(store, docs_dir: Path) -> None:
+    """A ranking written down to a cutoff returns the same rows for any weaker
+    request, so captioning them with the weaker number says something untrue."""
+    from cell_mining import db
+
+    floor = db.correlation_floor(store)
+    assert floor is not None and floor > 0.1
+    page = gap_partners.build_page(simulate.dataset(), store, docs_dir, top_gaps=5, min_abs_r=0.1).read_text()
+
+    assert "|r| &ge; 0.1" not in page, "0.1 is not a threshold this store can answer for"
+    assert f"|r| &ge; {round(floor, 3)}" in page or f"|r| &ge; {floor:.2f}" in page

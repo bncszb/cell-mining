@@ -360,3 +360,26 @@ def test_a_dataset_the_store_lacks_says_what_it_holds(engine, sim):
 def test_an_empty_store_says_to_run_ingest(engine):
     with pytest.raises(LookupError, match="no dataset.*Run ingest"):
         db.dataset("sim", engine)
+
+
+def test_the_floor_is_the_weakest_pair_the_store_holds(loaded, sim):
+    engine, _, info = loaded
+    a, b, c, d = info.get_column("feature").to_list()[:4]
+    db.load_correlations(
+        pl.DataFrame({"feature_a": [a, c], "feature_b": [b, d], "r": [0.95, 0.82], "n": [60, 60]}), sim, engine
+    )
+    assert db.correlation_floor(engine) == pytest.approx(0.82)
+
+
+def test_a_sign_does_not_make_a_pair_weaker(loaded, sim):
+    """The floor is on |r|, so a strong negative pair is not the weakest one."""
+    engine, _, info = loaded
+    a, b, c, d = info.get_column("feature").to_list()[:4]
+    db.load_correlations(
+        pl.DataFrame({"feature_a": [a, c], "feature_b": [b, d], "r": [-0.95, 0.74], "n": [60, 60]}), sim, engine
+    )
+    assert db.correlation_floor(engine) == pytest.approx(0.74)
+
+
+def test_a_store_with_no_pairs_has_no_floor(engine):
+    assert db.correlation_floor(engine) is None

@@ -468,6 +468,17 @@ def load_correlations(
     return insert_rows(eng, "correlation", columns, list(ordered.iter_rows()), batch)
 
 
+def correlation_floor(eng: Engine) -> float | None:
+    """The weakest |r| the store actually holds, or None if it holds no pairs.
+
+    A ranking is written down to a cutoff, so asking for a weaker one returns
+    the same rows and says something untrue about them. One index seek: there
+    is an index on ``abs(r)``.
+    """
+    with session(eng) as s:
+        return s.scalar(select(func.min(func.abs(Correlation.r))))
+
+
 def partners(
     dataset: Dataset,
     key: str,

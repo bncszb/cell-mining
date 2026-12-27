@@ -62,7 +62,6 @@ def block(
     row: dict,
     partners: pl.DataFrame,
     *,
-    expanded: bool,
     min_abs_r: float,
     plotted: set[str],
 ) -> str:
@@ -100,7 +99,7 @@ def block(
         body += markup.grid(cells)
     if len(cells) < partners.height:
         body += f"<p class='meta'>{partners.height - len(cells)} not plotted: outside this page's types.</p>"
-    return markup.details(head, body, id=markup.anchor(key), expanded=expanded)
+    return markup.details(head, body, id=markup.anchor(key), expanded=True)
 
 
 def build_page(
@@ -114,7 +113,7 @@ def build_page(
     min_valid: int = 30,
     min_group: int = 5,
     min_unique: int = 10,
-    min_abs_r: float = 0.5,
+    min_abs_r: float = 0.7,
 ) -> Path:
     """Write the page, and its panels beside it, and return the page's path.
 
@@ -122,6 +121,11 @@ def build_page(
     database and they can rebuild this page without the export.
     """
     types = list(types or [t for t in dataset.mol_types if t != "exo"] + list(dataset.drug_types[:1]))
+    # The ranking was written down to a cutoff; asking for a weaker one returns
+    # the same rows, so the page would caption them with a threshold that never
+    # applied. Report what the store can actually answer for, rounded: the
+    # stored floor carries the noise of a float32 round trip (0.70000000381).
+    min_abs_r = round(max(min_abs_r, db.correlation_floor(eng) or min_abs_r), 3)
 
     matrix, info = matrices.feature_matrix(dataset, types, eng=eng, min_valid=min_valid)
     gaps = distribution.biggest_gap(matrix, info, min_group=min_group, min_valid=min_valid)
@@ -137,7 +141,6 @@ def build_page(
                 rank,
                 row,
                 hits,
-                expanded=with_partners == 0,
                 min_abs_r=min_abs_r,
                 plotted=plotted,
             )
