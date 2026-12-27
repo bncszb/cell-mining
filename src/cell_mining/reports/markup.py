@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import base64
 import html
-import io
 import re
 from collections.abc import Iterable
 
 import polars as pl
-from matplotlib.figure import Figure
 
 
 def anchor(key: str, prefix: str = "f") -> str:
@@ -17,22 +14,19 @@ def anchor(key: str, prefix: str = "f") -> str:
     return f"{prefix}-" + re.sub(r"[^a-z0-9]+", "-", key.lower()).strip("-")
 
 
-def png_src(fig: Figure, *, dpi: int = 150) -> str:
-    """A figure as a ``data:`` URI, clearing it so a long loop leaks nothing."""
-    buf = io.BytesIO()
-    fig.savefig(buf, format="png", dpi=dpi, bbox_inches="tight")
-    fig.clear()
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+def img(src: str, alt: str) -> str:
+    """An ``<img>`` pointing at a file under ``docs/``. Alt text is required."""
+    return f'<img alt="{html.escape(alt)}" src="{html.escape(src)}" loading="lazy">'
 
 
-def figure_img(fig: Figure, alt: str, *, dpi: int = 150) -> str:
-    """A figure as an ``<img>``. Alt text is required, not optional."""
-    return f'<img alt="{html.escape(alt)}" src="{png_src(fig, dpi=dpi)}">'
-
-
-def zoomable(img: str, id: str) -> str:
+def zoomable(tag: str, id: str) -> str:
     """Wrap an ``<img>`` so clicking it fills the viewport; see :data:`style.ZOOM`."""
-    return f"<input type='checkbox' class='zoom' id='{id}'><label for='{id}'>{img}</label>"
+    return f"<input type='checkbox' class='zoom' id='{id}'><label for='{id}'>{tag}</label>"
+
+
+def grid(cells: Iterable[str]) -> str:
+    """Lay cells out side by side, wrapping to the page's width."""
+    return f"<div class='panels'>{''.join(cells)}</div>"
 
 
 def details(summary: str, body: str, *, id: str | None = None, expanded: bool = False) -> str:

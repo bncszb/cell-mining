@@ -6,6 +6,7 @@ build reads the git-ignored ``data/``.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import matplotlib
@@ -76,28 +77,51 @@ def test_binary_types_are_dropped_before_ranking() -> None:
 
 
 def test_a_feature_with_no_partners_says_so_and_stays_shut() -> None:
-    out = gap_partners.block(pl.DataFrame(), 3, ROW, partners(), expanded=False, min_abs_r=0.5, dpi=60)
+    out = gap_partners.block(pl.DataFrame(), 3, ROW, partners(), expanded=False, min_abs_r=0.5)
     assert "no partners stored" in out
     assert " open>" not in out
     assert "<table" not in out
 
 
-def test_a_feature_block_carries_its_table_and_figure() -> None:
+def test_a_feature_block_carries_its_table_and_one_panel_per_partner(tmp_path: Path) -> None:
     matrix, _ = simulate.to_matrix(simulate.correlation_scenarios())
     row = ROW | {"feature": "sim:corr_strong_pos_a"}
-    out = gap_partners.block(matrix, 1, row, partners("sim:corr_moderate_a"), expanded=True, min_abs_r=0.5, dpi=60)
+    keys = ("sim:corr_moderate_a", "sim:corr_moderate_b")
+    out = gap_partners.block(matrix, 1, row, partners(*keys), expanded=True, min_abs_r=0.5, figures=tmp_path)
+
     assert out.count("<details") == 1, "everything for a feature is one block"
     assert out.startswith("<details id='f-sim-corr-strong-pos-a' open>")
     assert "<table" in out
-    assert "data:image/png;base64," in out
-    assert "class='zoom'" in out, "the figure should be clickable"
+    assert out.count("class='zoom'") == len(keys), "each panel enlarges on its own, not all together"
+    assert sorted(p.name for p in tmp_path.glob("*.svg")) == [
+        "f-sim-corr-strong-pos-a--f-sim-corr-moderate-a.svg",
+        "f-sim-corr-strong-pos-a--f-sim-corr-moderate-b.svg",
+    ]
+    assert "data:image" not in out, "panels are files beside the page, not inlined"
 
 
-def test_partners_outside_the_matrix_are_counted_not_dropped_silently() -> None:
+def test_each_panel_gets_its_own_checkbox_id(tmp_path: Path) -> None:
+    """One shared id would make every panel open at once."""
     matrix, _ = simulate.to_matrix(simulate.correlation_scenarios())
     row = ROW | {"feature": "sim:corr_strong_pos_a"}
     out = gap_partners.block(
-        matrix, 1, row, partners("sim:corr_moderate_a", "act:999"), expanded=False, min_abs_r=0.5, dpi=60
+        matrix,
+        1,
+        row,
+        partners("sim:corr_moderate_a", "sim:corr_moderate_b"),
+        expanded=True,
+        min_abs_r=0.5,
+        figures=tmp_path,
+    )
+    ids = re.findall(r"<input type='checkbox' class='zoom' id='([^']+)'", out)
+    assert len(ids) == len(set(ids)) == 2
+
+
+def test_partners_outside_the_matrix_are_counted_not_dropped_silently(tmp_path: Path) -> None:
+    matrix, _ = simulate.to_matrix(simulate.correlation_scenarios())
+    row = ROW | {"feature": "sim:corr_strong_pos_a"}
+    out = gap_partners.block(
+        matrix, 1, row, partners("sim:corr_moderate_a", "act:999"), expanded=False, min_abs_r=0.5, figures=tmp_path
     )
     assert "1 not plotted" in out
 

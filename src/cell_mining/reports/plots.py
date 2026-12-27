@@ -6,6 +6,8 @@ nothing in the analysis path does.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
@@ -18,65 +20,80 @@ from cell_mining import matrices
 LOW, HIGH = "#e8710a", "#1f6feb"
 LOW_MARKER, HIGH_MARKER = "^", "o"
 
-#: Inches per scatter panel. Small enough to scan a row of them at a glance.
-PANEL = 1.65
+#: Inches a panel is drawn at. It is written as SVG and scales losslessly, so
+#: this sets proportions and text size rather than how sharp it can get.
+PANEL = 2.6
 
 
-def partner_scatters(
+def save(fig: Figure, path: Path) -> Path:
+    """Write a figure as SVG and clear it, so a long loop leaks nothing.
+
+    SVG because a panel is shown small and enlarged on click: a raster would
+    have to carry full-screen pixels at thumbnail size to survive that.
+
+    Text is left to the reader's fonts (``svg.fonttype``) rather than drawn as
+    glyph outlines, which halves the file.
+
+    An unchanged panel has to write an identical file, or every rebuild is a
+    diff over hundreds of them. Two things otherwise vary per save: the date,
+    dropped from the metadata, and the ids matplotlib gives its markers and
+    clip paths, which are random unless salted. The salt is the file name, so
+    ids stay unique between panels and stable for any one of them.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with plt.rc_context({"svg.fonttype": "none", "svg.hashsalt": path.name}):
+        fig.savefig(path, format="svg", bbox_inches="tight", metadata={"Date": None})
+    fig.clear()
+    plt.close(fig)
+    return path
+
+
+def panel(
     matrix: pl.DataFrame,
     feature: str,
-    partners: pl.DataFrame,
+    partner: dict,
     *,
     threshold: float | None = None,
-    ncols: int = 5,
-    panel: float = PANEL,
-) -> tuple[Figure | None, list[str]]:
-    """One small scatter per partner: the feature across, the partner up.
+    size: float = PANEL,
+) -> Figure | None:
+    """One scatter: the feature across, one partner up.
 
-    What the panels are for is telling a correlation worth having from one that
-    is arithmetic. Two features that both split the panel in the same place
-    correlate strongly without covarying *within* either group, and that reads
-    as two clouds with empty space between them; a single far point carrying r
-    reads as one dot away from a shapeless cluster. Neither is visible in r.
+    What it is for is telling a correlation worth having from one that is
+    arithmetic. Two features that split the panel in the same place correlate
+    strongly without covarying *within* either group, and that reads as two
+    clouds with empty space between them; a single far point carrying r reads
+    as one dot away from a shapeless cluster. Neither is visible in r.
 
     Args:
+        partner: a row of :func:`cell_mining.db.partners`.
         threshold: the feature's gap threshold, drawn as a vertical line and
             used to colour the points, so a partner that splits at the same
             place is obvious.
 
     Returns:
-        (figure, keys plotted). The figure is None when the matrix holds none
-        of the partners; ``keys`` is then empty. Partners missing from the
-        matrix are skipped, since it is filtered and the stored pairs are not.
+        None if the matrix is missing either feature. It is filtered and the
+        stored pairs are not, so they do disagree.
     """
     have = set(matrix.get_column(matrices.FEATURE))
-    rows = [r for r in partners.iter_rows(named=True) if r["feature"] in have]
-    if feature not in have or not rows:
-        return None, []
+    if feature not in have or partner["feature"] not in have:
+        return None
 
     x = matrices.feature_values(matrix, feature)
+    y = matrices.feature_values(matrix, partner["feature"])
+    both = np.isfinite(x) & np.isfinite(y)
     low = x < threshold if threshold is not None else np.zeros_like(x, dtype=bool)
 
-    ncols = max(1, min(ncols, len(rows)))
-    nrows = -(-len(rows) // ncols)
-    fig, axes = plt.subplots(nrows, ncols, figsize=(panel * ncols, panel * nrows), squeeze=False)
+    fig, ax = plt.subplots(figsize=(size, size * 0.86))
+    for mask, colour, marker in ((low, LOW, LOW_MARKER), (~low, HIGH, HIGH_MARKER)):
+        keep = both & mask
+        ax.scatter(x[keep], y[keep], s=17, c=colour, marker=marker, linewidths=0, alpha=0.85)
+    if threshold is not None:
+        ax.axvline(threshold, color="#9a9a94", lw=0.9, ls="--", zorder=0)
 
-    for ax, row in zip(axes.flat, rows, strict=False):
-        y = matrices.feature_values(matrix, row["feature"])
-        both = np.isfinite(x) & np.isfinite(y)
-        for mask, colour, marker in ((low, LOW, LOW_MARKER), (~low, HIGH, HIGH_MARKER)):
-            keep = both & mask
-            ax.scatter(x[keep], y[keep], s=11, c=colour, marker=marker, linewidths=0, alpha=0.85)
-        if threshold is not None:
-            ax.axvline(threshold, color="#9a9a94", lw=0.8, ls="--", zorder=0)
-        ax.set_title(f"{row['feature']}\nr = {row['r']:+.2f}  n = {row['n']}", fontsize=7, linespacing=1.3)
-        ax.tick_params(labelsize=6, length=2, pad=1)
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-
-    for ax in axes.flat[len(rows) :]:
-        ax.set_visible(False)
-
-    fig.supxlabel(feature, fontsize=7.5)
-    fig.tight_layout(h_pad=1.4, w_pad=0.8)
-    return fig, [r["feature"] for r in rows]
+    ax.set_title(f"{partner['feature']}\nr = {partner['r']:+.2f}   n = {partner['n']}", fontsize=9, linespacing=1.35)
+    ax.set_xlabel(feature, fontsize=8.5)
+    ax.tick_params(labelsize=7.5, length=2.5, pad=1.5)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    fig.tight_layout()
+    return fig

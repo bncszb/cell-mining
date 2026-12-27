@@ -9,6 +9,7 @@ rules instead of a fight with a transformed ancestor.
 from __future__ import annotations
 
 import html
+import shutil
 from pathlib import Path
 
 import polars as pl
@@ -22,7 +23,11 @@ from cell_mining.reports import markup, plots, style
 #: Page stem in ``docs/``; :mod:`~cell_mining.reports.index` cards it by this.
 NAME = "gap_partners"
 
-STYLE = style.BASE + style.DETAILS + style.TABLE + style.ZOOM
+STYLE = style.BASE + style.DETAILS + style.TABLE + style.PANELS + style.ZOOM
+
+#: Where the panels are written, under ``docs/``. Emptied on every build, so a
+#: feature that drops out of the ranking leaves nothing behind.
+FIGURES = "figures/gap_partners"
 
 PARTNER_HEADERS = {"feature": "partner"}
 
@@ -60,21 +65,35 @@ def block(
     *,
     expanded: bool,
     min_abs_r: float,
-    dpi: int,
+    figures: Path | None = None,
 ) -> str:
-    """One feature: the collapsed headline, its partner table and its panels."""
+    """One feature: the collapsed headline, its partner table and its panels.
+
+    Args:
+        figures: directory to write the panels to; None to leave them out.
+            Each is its own file, so each enlarges on its own.
+    """
     key = row["feature"]
     head = summary(rank, row, partners.height, min_abs_r)
     if not partners.height:
         return markup.details(head, "", id=markup.anchor(key))
 
     body = markup.table(partners, numeric=("r", "n"), headers=PARTNER_HEADERS)
-    fig, plotted = plots.partner_scatters(matrix, key, partners, threshold=row["threshold"])
-    if fig is not None:
-        alt = f"{key} against each of its {len(plotted)} strongest partners"
-        body += markup.zoomable(markup.figure_img(fig, alt, dpi=dpi), markup.anchor(key, "z"))
-    if len(plotted) < partners.height:
-        body += f"<p class='meta'>{partners.height - len(plotted)} not plotted: outside this page's types.</p>"
+    if figures is not None:
+        cells = []
+        for p in partners.iter_rows(named=True):
+            fig = plots.panel(matrix, key, p, threshold=row["threshold"])
+            if fig is None:  # the matrix is filtered and the stored pairs are not
+                continue
+            name = f"{markup.anchor(key)}--{markup.anchor(p['feature'])}.svg"
+            plots.save(fig, figures / name)
+            alt = f"{key} against {p['feature']}, r = {p['r']:+.2f}"
+            cells.append(markup.zoomable(markup.img(f"{FIGURES}/{name}", alt), markup.anchor(name, "z")))
+        if cells:
+            body += markup.grid(cells)
+        if len(cells) < partners.height:
+            missing = partners.height - len(cells)
+            body += f"<p class='meta'>{missing} not plotted: outside this page's types.</p>"
     return markup.details(head, body, id=markup.anchor(key), expanded=expanded)
 
 
@@ -89,20 +108,18 @@ def build_page(
     min_group: int = 5,
     min_unique: int = 10,
     min_abs_r: float = 0.5,
-    dpi: int = 150,
 ) -> Path:
-    """Write the page and return its path.
-
-    Args:
-        dpi: the figures are shown at the page's width and enlarged on click,
-            so this sets how sharp the enlarged view is, and most of the weight.
-    """
+    """Write the page, and its panels beside it, and return the page's path."""
     from cell_mining import datasets  # local: datasets.load reads the export
 
     dataset = dataset or datasets.load()
     eng = eng or db.create()
     types = list(types or [t for t in dataset.mol_types if t != "exo"] + list(dataset.drug_types[:1]))
     ingest.ensure(dataset, eng, types=types)
+
+    figures = settings.docs_dir / FIGURES
+    shutil.rmtree(figures, ignore_errors=True)
+    figures.mkdir(parents=True)
 
     matrix, info = matrices.feature_matrix(dataset, types, eng=eng, min_valid=min_valid)
     gaps = distribution.biggest_gap(matrix, info, min_group=min_group, min_valid=min_valid)
@@ -112,7 +129,7 @@ def build_page(
     blocks, with_partners = [], 0
     for rank, row in enumerate(top.iter_rows(named=True), start=1):
         hits = db.partners(dataset, row["feature"], eng, limit=top_partners, min_abs_r=min_abs_r)
-        blocks.append(block(matrix, rank, row, hits, expanded=with_partners == 0, min_abs_r=min_abs_r, dpi=dpi))
+        blocks.append(block(matrix, rank, row, hits, expanded=with_partners == 0, min_abs_r=min_abs_r, figures=figures))
         with_partners += bool(hits.height)
 
     body = _body(
@@ -163,7 +180,7 @@ def _body(
       &mdash; which draws as two clumps with empty space between them rather than one sloped cloud. A
       single far point can carry r on its own just as easily. Neither shows up in r. Points are coloured
       and shaped by the feature's own low/high split and the dashed line is its threshold, so a partner
-      separating at the same place is agreeing about the same cell lines. Click a figure to enlarge it.</p>
+      separating at the same place is agreeing about the same cell lines. Click any panel to enlarge it.</p>
 
     <h2>The features</h2>
 {chr(10).join("    " + b for b in blocks)}

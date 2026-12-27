@@ -2,12 +2,7 @@
 
 from __future__ import annotations
 
-import matplotlib
 import polars as pl
-
-matplotlib.use("Agg")  # before pyplot is imported, so no test opens a window
-
-from matplotlib.figure import Figure
 
 from cell_mining.reports import markup
 
@@ -52,13 +47,17 @@ def test_a_table_shows_a_null_as_blank() -> None:
     assert "None" not in out
 
 
-def test_figure_img_carries_alt_text_and_a_data_uri() -> None:
-    """Alt text is required: a reader needs it and nbconvert warns without it."""
-    fig = Figure()
-    fig.add_subplot().plot([1, 2], [1, 2])
-    img = markup.figure_img(fig, 'two & "three"')
-    assert img.startswith('<img alt="two &amp; &quot;three&quot;" src="data:image/png;base64,')
-    assert img.endswith('">')
+def test_an_img_escapes_its_alt_and_src() -> None:
+    """Alt text is required: a reader needs it, and a key can hold an ampersand."""
+    out = markup.img("figures/a&b.svg", 'two & "three"')
+    assert 'alt="two &amp; &quot;three&quot;"' in out
+    assert 'src="figures/a&amp;b.svg"' in out
+    assert 'loading="lazy"' in out, "a page carries hundreds of these"
+
+
+def test_a_grid_holds_every_cell() -> None:
+    out = markup.grid(["<a>", "<b>"])
+    assert out == "<div class='panels'><a><b></div>"
 
 
 def test_a_document_is_self_contained() -> None:

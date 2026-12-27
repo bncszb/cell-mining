@@ -62,6 +62,16 @@ TABLE = """
   td.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 1.2rem; }
 """
 
+#: Panels side by side, as many as fit. Each is its own figure, so each
+#: enlarges on its own.
+PANELS = """
+  .panels {
+    display: grid; gap: .55rem; margin: .9rem 0 .2rem;
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  }
+  .panels > label { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: .25rem; }
+"""
+
 #: Click a figure to fill the viewport, click again to put it back. The hidden
 #: checkbox is the state and the label is the target, so this needs no script.
 #: It relies on ``position: fixed`` meaning the viewport, which an ancestor with
@@ -69,18 +79,13 @@ TABLE = """
 ZOOM = """
   .zoom { position: absolute; opacity: 0; width: 0; height: 0; }
   .zoom + label { display: block; cursor: zoom-in; }
-  .zoom + label img { display: block; width: 100%; height: auto; border-radius: 4px; background: #fff; }
-  .zoom + label::after {
-    content: "click to enlarge"; display: block; text-align: right;
-    font-size: .75rem; color: var(--muted);
-  }
+  .zoom + label img { display: block; width: 100%; height: auto; background: #fff; }
   .zoom:checked + label {
     position: fixed; inset: 0; z-index: 50; cursor: zoom-out; padding: 2vh 2vw;
     display: flex; align-items: center; justify-content: center; background: rgba(12, 12, 14, .9);
   }
   .zoom:checked + label img {
-    width: auto; max-width: 97vw; max-height: 96vh;
-    box-shadow: 0 10px 50px rgba(0, 0, 0, .55);
+    width: auto; max-width: 92vw; max-height: 92vh;
+    border-radius: 6px; padding: .6rem; box-shadow: 0 10px 50px rgba(0, 0, 0, .55);
   }
-  .zoom:checked + label::after { display: none; }
 """
