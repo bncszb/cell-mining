@@ -25,6 +25,10 @@ class Settings(BaseSettings):
         default=REPO_ROOT / "docs",
         description="Rendered HTML reports, published on GitHub Pages.",
     )
+    notebooks_dir: Path = Field(
+        default=REPO_ROOT / "notebooks",
+        description="Jupytext percent-format notebooks, rendered by `just report`.",
+    )
     progress_dir: Path = Field(
         default=REPO_ROOT / ".progress",
         description="Progress logs for long runs; follow with `just progress <name>`.",

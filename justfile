@@ -40,6 +40,10 @@ report name:
     uv run jupyter nbconvert --execute --to html --output-dir docs "$tmp/{{ name }}.ipynb"
     uv run python -m cell_mining.reports
 
+# Regenerate the notebooks that cell_mining.reports.notebook writes
+gen-notebooks:
+    uv run python -m cell_mining.reports.notebook
+
 # Follow a running report's progress, e.g. `just progress nci60_feature_correlation`
 progress name:
     tail -f .progress/{{ name }}.log
