@@ -212,3 +212,24 @@ def test_a_wholly_unmeasured_cell_line_stays_float(
     assert back[LINES[0]].to_list() == [None, None]
     # the failure this guards: concat across types
     assert pl.concat([back, db.matrix(dataset, "mir", eng)], how="vertical").height == 3
+
+
+def test_ensure_records_the_manifest_so_the_store_stands_alone(fake: Path) -> None:
+    """The store has to carry the type list and line count, or a page built
+    from it would still need ``data/`` just to know what it holds."""
+    d = datasets.load("fake")
+    eng = db.create(where="sqlite://")
+    ingest.ensure(d, eng)
+    assert db.dataset("fake", eng) == d
+
+
+def test_ensure_records_the_manifest_even_with_nothing_to_load(fake: Path) -> None:
+    """A store ingested before the dataset table existed still gets its row."""
+    d = datasets.load("fake")
+    eng = db.create(where="sqlite://")
+    ingest.ensure(d, eng)
+    with db.session(eng) as s:
+        s.query(db.DatasetRow).delete()
+
+    assert ingest.ensure(d, eng) == {}  # nothing left to load
+    assert db.dataset("fake", eng) == d

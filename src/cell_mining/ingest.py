@@ -209,6 +209,9 @@ def ensure(
     skipped, and an empty result means there was nothing to do.
     """
     eng = eng or db.create()
+    # Before the short circuit: a store ingested before the manifest was
+    # recorded still needs the row, and the upsert is one cheap statement.
+    db.record_dataset(dataset, eng)
     wanted = list(types or dataset.types)
     missing = [t for t in wanted if not db.has_matrix(dataset, t, eng)]
     if not missing:

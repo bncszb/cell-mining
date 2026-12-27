@@ -15,7 +15,7 @@ from pathlib import Path
 import polars as pl
 from sqlalchemy import Engine
 
-from cell_mining import db, distribution, ingest, matrices
+from cell_mining import db, distribution, matrices
 from cell_mining.config import settings
 from cell_mining.datasets import Dataset
 from cell_mining.reports import markup, plots, style, viewer
@@ -120,13 +120,14 @@ def build_page(
     min_unique: int = 10,
     min_abs_r: float = 0.5,
 ) -> Path:
-    """Write the page, and its panels beside it, and return the page's path."""
-    from cell_mining import datasets  # local: datasets.load reads the export
+    """Write the page, and its panels beside it, and return the page's path.
 
-    dataset = dataset or datasets.load()
+    Everything is read from the store, ``data/`` included: hand someone the
+    database and they can rebuild this page without the export.
+    """
     eng = eng or db.create()
+    dataset = dataset or db.dataset(eng=eng)
     types = list(types or [t for t in dataset.mol_types if t != "exo"] + list(dataset.drug_types[:1]))
-    ingest.ensure(dataset, eng, types=types)
 
     figures = settings.docs_dir / FIGURES
     shutil.rmtree(figures, ignore_errors=True)

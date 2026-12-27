@@ -38,6 +38,24 @@ class Base(DeclarativeBase):
     pass
 
 
+class DatasetRow(Base):
+    """What a package's manifest said, recorded so the store stands alone.
+
+    Without this the type list and line count live only in ``data/``, and a
+    page could not be rebuilt from a store someone handed you.
+    """
+
+    __tablename__ = "dataset"
+
+    package: Mapped[str] = mapped_column(String, primary_key=True)
+    version: Mapped[str] = mapped_column(String)
+    n_lines: Mapped[int]
+    #: Comma-joined rather than a side table: the order is the manifest's and
+    #: nothing joins against a type.
+    mol_types: Mapped[str] = mapped_column(String)
+    drug_types: Mapped[str] = mapped_column(String)
+
+
 class CellLine(Base):
     """One of a panel's cell lines, e.g. ``BR:MCF7``.
 
@@ -188,6 +206,54 @@ def create(eng: Engine | None = None, where: str | None = None) -> Engine:
     check_schema(eng)
     Base.metadata.create_all(eng)
     return eng
+
+
+# --- datasets --------------------------------------------------------------------
+
+
+def record_dataset(dataset: Dataset, eng: Engine | None = None) -> None:
+    """Record what the manifest said, so :func:`dataset` can read it back."""
+    insert_rows(
+        eng or engine(),
+        DatasetRow.__tablename__,
+        ["package", "version", "n_lines", "mol_types", "drug_types"],
+        [
+            (
+                dataset.package,
+                dataset.version,
+                dataset.n_lines,
+                ",".join(dataset.mol_types),
+                ",".join(dataset.drug_types),
+            )
+        ],
+        conflict_key="package",
+    )
+
+
+def dataset(package: str | None = None, eng: Engine | None = None) -> Dataset:
+    """The dataset a package was ingested as, read from the store.
+
+    Args:
+        package: the ingested package; None for ``settings.dataset``.
+    """
+    package = package or settings.dataset
+    with session(eng) as s:
+        row = s.get(DatasetRow, package)
+        if row is None:
+            held = s.scalars(select(DatasetRow.package)).all()
+            raise LookupError(
+                f"{package!r} is not in {eng.url if eng else url()}"
+                f"{f'; it holds {", ".join(held)}' if held else ', which holds no dataset'}. "
+                f"Run ingest first: python -c 'from cell_mining import datasets, ingest; "
+                f"ingest.ensure(datasets.load({package!r}))'"
+            )
+        return Dataset(
+            package=row.package,
+            version=row.version,
+            n_lines=row.n_lines,
+            mol_types=tuple(t for t in row.mol_types.split(",") if t),
+            drug_types=tuple(t for t in row.drug_types.split(",") if t),
+        )
 
 
 # --- loading ---------------------------------------------------------------------

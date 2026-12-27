@@ -1,7 +1,7 @@
 """Exported tables, the landing page, and the widest-gap page.
 
-The page is checked a block at a time rather than by building one: a real
-build reads the git-ignored ``data/``.
+Mostly checked a block at a time, plus one whole build against a store the
+fixture fills, which is what proves the page needs no export to rebuild.
 """
 
 from __future__ import annotations
@@ -152,3 +152,56 @@ def test_the_index_reads_a_lead_paragraph_that_has_a_class(docs_dir: Path) -> No
     body = build_index(docs_dir).read_text()
     assert "The styled lead" in body
     assert "should not win" not in body
+
+
+@pytest.fixture
+def store(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    """A store holding the gap scenarios, built without touching an export.
+
+    ``settings.data_dir`` points at an empty directory, so anything that
+    reached for ``data/`` would fail rather than quietly succeed.
+    """
+    from cell_mining import correlation, db, matrices
+
+    monkeypatch.setattr(settings, "data_dir", tmp_path / "empty")
+    monkeypatch.setattr(settings, "dataset", "sim")
+
+    dataset = simulate.dataset()
+    # Both sets: the gap scenarios give the page something to rank, the
+    # correlation ones give the top of that ranking partners to plot.
+    matrix, info = simulate.to_matrix(simulate.gap_scenarios() + simulate.correlation_scenarios())
+    lines = [c for c in matrix.columns if c != matrices.FEATURE]
+
+    eng = db.create(where="sqlite://")
+    db.record_dataset(dataset, eng)
+    with db.session(eng) as s:
+        s.add_all(db.CellLine(package=dataset.package, name=name, tissue=f"T{i % 3}") for i, name in enumerate(lines))
+
+    # A stored matrix keys rows by bare id, as the export does; the "sim:"
+    # prefix is what feature_matrix puts back when it stacks the types.
+    stored = matrix.with_columns(pl.col(matrices.FEATURE).str.strip_prefix("sim:"))
+    table = db.matrix_table(dataset, "sim", lines)
+    with eng.begin() as conn:
+        table.create(conn)
+    db.insert_rows(eng, table.name, [matrices.FEATURE, *lines], stored.rows())
+
+    with db.session(eng) as s:
+        s.add_all(
+            db.Feature(package=dataset.package, key=r["feature"], type=r["type"], gene=r["id"], name=r["name"])
+            for r in info.iter_rows(named=True)
+        )
+    pairs, _ = correlation.rank_pairs(matrix, info, top=200, min_abs_r=0.5, min_n=30)
+    db.load_correlations(pairs, dataset, eng)
+    return eng
+
+
+def test_the_page_builds_from_the_store_alone(store, docs_dir: Path) -> None:
+    """The store is the source of truth: hand someone the database and the
+    page rebuilds, with no export on disk to read a manifest out of."""
+    out = gap_partners.build_page(eng=store, top_gaps=5, top_partners=3)
+
+    assert out == docs_dir / "gap_partners.html"
+    page = out.read_text()
+    assert "<details" in page
+    assert list((docs_dir / gap_partners.FIGURES).glob("*.svg"))
+    assert not (settings.data_dir).exists()  # nothing reached for the export

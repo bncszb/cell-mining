@@ -44,7 +44,7 @@ def loaded(engine, sim):
 
 
 def test_create_makes_every_table(engine):
-    assert set(inspect(engine).get_table_names()) == {"cell_line", "feature", "correlation"}
+    assert set(inspect(engine).get_table_names()) == {"dataset", "cell_line", "feature", "correlation"}
 
 
 def test_correlation_has_no_rowid(engine):
@@ -334,3 +334,29 @@ def test_create_rejects_a_store_that_predates_the_schema(engine):
         c.commit()
     with pytest.raises(RuntimeError, match="missing .*package"):
         db.create(engine)
+
+
+def test_a_dataset_round_trips_through_the_store(engine, sim):
+    db.record_dataset(sim, engine)
+    assert db.dataset(sim.package, engine) == sim
+
+
+def test_recording_a_dataset_twice_updates_it(engine, sim):
+    db.record_dataset(sim, engine)
+    grown = dataclasses.replace(sim, version="2", mol_types=(*sim.mol_types, "cop"))
+    db.record_dataset(grown, engine)
+
+    assert db.dataset(sim.package, engine) == grown
+    with db.session(engine) as s:
+        assert s.scalar(select(func.count()).select_from(db.DatasetRow)) == 1
+
+
+def test_a_dataset_the_store_lacks_says_what_it_holds(engine, sim):
+    db.record_dataset(sim, engine)
+    with pytest.raises(LookupError, match=f"'absent' is not in .*holds {sim.package}"):
+        db.dataset("absent", engine)
+
+
+def test_an_empty_store_says_to_run_ingest(engine):
+    with pytest.raises(LookupError, match="no dataset.*Run ingest"):
+        db.dataset("sim", engine)
