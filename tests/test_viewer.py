@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import Engine
 
 from cell_mining import db, simulate
-from cell_mining.reports import viewer
+from cell_mining.reports import style, viewer
 
 LINES = ["BR:MCF7", "ME:SK-MEL-2", "LE:HL-60(TB)"]
 
@@ -81,12 +81,25 @@ def test_the_script_is_inlined_from_its_own_file() -> None:
     assert viewer.SCRIPT.count("\n") > 50
 
 
-def test_the_style_names_the_same_colours_as_the_grid() -> None:
-    """The enlargement must not recolour the groups the thumbnail coloured."""
+def test_a_mark_names_a_slot_so_the_stylesheet_picks_the_colour() -> None:
+    """The script must not hard-code a colour: the page has a light palette and
+    a dark one, and only the stylesheet knows which is in force."""
     from cell_mining.reports import style
 
-    assert style.LOW in viewer.STYLE and style.LOW in style.PANELS
-    assert style.HIGH in viewer.STYLE and style.HIGH in style.PANELS
+    assert "--tissue-0" in style.TISSUES and ".cm-mark.t0" in style.TISSUES
+    assert "#" not in viewer.SCRIPT.split("cm-mark")[1][:400], "no literal colour beside a mark"
+
+
+def test_the_tissue_palettes_are_the_same_size() -> None:
+    """A slot a mark can take must exist in both modes, or a reader in one of
+    them gets an unstyled point."""
+    assert len(style.TISSUE_LIGHT) == len(style.TISSUE_DARK)
+    for i in range(len(style.TISSUE_LIGHT)):
+        assert style.TISSUES.count(f"--tissue-{i}:") == 2, "one light step and one dark"
+
+
+def test_an_unknown_tissue_still_has_a_colour() -> None:
+    assert "--tissue-none" in style.TISSUES and ".cm-mark.tn" in style.TISSUES
 
 
 def test_numpy_floats_survive_the_json(matrix: pl.DataFrame, engine: Engine) -> None:

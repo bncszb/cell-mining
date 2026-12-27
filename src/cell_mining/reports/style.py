@@ -6,9 +6,47 @@ to stay self-contained, so nothing here is fetched.
 
 from __future__ import annotations
 
-#: The two sides of a feature's split, wherever they are drawn. Paired with a
-#: marker shape as well, so the groups never differ by colour alone.
-LOW, HIGH = "#e8710a", "#1f6feb"
+#: A colour per tissue, in hue order. Nine categories is past where a
+#: categorical palette stays comfortably separable, so these are not chosen by
+#: eye: they maximise the smallest pairwise OKLab distance for normal vision
+#: subject to every pair staying >= 10 apart under protanopia, deuteranopia and
+#: tritanopia too (Machado 2009). Light reaches 19.5 / 10.0, dark 19.9 / 10.1,
+#: against floors of 15 and 8. Dark is its own search against the dark panel,
+#: not a lightened copy. Tissue is never the only cue: the marker's shape still
+#: says which side of the split it is, and hovering names it.
+TISSUE_LIGHT = ("#93234C", "#F63D6B", "#EB992E", "#426005", "#3DCA8D", "#0D7AAB", "#A0AAE1", "#6620BE", "#C158E7")
+TISSUE_DARK = ("#DF2032", "#C78F0C", "#FADF27", "#31DD89", "#249D9E", "#B5E7FE", "#4469FA", "#F390FC", "#BA37BA")
+
+#: Where a cell line has no tissue recorded.
+TISSUE_UNKNOWN_LIGHT, TISSUE_UNKNOWN_DARK = "#8b8b85", "#9a9a94"
+
+
+def _tissue_marks(n: int) -> str:
+    """Fill rules per slot. A mark names its tissue, not a colour, so the mode
+    the page is read in is the stylesheet's business and not the script's."""
+    rules = "".join(f"  .cm-mark.t{i} {{ fill: var(--tissue-{i}); }}\n" for i in range(n))
+    return rules + "  .cm-mark.tn { fill: var(--tissue-none); }\n"
+
+
+def _tissue_vars(palette: tuple[str, ...], unknown: str) -> str:
+    """The palette as custom properties, so the marks name a slot not a colour."""
+    steps = "".join(f"    --tissue-{i}: {c};\n" for i, c in enumerate(palette))
+    return f"{steps}    --tissue-none: {unknown};\n"
+
+
+TISSUES = f"""
+  :root {{
+{_tissue_vars(TISSUE_LIGHT, TISSUE_UNKNOWN_LIGHT)}  }}
+  @media (prefers-color-scheme: dark) {{
+    :root {{
+{_tissue_vars(TISSUE_DARK, TISSUE_UNKNOWN_DARK)}    }}
+  }}
+  .cm-key {{ display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: .9rem 0 0; font-size: .8rem; }}
+  .cm-key span {{ display: inline-flex; align-items: center; gap: .3rem; color: var(--muted); }}
+  .cm-key i {{ width: .62rem; height: .62rem; border-radius: 50%; }}
+  .cm-key .shape {{ font-style: normal; width: auto; height: auto; color: var(--ink); }}
+
+{_tissue_marks(len(TISSUE_LIGHT))}"""
 
 #: Colour tokens and the page frame. Light and dark are both declared; the
 #: figures carry a white background of their own, so they read in either.
@@ -116,8 +154,6 @@ PANELS = """
   .cm-panel b { font-size: .72rem; font-weight: 600; overflow-wrap: anywhere; }
   .cm-panel span { font-size: .68rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .cm-thumb { display: block; width: 100%; height: auto; }
-  .cm-thumb .cm-mark { fill: HIGH; }
-  .cm-thumb .cm-mark.low { fill: LOW; }
   .cm-thumb .cm-threshold { stroke: #9a9a94; stroke-width: 1; stroke-dasharray: 3 3; }
   .cm-thumb .cm-frame { fill: none; stroke: var(--line); }
-""".replace("HIGH", HIGH).replace("LOW", LOW)
+"""

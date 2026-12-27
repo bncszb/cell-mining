@@ -71,6 +71,11 @@
       .join(", ");
   }
 
+  // A point's colour slot. The order is the payload's, so it matches the
+  // legend the page was built with; a line with no tissue gets the grey one.
+  const SLOT = new Map((DATA.tissueNames || []).map((name, i) => [name, "t" + i]));
+  const slot = (i) => SLOT.get(DATA.tissues[i]) || "tn";
+
   const threshold = (ds) =>
     ds.threshold === undefined || ds.threshold === "" ? null : Number(ds.threshold);
 
@@ -118,13 +123,14 @@
     }
     for (const p of pts) {
       const cx = sx(p.x), cy = sy(p.y);
+      const cls = "cm-mark " + slot(p.i);
       svg.appendChild(
         p.low
           ? el("polygon", {
-              class: "cm-mark low",
+              class: cls,
               points: `${cx},${cy - 3.4} ${cx + 3.1},${cy + 2.3} ${cx - 3.1},${cy + 2.3}`,
             })
-          : el("circle", { class: "cm-mark", cx: cx, cy: cy, r: 3 })
+          : el("circle", { class: cls, cx: cx, cy: cy, r: 3 })
       );
     }
     host.prepend(svg);
@@ -138,12 +144,14 @@
     overlay.hidden = true;
     overlay.innerHTML =
       '<figure><header></header><div class="cm-plot"></div>' +
-      '<figcaption></figcaption>' +
+      '<figcaption></figcaption><div class="cm-legend"></div>' +
       '<button type="button" class="cm-close" aria-label="Close">&times;</button></figure>' +
       '<div class="cm-tip" hidden></div>';
     document.body.appendChild(overlay);
     heading = overlay.querySelector("header");
     caption = overlay.querySelector("figcaption");
+    const onPage = document.querySelector(".cm-key");
+    if (onPage) overlay.querySelector(".cm-legend").appendChild(onPage.cloneNode(true));
     tip = overlay.querySelector(".cm-tip");
 
     overlay.addEventListener("click", (e) => {
@@ -195,14 +203,15 @@
     }, yKey));
 
     for (const p of pts) {
-      const g = el("g", { class: "cm-pt" + (p.low ? " low" : "") });
-      // A triangle for the low group and a circle for the high one, as in the
-      // static panel: the groups never differ by colour alone.
+      const g = el("g", { class: "cm-pt" });
+      // Colour is the tissue; the shape is the side of the split. Two
+      // channels, so neither reading depends on the other being legible.
       const cx = sx(p.x), cy = sy(p.y);
+      const cls = "cm-mark " + slot(p.i);
       g.appendChild(
         p.low
-          ? el("polygon", { points: `${cx},${cy - 6} ${cx + 5.5},${cy + 4} ${cx - 5.5},${cy + 4}` })
-          : el("circle", { cx: cx, cy: cy, r: 5.5 })
+          ? el("polygon", { class: cls, points: `${cx},${cy - 6} ${cx + 5.5},${cy + 4} ${cx - 5.5},${cy + 4}` })
+          : el("circle", { class: cls, cx: cx, cy: cy, r: 5.5 })
       );
       g.appendChild(el("circle", { class: "cm-hit", cx: cx, cy: cy, r: 13 }));
       g.addEventListener("pointerenter", (ev) => show(ev, p, xKey, yKey));

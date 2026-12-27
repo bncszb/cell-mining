@@ -12,6 +12,7 @@ to be served over HTTP.
 
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 
@@ -21,7 +22,6 @@ from sqlalchemy import Engine, select
 
 from cell_mining import db, matrices
 from cell_mining.datasets import Dataset
-from cell_mining.reports import style
 
 #: Rounding for the inlined values. Four figures is far beyond what a scatter
 #: can show and roughly halves the payload.
@@ -46,6 +46,7 @@ STYLE = """
   .cm-viewer .cm-stats { font-variant-numeric: tabular-nums; }
   .cm-viewer .cm-makeup { color: var(--ink); }
   .cm-viewer .cm-hint { color: var(--muted); }
+  .cm-viewer .cm-key { margin-top: .35rem; }
   .cm-close {
     position: absolute; top: .5rem; right: .6rem; border: 0; background: none;
     color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer; padding: .1rem .3rem;
@@ -57,8 +58,6 @@ STYLE = """
   .cm-threshold { stroke: #9a9a94; stroke-width: 1.4; stroke-dasharray: 5 4; }
   .cm-tick { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
   .cm-axis { fill: var(--ink); font-size: 13px; }
-  .cm-pt > :first-child { fill: HIGH; }
-  .cm-pt.low > :first-child { fill: LOW; }
   .cm-hit { fill: transparent; }
   .cm-pt:hover > :first-child { stroke: var(--ink); stroke-width: 1.5; }
 
@@ -70,7 +69,7 @@ STYLE = """
     box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
   }
   .cm-tip span { color: var(--muted); font-variant-numeric: tabular-nums; }
-""".replace("HIGH", style.HIGH).replace("LOW", style.LOW)
+"""
 
 
 def tissues(dataset: Dataset, eng: Engine, lines: list[str]) -> list[str | None]:
@@ -81,6 +80,27 @@ def tissues(dataset: Dataset, eng: Engine, lines: list[str]) -> list[str | None]
         ).all()
     known = dict(rows)
     return [known.get(line) for line in lines]
+
+
+def order(found: list[str | None]) -> list[str]:
+    """The tissues, in the order their colours are assigned.
+
+    Sorted, so the slot a tissue gets does not move when the ranking does.
+    """
+    return sorted({t for t in found if t})
+
+
+def key(names: list[str]) -> str:
+    """The legend: a swatch per tissue, then what the two marker shapes mean.
+
+    Built here, not by the script, so it is on the page before anything runs
+    and so a swatch reads from the same slot the marks do.
+    """
+    swatches = "".join(
+        f'<span><i style="background: var(--tissue-{i})"></i>{html.escape(name)}</span>' for i, name in enumerate(names)
+    )
+    shapes = '<span class="shape">&#9650; below the threshold</span><span class="shape">&#9679; above it</span>'
+    return f'<div class="cm-key">{swatches}{shapes}</div>'
 
 
 def payload(matrix: pl.DataFrame, features: set[str], dataset: Dataset, eng: Engine) -> str:
@@ -95,8 +115,9 @@ def payload(matrix: pl.DataFrame, features: set[str], dataset: Dataset, eng: Eng
     for key in present:
         values = matrices.feature_values(matrix, key)
         series[key] = [None if not np.isfinite(v) else round(float(v), PLACES) for v in values]
+    found = tissues(dataset, eng, lines)
     return json.dumps(
-        {"lines": lines, "tissues": tissues(dataset, eng, lines), "series": series},
+        {"lines": lines, "tissues": found, "tissueNames": order(found), "series": series},
         separators=(",", ":"),
     )
 

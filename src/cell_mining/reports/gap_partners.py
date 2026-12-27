@@ -22,7 +22,7 @@ from cell_mining.reports import links, markup, style, viewer
 #: Page stem in ``docs/``; :mod:`~cell_mining.reports.index` cards it by this.
 NAME = "gap_partners"
 
-STYLE = style.BASE + style.DETAILS + style.TABLE + style.PANELS + viewer.STYLE
+STYLE = style.BASE + style.DETAILS + style.TABLE + style.PANELS + style.TISSUES + viewer.STYLE
 
 #: Where the panels are written, under ``docs/``. Emptied on every build, so a
 PARTNER_HEADERS = {"feature": "partner"}
@@ -147,6 +147,7 @@ def build_page(
     body = _body(
         dataset,
         blocks,
+        legend=viewer.key(viewer.order(viewer.tissues(dataset, eng, matrices.cell_lines(matrix)))),
         n_scored=scored.height,
         n_shown=top.height,
         with_partners=with_partners,
@@ -165,6 +166,7 @@ def _body(
     dataset: Dataset,
     blocks: list[str],
     *,
+    legend: str,
     n_scored: int,
     n_shown: int,
     with_partners: int,
@@ -191,9 +193,12 @@ def _body(
     <p><b>The panels are the point.</b> A feature is in this list for having two groups, so another
       feature that splits the same cell lines scores r ~ 0.9 without covarying <i>within</i> either group
       &mdash; which draws as two clumps with empty space between them rather than one sloped cloud. A
-      single far point can carry r on its own just as easily. Neither shows up in r. Points are coloured
-      and shaped by the feature's own low/high split and the dashed line is its threshold, so a partner
-      separating at the same place is agreeing about the same cell lines.</p>
+      single far point can carry r on its own just as easily. Neither shows up in r. A point's
+      <b>shape</b> is the side of this feature's own split it falls on and the dashed line is the
+      threshold between them, so a partner separating at the same place is agreeing about the same cell
+      lines. Its <b>colour</b> is the cell line's tissue, which is how a split that is really one lineage
+      gives itself away: one colour on one side of the line.</p>
+    {legend}
     <p><b>Every feature key is a link</b> to what it is: a gene goes to GeneCards, a drug to its NSC
       record at NCI DTP, an miRNA to miRBase. Phenotypes (<code>mda</code>), assays (<code>sur</code>)
       and variant positions (<code>exo</code>) name no record anywhere, so they stay plain.</p>
